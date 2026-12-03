@@ -1,8 +1,8 @@
 {
- "code": 31,
- "name": "1.0.30",
+ "code": 32,
+ "name": "1.0.31",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4329261,
- "notes": "• دوسة طويلة بتحدد الملف بس، ومعاها تغيير الاسم والإرسال لكذا ملف مرة واحدة\n• اسحب يمين وشمال للتنقل بين التصنيفات\n• بحث باسم الملف، والرجوع بيرجعك لقايمة الملفات\n• السكاشن المستخدمة بتظهر غامقة ومقفولة\n• الدمج بيوريك الأكواد المتكررة وياخد الأعلى\n• أرقام جاهزة للكمية ورقم افتراضي\n• اختيار الساعة بقى أسرع\n• مسح باركود من صورة على الموبايل\n• مسح كذا ملف مرفوع مرة واحدة",
- "notes_en": "• Long-press selects files only; rename and send several at once\n• Swipe to switch categories\n• File-name search; back returns to the file list\n• Used sections are dimmed\n• Merge shows repeated codes and keeps the highest\n• Quick quantity buttons and a default\n• Faster time picker\n• Scan a barcode from a photo\n• Delete several uploaded files at once"
+ "size": 4495049,
+ "notes": "• الأرشيف: حط ملفات الترم اللي خلص في مكان تسميه\n• تقرير كود PDF: درجاته في كل الملفات والمجموع\n• متابعة مين فاتح التطبيق دلوقتي وآخر ظهور\n• صفحة الملفات: إحصائيات مين سلّم ومين لسه، وفلتر Late، وتحديد ومسح",
+ "notes_en": "• Archive: keep finished-term files in a named place\n• Code PDF report: its grades in every file and the total\n• See who is online and last seen\n• Files page: who submitted and who has not, Late filter, select and delete"
 }

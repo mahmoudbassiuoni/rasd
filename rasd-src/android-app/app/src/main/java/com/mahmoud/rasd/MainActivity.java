@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         if (i != null && i.getBooleanExtra("upd", false) && !updShowing) { lastCheck = 0; checkUpdate(); }
+        if (i != null && (i.getBooleanExtra("reqs", false) || "1".equals(i.getStringExtra("req")))) js("window.__openReqs&&window.__openReqs()");
     }
 
     /* instant update pushes (Firebase topic) — only when google-services.json was built in */
@@ -720,6 +721,14 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface
+        public void adminTopic(boolean on) {
+            try {
+                com.google.firebase.messaging.FirebaseMessaging fm = com.google.firebase.messaging.FirebaseMessaging.getInstance();
+                if (on) fm.subscribeToTopic("rasd-admin"); else fm.unsubscribeFromTopic("rasd-admin");
+            } catch (Throwable t) { /* Firebase not set up */ }
+        }
+
         @JavascriptInterface
         public void shareAdd(String name, String b64) { MainActivity.this.shareAdd(name, b64); }
 

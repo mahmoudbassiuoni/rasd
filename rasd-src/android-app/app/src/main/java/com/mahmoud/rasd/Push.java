@@ -10,6 +10,7 @@ public class Push extends FirebaseMessagingService {
     @Override
     public void onMessageReceived(RemoteMessage m) {
         Map<String, String> d = m.getData();
+        if ("1".equals(d.get("req"))) { showReq(d.get("e"), "web".equals(d.get("k"))); return; }
         String name = d.containsKey("name") ? d.get("name") : "";
         String notes = UpdJob.ar() ? d.get("notes") : d.get("notes_en");
         if (notes == null) notes = "";
@@ -23,6 +24,29 @@ public class Push extends FirebaseMessagingService {
             if (UpdJob.show(this, name, notes))
                 getSharedPreferences("rasd", MODE_PRIVATE).edit().putLong("notified", code).apply();
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    void showReq(String email, boolean web) {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+            boolean ar = UpdJob.ar();
+            if (android.os.Build.VERSION.SDK_INT >= 26)
+                nm.createNotificationChannel(new android.app.NotificationChannel("rasd_reqs", ar ? "طلبات الدخول" : "Access requests", android.app.NotificationManager.IMPORTANCE_HIGH));
+            String title = ar ? "طلب دخول جديد" : "New access request";
+            String text = (email == null ? "" : email) + (ar ? (web ? " عاوز يشوف صفحة الملفات" : " عاوز يدخل التطبيق") : (web ? " wants to see the files page" : " wants to use the app"));
+            android.content.Intent it = new android.content.Intent(this, MainActivity.class).putExtra("reqs", true)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 7, it, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+            android.app.Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(this, "rasd_reqs") : new android.app.Notification.Builder(this);
+            b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
+                    .setStyle(new android.app.Notification.BigTextStyle().bigText(text))
+                    .setColor(0xFF2F6BFF).setAutoCancel(true).setContentIntent(pi);
+            if (android.os.Build.VERSION.SDK_INT < 26) b.setPriority(android.app.Notification.PRIORITY_HIGH);
+            nm.notify(("req" + email).hashCode(), b.build());
+        } catch (Exception e) { /* ignore */ }
     }
 
     @Override

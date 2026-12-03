@@ -1,8 +1,8 @@
 {
- "code": 30,
- "name": "1.0.29",
+ "code": 31,
+ "name": "1.0.30",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4325109,
- "notes": "• بياناتك مرة واحدة: اسمك والصالات ومواعيدها، وبعدها تختار الصالة بدوسة\n• الصالة بتتختار لوحدها حسب السكاشن\n• طلبات الدخول: أي حد يقدر يبعت طلب وإنت توافق\n• لينك صفحة الملفات المرفوعة للناس اللي تختارهم\n• شكل جديد لأيقونة الرفع",
- "notes_en": "• Enter your details once — name, halls and times — then pick a hall with one tap\n• The hall is picked automatically by sections\n• Access requests: anyone can ask and you approve\n• A files page link for the people you choose\n• New upload icon"
+ "size": 4329261,
+ "notes": "• دوسة طويلة بتحدد الملف بس، ومعاها تغيير الاسم والإرسال لكذا ملف مرة واحدة\n• اسحب يمين وشمال للتنقل بين التصنيفات\n• بحث باسم الملف، والرجوع بيرجعك لقايمة الملفات\n• السكاشن المستخدمة بتظهر غامقة ومقفولة\n• الدمج بيوريك الأكواد المتكررة وياخد الأعلى\n• أرقام جاهزة للكمية ورقم افتراضي\n• اختيار الساعة بقى أسرع\n• مسح باركود من صورة على الموبايل\n• مسح كذا ملف مرفوع مرة واحدة",
+ "notes_en": "• Long-press selects files only; rename and send several at once\n• Swipe to switch categories\n• File-name search; back returns to the file list\n• Used sections are dimmed\n• Merge shows repeated codes and keeps the highest\n• Quick quantity buttons and a default\n• Faster time picker\n• Scan a barcode from a photo\n• Delete several uploaded files at once"
 }

@@ -692,7 +692,40 @@ public class MainActivity extends Activity {
         }
     }
 
+    final java.util.ArrayList<Uri> shareList = new java.util.ArrayList<>();
+
+    void shareAdd(String name, String b64) {
+        try {
+            byte[] data = Base64.decode(b64, Base64.DEFAULT);
+            File dir = new File(getCacheDir(), "share");
+            dir.mkdirs();
+            File f = new File(dir, safe(name));
+            try (FileOutputStream os = new FileOutputStream(f)) { os.write(data); }
+            synchronized (shareList) { shareList.add(FileProvider.getUriForFile(this, getPackageName() + ".files", f)); }
+        } catch (Exception e) { /* skip */ }
+    }
+
+    void shareGo(String mime) {
+        final java.util.ArrayList<Uri> list;
+        synchronized (shareList) { list = new java.util.ArrayList<>(shareList); shareList.clear(); }
+        if (list.isEmpty()) return;
+        Intent it = new Intent(list.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE);
+        it.setType(mime);
+        if (list.size() == 1) it.putExtra(Intent.EXTRA_STREAM, list.get(0));
+        else it.putParcelableArrayListExtra(Intent.EXTRA_STREAM, list);
+        it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        final Intent ch = Intent.createChooser(it, getString(R.string.app_name));
+        ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        runOnUiThread(() -> { try { startActivity(ch); } catch (Exception e) { /* none */ } });
+    }
+
     class Bridge {
+        @JavascriptInterface
+        public void shareAdd(String name, String b64) { MainActivity.this.shareAdd(name, b64); }
+
+        @JavascriptInterface
+        public void shareGo(String mime) { MainActivity.this.shareGo(mime); }
+
         @JavascriptInterface
         public void authorize(final boolean interactive) {
             runOnUiThread(() -> MainActivity.this.authorize(interactive));

@@ -1,8 +1,8 @@
 {
- "code": 36,
- "name": "1.0.35",
+ "code": 37,
+ "name": "1.0.36",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4499821,
- "notes": "• السحب بين التصنيفات بيحرك قايمة الملفات بس بحركة ناعمة، والتصنيفات والبحث ثابتين\n• نفس الحركة لما تدوس على تصنيف",
- "notes_en": "• Swiping between categories moves only the file list, smoothly; categories and search stay put\n• Same motion when tapping a category"
+ "size": 4500405,
+ "notes": "• التنقل بين التصنيفات بقى زي تقليب الصفحات: القايمتين ظاهرين مع بعض وبيتحركوا مع صباعك بنعومة",
+ "notes_en": "• Switching categories now feels like turning pages: both lists show side by side and follow your finger smoothly"
 }

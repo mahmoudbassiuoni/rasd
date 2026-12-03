@@ -1,0 +1,44 @@
+# Tells the Rasd admin (topic "rasd-admin") about new access requests.
+# Runs every 5 minutes; each request is announced once (marked "notified").
+name: Rasd access-request alerts
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check new requests and notify
+        env:
+          FCM_SA: ${{ secrets.FCM_SA }}
+        run: |
+          if [ -z "$FCM_SA" ]; then echo "FCM_SA not set"; exit 0; fi
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import json, os, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
+          cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/firebase.messaging'])
+          cred.refresh(Request()); H = {'Authorization': 'Bearer ' + cred.token}
+          base = 'https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents' % pid
+          r = requests.get(base + '/rasd_reqs?pageSize=200', headers=H, timeout=30)
+          print('list', r.status_code); r.raise_for_status()
+          docs = r.json().get('documents', [])
+          new = [d for d in docs if not d.get('fields', {}).get('notified', {}).get('booleanValue')]
+          print('requests:', len(docs), 'new:', len(new))
+          for d in new:
+              f = d.get('fields', {}); e = f.get('e', {}).get('stringValue', ''); k = f.get('k', {}).get('stringValue', 'app')
+              body = e + (' عاوز يشوف صفحة الملفات' if k == 'web' else ' عاوز يدخل التطبيق')
+              msg = {'message': {'topic': 'rasd-admin',
+                     'notification': {'title': 'طلب دخول جديد', 'body': body},
+                     'data': {'req': '1', 'e': e, 'k': k},
+                     'android': {'priority': 'high', 'notification': {'channel_id': 'rasd_reqs', 'color': '#2F6BFF', 'icon': 'ic_stat', 'notification_priority': 'PRIORITY_HIGH'}}}}
+              s = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % pid, headers=H, json=msg, timeout=30)
+              print('push', e, s.status_code, s.text[:120])
+              if s.ok:
+                  u = requests.patch('https://firestore.googleapis.com/v1/' + d['name'] + '?updateMask.fieldPaths=notified', headers=H, json={'fields': {'notified': {'booleanValue': True}}}, timeout=30)
+                  print('marked', u.status_code)
+          PY

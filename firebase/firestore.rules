@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    // admin only counts for a VERIFIED email (Google accounts are verified; a typed email/password account is not)
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function isOwner() { return verified() && myEmail() == 'maaaahmooood99@gmail.com'; }
+    function isAdmin() {
+      return isOwner() || (verified() && exists(/databases/$(database)/documents/admins/$(myEmail())));
+    }
+
+    // each user can only write their own usage record; only admins can read everyone
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','email','photo','createdAt','lastSeen','ver','app','platform','device','opens','days','feat']);
+      allow delete: if isAdmin();
+    }
+
+    // admins list: only admins can see or change it (anyone can check if they themselves are admin)
+    match /admins/{email} {
+      allow read: if signedIn() && (email == myEmail() || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

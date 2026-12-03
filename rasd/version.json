@@ -1,8 +1,8 @@
 {
- "code": 34,
- "name": "1.0.33",
+ "code": 35,
+ "name": "1.0.34",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4499009,
- "notes": "• الشيت المشترك بيتفعّل من الأدمن للكل\n• زرار «صورة» بيفتح الصور اللي على الموبايل",
- "notes_en": "• The admin turns the shared sheet on for everyone\n• The Photo button opens pictures on the phone"
+ "size": 4499681,
+ "notes": "• إصلاح: الأرقام الجاهزة للكمية كانت بتقول «اترصد قبل كده» غلط\n• السحب بين التصنيفات بقى بحركة ناعمة\n• أزرار التحديد تحت بقت مرتبة ومفيش كلام طالع بره\n• الكمية الافتراضية من الإعدادات\n• زرار تقرير PDF على مقاس الصفحة",
+ "notes_en": "• Fix: quick quantity buttons wrongly said “already scanned”\n• Smooth swipe between categories\n• Tidy selection buttons, nothing spills out\n• Default quantity in Settings\n• PDF report button fits the page"
 }

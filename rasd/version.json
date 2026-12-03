@@ -1,8 +1,8 @@
 {
- "code": 33,
- "name": "1.0.32",
+ "code": 34,
+ "name": "1.0.33",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4498733,
- "notes": "• جديد (تجريبي): الشيت المشترك — ملف واحد على السيرفر لكل ليفل وكل المعيدين بيرصدوا فيه، بأعمدة CW1 HW1 CW2 HW2… ومن غير تكرار. بيتفعّل من الإعدادات",
- "notes_en": "• New (beta): Shared sheet — one server file per level that all TAs scan into, with CW1 HW1 CW2 HW2… columns and no duplicates. Turn it on in Settings"
+ "size": 4499009,
+ "notes": "• الشيت المشترك بيتفعّل من الأدمن للكل\n• زرار «صورة» بيفتح الصور اللي على الموبايل",
+ "notes_en": "• The admin turns the shared sheet on for everyone\n• The Photo button opens pictures on the phone"
 }

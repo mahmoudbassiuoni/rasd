@@ -1,8 +1,8 @@
 {
- "code": 49,
- "name": "1.1.7",
+ "code": 50,
+ "name": "1.1.8",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4522341,
- "notes": "• تحسينات أمان من غير أي تغيير في الشكل أو المميزات:\n  - ملفات Excel المستوردة بتتقري في مكان معزول، فأي ملف متلاعب فيه ميأثرش على التطبيق\n  - تحديث مكتبة الـ PDF لآخر نسخة آمنة\n  - تحقق أقوى على الملفات المرفوعة للسيرفر",
- "notes_en": "• Security improvements, no change to the look or features:\n  - imported Excel files are read in an isolated place, so a tampered file can't affect the app\n  - PDF library updated to the latest safe version\n  - stricter checks on files uploaded to the server"
+ "size": 4522541,
+ "notes": "• أمان: حماية إضافية تمنع تشغيل أي كود من برّه التطبيق (من غير أي تغيير في الشكل أو المميزات)",
+ "notes_en": "• Security: extra protection that blocks code from outside the app (no change to the look or features)"
 }

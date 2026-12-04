@@ -722,6 +722,13 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface
+        public String model() {
+            String mf = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER, md = Build.MODEL == null ? "" : Build.MODEL;
+            if (!mf.isEmpty() && !md.toLowerCase().startsWith(mf.toLowerCase())) md = mf.substring(0, 1).toUpperCase() + mf.substring(1) + " " + md;
+            return md;
+        }
+
+        @JavascriptInterface
         public void adminTopic(boolean on) {
             try {
                 com.google.firebase.messaging.FirebaseMessaging fm = com.google.firebase.messaging.FirebaseMessaging.getInstance();

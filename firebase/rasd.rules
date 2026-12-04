@@ -56,8 +56,12 @@
     // who is online: only allowed users write (their own record); owner and viewers read
     match /rasd_presence/{email} {
       allow read: if rasdOwner() || rasdViewer();
-      allow write: if (rasdOwner() || rasdOk() || rasdViewer()) && rasdMe() == email
+      // older app versions left extra fields (e.g. the old open counter) in these records: an update
+      // may only touch the current fields, and the old ones are simply left alone
+      allow create: if (rasdOwner() || rasdOk() || rasdViewer()) && rasdMe() == email
         && request.resource.data.keys().hasOnly(['e', 'ta', 'last', 'off', 'ver', 'lastOpen', 'dev']);
+      allow update: if (rasdOwner() || rasdOk() || rasdViewer()) && rasdMe() == email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['e', 'ta', 'last', 'off', 'ver', 'lastOpen', 'dev']);
     }
     match /rasd_sheets/{sid} {
       allow read: if rasdOwner() || rasdOk() || rasdViewer();

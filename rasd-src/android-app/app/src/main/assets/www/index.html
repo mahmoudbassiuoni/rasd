@@ -533,7 +533,7 @@ async function codeReport(code,list){const hits=[];if(list)for(const [n,q] of li
 const shOn=()=>!!(LS.get('rasd_cfg')||{}).shared;
 async function cfgLoad(){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_cfg','main'));const c=d.exists()?d.data():{};const was=shOn();LS.set('rasd_cfg',c);if(was!==shOn()&&view==='home')render()}catch(e){}}
 let shMode=false,shList=null,shErr='',shCur=null,shRows=null,shUnsub=null,shQ='',shCol=null;
-const colOrd=c=>{const m=/^(CW|HW)(\d+)$/.exec(c);return m?(+m[2])*2+(m[1]==='HW'?1:0):999};
+const colOk=k=>/^(CW|HW)([1-9]|[1-3]\d|40)$/.test(k);const colOrd=c=>{const m=/^(CW|HW)(\d+)$/.exec(c);return m?(+m[2])*2+(m[1]==='HW'?1:0):999};
 const shId=c=>encodeURIComponent(c).replace(/\./g,'%2E').slice(0,700);
 function shColGet(){if(!shCol)shCol=LS.get('rasd_shcol')||{k:'CW',n:1};return shCol}
 const shColName=()=>{const c=shColGet();return c.k+c.n};
@@ -543,7 +543,7 @@ function shared(){if(!shList)shLoad();
   return bar(t('shT'))+`<main class="wrap"><div class="meta" style="padding:10px 16px">${t('shOnSub')}</div>${body}</main>`+(isAdm()?`<div class="dock"><div class="in"><button class="btn pri" data-act="shNew">${ic('plus')} ${t('shNew')}</button></div></div>`:'')}
 async function shOpen(id){shCur=(shList||[]).find(x=>x.id===id);if(!shCur)return;shRows=null;shQ='';view='shsheet';render();
   try{const fx=await fbUser();if(shUnsub)shUnsub();shUnsub=fx.fs.onSnapshot(fx.fs.collection(fx.db,'rasd_sheets',id,'rows'),sn=>{shRows=sn.docs.map(d=>({id:d.id,...d.data()}));if(view==='shsheet'&&!$('#veil').classList.contains('on'))render();if(shMode)shScanHead()},e=>{console.error(e);toast(fsErr(e),'bad')})}catch(e){toast(fsErr(e),'bad')}}
-const shCols=()=>{const set=new Set([shColName()]);for(const r of shRows||[])for(const k in (r.v||{}))set.add(k);return [...set].sort((a,b)=>colOrd(a)-colOrd(b))};
+const shCols=()=>{const set=new Set([shColName()]);for(const r of shRows||[])for(const k in (r.v||{}))if(colOk(k))set.add(k);return [...set].sort((a,b)=>colOrd(a)-colOrd(b))};
 function shsheet(){if(!shCur)return shared();const c=shColGet(),cn=shColName(),cols=shCols(),q=shQ.trim().toLowerCase();
   const rows=(shRows||[]).filter(r=>!q||String(r.c).toLowerCase().includes(q)).sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));const inCol=(shRows||[]).filter(r=>r.v&&r.v[cn]).length;
   return bar(esc(shCur.name),`<button class="ib" data-act="shXl" aria-label="${t('shXl')}">${ic('dl')}</button>`)+`<main class="wrap">
@@ -551,9 +551,9 @@ function shsheet(){if(!shCur)return shared();const c=shColGet(),cn=shColName(),c
    <button class="btn pri full" data-act="shScan" style="margin-top:12px">${ic('scan')} ${t('shGo',{c:cn})}</button>
    <div class="meta" style="margin-top:10px">${shRows?t('shRows',{n:fmt(shRows.length)})+' · '+t('shInCol',{n:fmt(inCol),c:cn}):t('uLoad')}</div></div>
   <input class="search" id="shq" placeholder="${t('shSearch2')}" value="${esc(shQ)}" inputmode="search" dir="auto">
-  ${q&&rows.length&&rows.length<=6?rows.map(r=>`<div class="shres"><div class="shrh"><b dir="auto">${esc(r.c)}</b><button class="btn" data-shrep="${esc(r.id)}">${ic('file')} PDF</button></div><div class="shrg">${cols.map(k=>`<div class="${r.v&&r.v[k]?'':'no'}"><small dir="ltr">${k}</small><b>${r.v&&r.v[k]?esc(fmt(r.v[k].q)):'—'}</b></div>`).join('')}</div></div>`).join(''):''}
+  ${q&&rows.length&&rows.length<=6?rows.map(r=>`<div class="shres"><div class="shrh"><b dir="auto">${esc(r.c)}</b><button class="btn" data-shrep="${esc(r.id)}">${ic('file')} PDF</button></div><div class="shrg">${cols.map(k=>`<div class="${r.v&&r.v[k]?'':'no'}"><small dir="ltr">${esc(k)}</small><b>${r.v&&r.v[k]?esc(fmt(r.v[k].q)):'—'}</b></div>`).join('')}</div></div>`).join(''):''}
   ${q&&!rows.length?`<div class="empty">${t('notFound')}</div>`:''}
-  <div class="shtw"><table class="sht"><thead><tr><th>${t('shCode')}</th>${cols.map(k=>`<th dir="ltr" class="${k===cn?'on':''}">${k}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,300).map(r=>`<tr data-shr="${esc(r.id)}"><td class="mono">${esc(r.c)}</td>${cols.map(k=>`<td class="${k===cn?'on':''}">${r.v&&r.v[k]?esc(fmt(r.v[k].q)):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="shtw"><table class="sht"><thead><tr><th>${t('shCode')}</th>${cols.map(k=>`<th dir="ltr" class="${k===cn?'on':''}">${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,300).map(r=>`<tr data-shr="${esc(r.id)}"><td class="mono">${esc(r.c)}</td>${cols.map(k=>`<td class="${k===cn?'on':''}">${r.v&&r.v[k]?esc(fmt(r.v[k].q)):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   ${rows.length>300?`<div class="meta" style="padding:8px 16px">${t('shMore',{n:fmt(300)})}</div>`:''}</main>`}
 function shScanHead(){$('#scanName').textContent=(shCur?shCur.name:'')+' · '+shColName();$('#scanCount').textContent=fmt((shRows||[]).filter(r=>r.v&&r.v[shColName()]).length)+' '+t('codes')}
 function shEntry(code,fromScan){const cn=shColName(),ex=(shRows||[]).find(r=>r.c===code);
@@ -565,8 +565,8 @@ function shEntry(code,fromScan){const cn=shColName(),ex=(shRows||[]).find(r=>r.c
   $('#eSave').onclick=go;wireQ(go);setTimeout(()=>{const x=$('#e_qty');x&&x.focus()},80)}
 async function shWrite(code,q,fromScan){const cn=shColName(),me=accMe();try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code)),val={q,by:me.e,t:Date.now()};
     const chk=d=>{if(d.exists()&&d.data().v&&d.data().v[cn]){const x=d.data().v[cn];const e=new Error('dup');e.msg=t('shDup',{c:cn,q:fmt(x.q),b:x.by||''});throw e}};
-    if(fx.fs.runTransaction)await fx.fs.runTransaction(fx.db,async tr=>{chk(await tr.get(ref));tr.set(ref,{c:code,v:{[cn]:val}},{merge:true})});
-    else{chk(await fx.fs.getDoc(ref));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val}},{merge:true})}
+    if(fx.fs.runTransaction)await fx.fs.runTransaction(fx.db,async tr=>{chk(await tr.get(ref));tr.set(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})});
+    else{chk(await fx.fs.getDoc(ref));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})}
     beep(false);if(fromScan)setLast(code,q);toast(t('shSaved',{c:cn}),'ok')}
   catch(e){console.error(e);beep(true);toast(fsErr(e),'bad')}resumeSoon()}
 async function shXl(){try{await needX()}catch(e){return toast(t('needNet'),'bad')}const cols=shCols(),rows=(shRows||[]).slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));
@@ -574,7 +574,7 @@ async function shXl(){try{await needX()}catch(e){return toast(t('needNet'),'bad'
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(shCur.name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Sheet');
   saveFile(new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),(shCur.name+' - '+isoD(Date.now())).replace(/[\\/:*?"<>|]/g,'_')+'.xlsx')}
 function shRowOpen(id){const r=(shRows||[]).find(x=>x.id===id);if(!r)return;const cols=shCols().filter(k=>r.v&&r.v[k]);
-  sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)}</h2><div class="sb"><dl class="kv">${cols.map(k=>`<dt dir="ltr">${k}</dt><dd><b>${esc(fmt(r.v[k].q))}</b> <small class="meta" dir="ltr">${esc(r.v[k].by||'')}</small></dd>`).join('')}</dl>
+  sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)}</h2><div class="sb"><dl class="kv">${cols.map(k=>`<dt dir="ltr">${esc(k)}</dt><dd><b>${esc(fmt(r.v[k].q))}</b> <small class="meta" dir="ltr">${esc(r.v[k].by||'')}</small></dd>`).join('')}</dl>
   <button class="btn pri full" style="margin-top:14px" data-shrep="${esc(id)}">${ic('file')} ${t('repPdf')}</button><div class="acts"><button class="btn" data-act="close">${t('ok')}</button></div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sho],[data-shdel],[data-shk],[data-shn],[data-shr],[data-shrep]');if(!b)return;e.stopPropagation();const d=b.dataset;
   if(d.sho)return shOpen(d.sho);

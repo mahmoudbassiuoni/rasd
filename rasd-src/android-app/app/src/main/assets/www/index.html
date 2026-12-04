@@ -504,10 +504,10 @@ function confirmBox(msg,ok,fn){sheet(`<h2>${t('sure')}</h2><div class="sb"><p>${
 /* views */
 const bar=(title,extra='')=>`<div class="bar"><div class="in wrap"><button class="ib" data-back="1" aria-label="back">${ic('back')}</button><h1>${title}</h1>${extra}</div></div>`;
 const TILES=[['add','addFile','newFile'],['cont','contFile','go:cont'],['prev','preview','go:preview'],['browse','browse','go:browse'],['send','send','send'],['set','settings','go:settings']];
-let navStack=[],navCur='home',navBk=false;
-function navNote(){if(view===navCur)return;if(navBk)navBk=false;else navStack.push(navCur);if(view==='home')navStack=[];navCur=view;if(navStack.length>40)navStack.shift()}
-function navBack(){let prev=navStack.pop();while(prev&&prev===view)prev=navStack.pop();if(view==='browse')archView=null;navBk=true;go(prev||'home')}
-function render(){navNote();applyLang();$('#app').innerHTML=({home,cont,preview,browse,settings,help,users,uploads,archives,shared,shsheet}[view]||home)();if($('#fpager'))requestAnimationFrame(()=>pgFit(false))}
+let navStack=[],navCur='home',navBk=false,navY=null;
+function navNote(){if(view===navCur)return;if(navBk)navBk=false;else navStack.push({v:navCur,y:scrollY});if(view==='home')navStack=[];navCur=view;if(navStack.length>40)navStack.shift()}
+function navBack(){let e=navStack.pop();while(e&&e.v===view)e=navStack.pop();if(view==='browse')archView=null;navBk=true;navY=e?e.y:0;go(e?e.v:'home')}
+function render(){navNote();applyLang();$('#app').innerHTML=({home,cont,preview,browse,settings,help,users,uploads,archives,shared,shsheet}[view]||home)();if($('#fpager'))requestAnimationFrame(()=>pgFit(false));if(navY!=null){const y=navY;navY=null;requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo(0,y)))}}
 async function codeReport(code,list){const hits=[];if(list)for(const [n,q] of list)hits.push({f:{name:n},r:{qty:q}});else for(const f of D.files)for(const r of f.records)if(!r.nm&&r.code===code)hits.push({f,r});if(!hits.length)return toast(t('notFound'),'bad');
   const ord=f=>{const p=pName(f.name);return p?[p.n,p.k==='CW'?0:1,p.late?1:0]:[999,9,9]};hits.sort((a,b)=>{const x=ord(a.f),y=ord(b.f);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||a.f.name.localeCompare(b.f.name)});
   toast(t('repGen'));try{await Promise.all([loadLib('lib/html2canvas.min.js'),loadLib('lib/jspdf.umd.min.js')])}catch(e){return toast(t('needNet'),'bad')}

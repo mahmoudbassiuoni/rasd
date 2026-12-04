@@ -469,6 +469,9 @@ const L=()=>D.set.lang==='en'?'en':'ar';
 const t=(k,v={})=>(T[L()][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const loc=()=>L()==='en'?'en-GB':'ar-EG';
 let pT;const libs={};function loadLib(src){if(!libs[src])libs[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete libs[src];no()};document.body.appendChild(e)});return libs[src]}
+window.__updNone=w=>toast(w==='net'?t('updNet'):w==='wait'?t('updWait'):t('updLatest',{v:(()=>{try{return RasdNative.version()}catch(e){return ''}})()}),w==='net'?'bad':'ok');
+Object.assign(T.ar,{updChk:'بندوّر على تحديث…',updLatest:'إنت على آخر إصدار ✓ (v{v})',updNet:'مش قادرين نتأكد، اتأكد من النت',updWait:'فيه تحديث بيتجهّز، جرّب كمان دقيقة'});
+Object.assign(T.en,{updChk:'Checking for updates…',updLatest:'You have the latest version ✓ (v{v})',updNet:'Couldn’t check — check the internet',updWait:'An update is being prepared, try again in a minute'});
 const needX=()=>window.XLSX?Promise.resolve():loadLib('lib/xlsx.full.min.js');
 const needZ=()=>window.ZXingWASM?Promise.resolve():loadLib('lib/zxing-reader.js');
 const save=(quiet)=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast(t('storeErr'),'bad')}if(window.RasdNative&&RasdNative.persist){clearTimeout(pT);pT=setTimeout(()=>{try{RasdNative.persist(JSON.stringify(D))}catch(e){}},300)}if(!quiet&&typeof gTouch==='function')gTouch()};
@@ -1186,7 +1189,7 @@ document.addEventListener('click',e=>{
       if(window.RasdNative&&RasdNative.shareText){RasdNative.shareText(txt+'\n'+url);return}
       if(navigator.share&&!inArtifact){navigator.share({title:t('app'),text:txt,url}).catch(()=>{});return}
       (async()=>{try{await navigator.clipboard.writeText(txt+' '+url);toast(t('linkCopied'),'ok')}catch(x){toast(url)}})();return}
-    case 'chkUpd':try{RasdNative.checkUpdate()}catch(x){}return;
+    case 'chkUpd':try{RasdNative.checkUpdate();toast(t('updChk'))}catch(x){toast(t('updNet'),'bad')}return;
     case 'bkShare':return bkShareF();
     case 'gNow':return driveBackup(true);
     case 'gLink':return gAuth(false);

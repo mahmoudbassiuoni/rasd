@@ -1,1 +1,1 @@
-{"notes": "• أمان: قائمة الإيميلات المسموح لها بقت على قاعدة البيانات، ومبقاش فيه توكن GitHub محفوظ على الموبايل (اتمسح لوحده)\n• اللي توافق على طلبه بيدخل على طول من غير ما يستنى", "notes_en": "• Security: the allowed e-mails list now lives in the database; no GitHub token is kept on the phone anymore (it was removed)\n• Someone you approve gets in right away"}
+{"notes": "• جديد: لما تدوّر على تحديث وإنت على آخر إصدار، هيقولك «إنت على آخر إصدار»", "notes_en": "• New: checking for updates now tells you when you already have the latest version"}

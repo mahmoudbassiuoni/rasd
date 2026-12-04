@@ -284,7 +284,10 @@ public class MainActivity extends Activity {
     int lastKb = -1;
     Runnable kbTask = () -> { };
 
-    void checkUpdate() {
+    void checkUpdate() { checkUpdate(false); }
+
+    /* manual = the user pressed "check for updates": always answer (latest / no internet / preparing) */
+    void checkUpdate(final boolean manual) {
         lastCheck = System.currentTimeMillis();
         new Thread(() -> {
             try {
@@ -292,15 +295,17 @@ public class MainActivity extends Activity {
                 c.setConnectTimeout(8000);
                 c.setReadTimeout(8000);
                 c.setUseCaches(false);
-                if (c.getResponseCode() != 200) return;
+                if (c.getResponseCode() != 200) { if (manual) js("window.__updNone&&window.__updNone('net')"); return; }
                 JSONObject j = new JSONObject(readAll(c.getInputStream()));
                 final long code = j.optLong("code", 0);
                 final String name = j.optString("name", "");
                 final String apk = j.optString("apk", "");
                 final String notes = j.optString(ar() ? "notes" : "notes_en", j.optString("notes", ""));
-                if (code > myCode() && apk.startsWith("https://") && apkReady(apk, j.optLong("size", 0)))
+                if (code > myCode() && apk.startsWith("https://") && apkReady(apk, j.optLong("size", 0))) {
+                    if (manual) updShowing = false;
                     runOnUiThread(() -> showUpdate(name, apk, notes));
-            } catch (Exception e) { /* offline: try next time */ }
+                } else if (manual) js(code > myCode() ? "window.__updNone&&window.__updNone('wait')" : "window.__updNone&&window.__updNone('')");
+            } catch (Exception e) { if (manual) js("window.__updNone&&window.__updNone('net')"); }
         }).start();
     }
 
@@ -821,7 +826,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void checkUpdate() {
-            runOnUiThread(() -> { lastCheck = 0; MainActivity.this.checkUpdate(); });
+            runOnUiThread(() -> { lastCheck = 0; MainActivity.this.checkUpdate(true); });
         }
 
         @JavascriptInterface

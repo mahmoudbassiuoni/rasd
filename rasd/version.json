@@ -1,8 +1,8 @@
 {
- "code": 51,
- "name": "1.1.9",
+ "code": 52,
+ "name": "1.2.0",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4522545,
- "notes": "• في «بياناتي للرفع» وشاشة الرفع: السكاشن بقت هي العنوان الكبير، ورقم الصالة والمواعيد تحتها",
- "notes_en": "• In “My upload details” and the upload screen: the sections are now the big title, with the hall and times under them"
+ "size": 4522553,
+ "notes": "• في «بياناتي للرفع»: «الصالات والمواعيد» بقت «السكاشن والمواعيد»، و«صالة جديدة» بقت «سكشن جديد»",
+ "notes_en": "• In “My upload details”: “Halls and times” is now “Sections and times”, and “New hall” is now “New section”"
 }

@@ -502,9 +502,12 @@ $('#veil').addEventListener('click',e=>{if(e.target.id==='veil'&&!updOpen)closeS
 function confirmBox(msg,ok,fn){sheet(`<h2>${t('sure')}</h2><div class="sb"><p>${msg}</p><div class="acts"><button class="btn" data-act="close">${t('no')}</button><button class="btn bad" id="cOk">${ok}</button></div></div>`);$('#cOk').onclick=()=>{$('#veil').classList.remove('on');fn();resumeSoon()}}
 
 /* views */
-const bar=(title,extra='')=>`<div class="bar"><div class="in wrap"><button class="ib" data-go="${view==='preview'&&pvFrom?pvFrom:view==='browse'&&archView?'archives':view==='archives'?'browse':'home'}" aria-label="back">${ic('back')}</button><h1>${title}</h1>${extra}</div></div>`;
+const bar=(title,extra='')=>`<div class="bar"><div class="in wrap"><button class="ib" data-back="1" aria-label="back">${ic('back')}</button><h1>${title}</h1>${extra}</div></div>`;
 const TILES=[['add','addFile','newFile'],['cont','contFile','go:cont'],['prev','preview','go:preview'],['browse','browse','go:browse'],['send','send','send'],['set','settings','go:settings']];
-function render(){applyLang();$('#app').innerHTML=({home,cont,preview,browse,settings,help,users,uploads,archives,shared,shsheet}[view]||home)();if($('#fpager'))requestAnimationFrame(()=>pgFit(false))}
+let navStack=[],navCur='home',navBk=false;
+function navNote(){if(view===navCur)return;if(navBk)navBk=false;else navStack.push(navCur);if(view==='home')navStack=[];navCur=view;if(navStack.length>40)navStack.shift()}
+function navBack(){let prev=navStack.pop();while(prev&&prev===view)prev=navStack.pop();if(view==='browse')archView=null;navBk=true;go(prev||'home')}
+function render(){navNote();applyLang();$('#app').innerHTML=({home,cont,preview,browse,settings,help,users,uploads,archives,shared,shsheet}[view]||home)();if($('#fpager'))requestAnimationFrame(()=>pgFit(false))}
 async function codeReport(code,list){const hits=[];if(list)for(const [n,q] of list)hits.push({f:{name:n},r:{qty:q}});else for(const f of D.files)for(const r of f.records)if(!r.nm&&r.code===code)hits.push({f,r});if(!hits.length)return toast(t('notFound'),'bad');
   const ord=f=>{const p=pName(f.name);return p?[p.n,p.k==='CW'?0:1,p.late?1:0]:[999,9,9]};hits.sort((a,b)=>{const x=ord(a.f),y=ord(b.f);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||a.f.name.localeCompare(b.f.name)});
   toast(t('repGen'));try{await Promise.all([loadLib('lib/html2canvas.min.js'),loadLib('lib/jspdf.umd.min.js')])}catch(e){return toast(t('needNet'),'bad')}
@@ -1090,7 +1093,7 @@ window.addEventListener('resize',()=>pgFit(false));
 function go(v){if(v!=='shsheet'){shMode=false;if(shUnsub){shUnsub();shUnsub=null}}if(v==='home'||v==='cont')archView=null;if(v==='browse'||v==='cont')setTimeout(upSync,300);if(v!=='preview')pvFrom=v==='browse'||v==='cont'?pvFrom:null;view=v;q='';gq='';selMode=false;sel.clear();if(v==='preview')cur=D.last;if(v!=='settings')draft=null;render();scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
-  if(d.go)return go(d.go);
+  if(d.back)return navBack();if(d.go)return go(d.go);
   if(d.cf){if($('#fpager'))return pgTo(catIds().indexOf(d.cf));curCat=d.cf;return render()}
   if(d.hit){D.last=cur=d.hit;save();view='preview';q=d.hc;render();return scrollTo(0,0)}
   if(d.pick){sel.has(d.pick)?sel.delete(d.pick):sel.add(d.pick);return render()}
@@ -1195,7 +1198,7 @@ window.__updProg=(pc)=>{const b=$('#uBox');if(!b)return;b.innerHTML=`<div class=
 window.__updFail=()=>{const b=$('#uBox');if(!b)return;b.innerHTML=`<div class="meta" style="text-align:center;color:var(--bad);margin-bottom:8px">${t('updFail')}</div><button class="btn pri full" id="uGo">${t('retry')}</button>`;$('#uGo').onclick=()=>{try{RasdNative.startUpdate()}catch(e){}}};
 window.__kb=(h)=>{document.documentElement.style.setProperty('--kb',(h>0?h:0)+'px');if(h>0){const a=document.activeElement;if(a&&a.closest&&a.closest('#sheet'))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)}};
 document.addEventListener('focusin',e=>{const a=e.target;if(a&&a.closest&&a.closest('#sheet')&&parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb'))>0)setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)});
-window.__back=()=>{if(updOpen&&$('#veil').classList.contains('on'))return false;if($('#veil').classList.contains('on')){closeSheet();return true}if($('#scan').classList.contains('on')){stopScan();return true}if(selMode){selMode=false;sel.clear();render();return true}if(view==='preview'&&pvFrom){go(pvFrom);return true}if(view==='browse'&&archView){archView=null;go('archives');return true}if(view==='archives'){go('browse');return true}if(view!=='home'){go('home');return true}return false};
+window.__back=()=>{if(updOpen&&$('#veil').classList.contains('on'))return false;if($('#veil').classList.contains('on')){closeSheet();return true}if($('#scan').classList.contains('on')){stopScan();return true}if(selMode){selMode=false;sel.clear();render();return true}if(view!=='home'){navBack();return true}return false};
 try{history.pushState(null,'')}catch(e){}
 /* ---------- access: only allowed Google accounts can open Rasd ---------- */
 const ADM='53b44663b528d413d23614e2eeeb28460a6e87219770c31b15b382e5a2eb1cf6',AREPO='mahmoudbassiuoni/mahmoudbassiuoni.github.io',APATH='rasd-access.json';

@@ -1,8 +1,8 @@
 {
- "code": 41,
- "name": "1.0.40",
+ "code": 42,
+ "name": "1.1.0",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4501457,
- "notes": "• لما ترجع بترجع لنفس المكان اللي كنت واقف عنده في الصفحة",
- "notes_en": "• Going back returns you to the same spot on the page"
+ "size": 4502117,
+ "notes": "• الكاميرا بقت أوفر في البطارية: بتقرا بأقصى سرعة وانت بتحرك الموبايل، وبتهدى لما يكون ثابت\n• الكاميرا بتقفل لو خرجت من التطبيق وبترجع لما ترجع\n• صفحة المستخدمين: نوع الموبايل وآخر فتح بدل عدد المرات",
+ "notes_en": "• Camera saves battery: full speed while moving, calmer when still\n• Camera turns off when you leave the app and comes back when you return\n• Users page: phone model and last opened instead of open count"
 }

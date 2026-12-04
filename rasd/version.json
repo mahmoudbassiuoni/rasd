@@ -1,8 +1,8 @@
 {
- "code": 44,
- "name": "1.1.2",
+ "code": 45,
+ "name": "1.1.3",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4502665,
- "notes": "• زرار توفير البطارية 🔋 فوق في شاشة الكاميرا وفي الإعدادات: تفعّله أو تقفله وقت ما تحب (مقفول = أقصى سرعة)",
- "notes_en": "• Battery saver button 🔋 on the camera screen and in Settings — turn it on or off any time (off = fastest)"
+ "size": 4503721,
+ "notes": "• جديد: قفل الكاميرا لما الموبايل يتساب — تختار بعد كام دقيقة، وأول ما تمسك الموبايل تفتح على طول\n• الكاميرا بتفتح أسرع\n• أيقونة توفير البطارية في النص",
+ "notes_en": "• New: turn the camera off when the phone is left — choose after how many minutes; it reopens as soon as you pick it up\n• Camera opens faster\n• Battery saver icon centred"
 }

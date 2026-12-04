@@ -1,8 +1,8 @@
 {
- "code": 46,
- "name": "1.1.4",
+ "code": 47,
+ "name": "1.1.5",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4503761,
- "notes": "• تحسينات أمان: حماية الشيت المشترك من أي بيانات متلاعب فيها، ومحدش يقدر يكتب درجة باسم حد تاني\n• إصلاح: قواعد قاعدة البيانات رجعت تشتغل للرفع والشيت المشترك وطلبات الدخول",
- "notes_en": "• Security fixes: the shared sheet is protected from tampered data, and nobody can write a grade under someone else's name\n• Fix: database rules work again for uploads, the shared sheet and access requests"
+ "size": 4503941,
+ "notes": "• أمان: قائمة الإيميلات المسموح لها بقت على قاعدة البيانات، ومبقاش فيه توكن GitHub محفوظ على الموبايل (اتمسح لوحده)\n• اللي توافق على طلبه بيدخل على طول من غير ما يستنى",
+ "notes_en": "• Security: the allowed e-mails list now lives in the database; no GitHub token is kept on the phone anymore (it was removed)\n• Someone you approve gets in right away"
 }

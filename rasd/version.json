@@ -1,8 +1,8 @@
 {
- "code": 38,
- "name": "1.0.37",
+ "code": 39,
+ "name": "1.0.38",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4501029,
- "notes": "• طلبات الدخول: لو التطبيق مفتوح بتظهر لك رسالة «وافق / ارفض» أول ما حد يبعت طلب",
- "notes_en": "• Access requests pop up with Approve / Reject as soon as someone asks, while the app is open"
+ "size": 4501325,
+ "notes": "• الشيت المشترك: دوّر بالباركود أو الاسم يطلعلك كل درجاته في كل الأعمدة\n• جدول الشيت بيتحرك يمين وشمال من غير ما الخانات تصغر",
+ "notes_en": "• Shared sheet: search a barcode or name to see all its grades in every column\n• The sheet table scrolls sideways without squeezing cells"
 }

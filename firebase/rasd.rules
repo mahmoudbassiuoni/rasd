@@ -15,6 +15,14 @@
         && d.v[d.lk].keys().hasOnly(['q','by','t']) && d.v[d.lk].q is number && d.v[d.lk].by == rasdMe();
     }
 
+    // an uploaded file: only the fields the app writes, with the right types; the time is the server's
+    function rasdUpload(d) {
+      return d.keys().hasOnly(['fid','name','k','n','u','late','sec','ta','date','hall','from','to','by','at','codes','names'])
+        && d.fid is string && d.name is string && d.name.size() <= 200
+        && d.codes is list && d.names is list && d.codes.size() <= 20000 && d.names.size() <= 20000
+        && d.late is bool && d.at == request.time;
+    }
+
     match /rasd_users/{email} {
       allow read: if rasdOwner() || (rasdVerified() && rasdMe() == email);
       allow write: if rasdOwner();
@@ -25,8 +33,8 @@
     }
     match /rasd_uploads/{id} {
       allow read: if rasdOwner() || rasdViewer() || (rasdOk() && resource.data.by == rasdMe());
-      allow create: if (rasdOwner() || rasdOk()) && request.resource.data.by == rasdMe();
-      allow update: if (rasdOwner() || rasdOk()) && resource.data.by == rasdMe() && request.resource.data.by == rasdMe();
+      allow create: if (rasdOwner() || rasdOk()) && request.resource.data.by == rasdMe() && rasdUpload(request.resource.data);
+      allow update: if (rasdOwner() || rasdOk()) && resource.data.by == rasdMe() && request.resource.data.by == rasdMe() && rasdUpload(request.resource.data);
       allow delete: if rasdOwner();
     }
     // access requests: anyone signed in with Google may ask, only for themselves, at most one per kind

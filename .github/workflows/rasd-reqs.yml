@@ -45,7 +45,7 @@ jobs:
                      'data': {'req': '1', 'e': e, 'k': k},
                      'android': {'priority': 'high', 'notification': {'channel_id': 'rasd_reqs', 'color': '#2F6BFF', 'icon': 'ic_stat', 'notification_priority': 'PRIORITY_HIGH'}}}}
               s = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % pid, headers=H, json=msg, timeout=30)
-              print('push', e, s.status_code, s.text[:120])
+              print('push', s.status_code)   # no e-mail in the log: this repository's logs are public
               if s.ok:
                   u = requests.patch('https://firestore.googleapis.com/v1/' + d['name'] + '?updateMask.fieldPaths=notified', headers=H, json={'fields': {'notified': {'booleanValue': True}}}, timeout=30)
                   print('marked', u.status_code)

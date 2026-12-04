@@ -1180,8 +1180,6 @@ document.addEventListener('click',e=>{
     case 'goUsers':uList=null;rList=null;vList=null;return go('users');
     case 'accOut':return accOut();
     case 'accOutY':return accOutY();
-    case 'ghSet':return ghSet();
-    case 'ghSave':return ghSave();
     case 'uAdd':return uAdd();
     case 'uAddY':return uAddY();
     case 'shareApp':{const url='https://mahmoudbassiuoni.github.io/rasd/download.html',txt=t('shareTxt');
@@ -1263,7 +1261,7 @@ const accMe=()=>LS.get('rasd_me'),isAdm=()=>(accMe()||{}).h===ADM;
 const aOK=(h,l)=>h===ADM||!!(l&&(l.u||[]).some(x=>x.h===h));
 async function accList(){
   const api='https://api.github.com/repos/'+AREPO+'/contents/'+APATH+'?ref=main&t='+Date.now(),raw='https://raw.githubusercontent.com/'+AREPO+'/main/'+APATH+'?t='+Date.now();
-  for(const [u,h] of [[api,{Accept:'application/vnd.github.raw+json'}],[raw,{}]]){try{const r=await fetch(u,{cache:'no-store',headers:h});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.u)){LS.set('rasd_acl',j);return j}}}catch(e){}}
+  for(const [u,h] of [[api,{Accept:'application/vnd.github.raw+json'}],[raw,{}]]){try{const r=await fetch(u,{cache:'no-store',headers:h});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.u)){const me=accMe(),fo=LS.get('rasd_fsok');if(me&&fo&&fo.h===me.h&&Date.now()-fo.t<1800000&&!j.u.some(x=>x.h===me.h))j.u.push({h:me.h,r:fo.r});LS.set('rasd_acl',j);return j}}}catch(e){}}
   return null}
 let appOn=false;
 function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500)}
@@ -1292,9 +1290,11 @@ async function gateLogin(interactive,other){
 async function gateCheck(fresh){const me=accMe();if(!me){gateShow('in');return}
   gateShow('wait',me.e);const l=await accList();
   if(aOK(me.h,l||LS.get('rasd_acl'))){if(fresh===true){const r=await sCheck(true);if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}if(r==='err'){gateShow(navigator.onLine===false?'net':'err',me.e);return}}return appStart(!!fresh)}
+  if(await fsGate(me)){if(fresh===true){const r=await sCheck(true);if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}}return appStart(!!fresh)}
   if(!l&&me.h!==ADM){gateShow('net',me.e);return}
   gateShow('no',me.e)}
-function gate(){GLOGO=(document.querySelector('#boot .blogo')||{}).innerHTML||'';
+async function fsGate(me){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_users',me.e));if(!d.exists())return false;LS.set('rasd_fsok',{h:me.h,r:d.data().r||0,t:Date.now()});const l=LS.get('rasd_acl')||{u:[]};l.u=(l.u||[]).filter(x=>x.h!==me.h).concat([{h:me.h,r:d.data().r||0}]);LS.set('rasd_acl',l);return true}catch(e){return false}}
+function gate(){if(LS.get('rasd_ghpat'))LS.set('rasd_ghpat',null);GLOGO=(document.querySelector('#boot .blogo')||{}).innerHTML||'';
   const me=accMe();
   if(me&&aOK(me.h,LS.get('rasd_acl'))){appStart();accList().then(l=>{if(l&&!aOK(me.h,l)){appOn=false;$('#app').innerHTML='';closeSheet&&closeSheet();gateShow('no',me.e)}});return}
   if(me)return gateCheck();
@@ -1318,39 +1318,43 @@ function accOutY(){closeSheet();LS.set('rasd_me',null);LS.set('rasd_gtok',null);
 /* ----- admin: manage the list (writes rasd-access.json through the GitHub API) ----- */
 let uList=null,uBusy=false;
 const mask=e=>{const [a,d]=String(e).split('@');return (a.length<=2?a[0]+'*':a.slice(0,2)+'***'+a.slice(-1))+'@'+(d||'')};
-function users(){if(!isAdm())return home();if(!uList&&!uBusy){uBusy=true;accList().then(l=>{uBusy=false;uList=l||{u:[]};if(view==='users')render();fsSyncAllow()})}
-  const names=LS.get('rasd_unames')||{},pat=LS.get('rasd_ghpat');
+function users(){if(!isAdm())return home();if(!uList&&!uBusy){uBusy=true;uLoad().then(l=>{uBusy=false;uList=l||{u:[]};if(view==='users')render()})}
+  const names=LS.get('rasd_unames')||{};
   const rows=uList?(uList.u.length?uList.u.map(x=>`<div class="rowi"><span class="aic ua">${ic('user')}</span><div class="g"><h3 dir="ltr" style="text-align:start">${esc(names[x.h]||x.n||'')}</h3></div><button class="ib eb" data-ures="${x.h}" aria-label="${t('uReset')}" title="${t('uReset')}">${ic('restore')}</button><button class="ib xb" data-udel="${x.h}" aria-label="${t('del')}">${ic('trash')}</button></div>`).join(''):`<div class="empty" style="padding:28px">${t('uNone')}</div>`):`<div class="empty" style="padding:28px">${t('uLoad')}</div>`;
   return bar(t('users')).replace('data-go="home"','data-go="settings"')+`<main class="wrap">
   <h2 class="sh">${t('acc')}</h2><div class="grp" style="padding:0"><div class="rowi" style="border:0"><span class="aic ua" style="background:linear-gradient(#a98bff,#6a3df0)">${ic('user')}</span><div class="g"><h3 dir="ltr" style="text-align:start">${esc(accMe().e)}</h3><div class="meta">${t('uYou')}</div></div></div></div>
   ${rvHtml()}
   <h2 class="sh">${t('users')}</h2><div class="grp" style="padding:0">${rows}</div>
-  <h2 class="sh">${t('ghT')}</h2><div class="grp" style="padding:0"><button class="rowi" data-act="ghSet" style="border:0"><span class="aic ua" style="background:linear-gradient(${pat?'#3ddc84,#139a4b':'#ffc145,#ef8a00'})">${ic('key')}</span><div class="g"><h3>${pat?t('ghOk'):t('ghSet')}</h3><div class="meta">${t('ghSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button></div>
   </main><div class="dock"><div class="in"><button class="btn pri" data-act="uAdd">${ic('plus')} ${t('uAdd')}</button></div></div>`}
-function ghSet(){const pat=LS.get('rasd_ghpat');$('#veil').classList.add('top');
-  sheet(`<h2>${t('ghT')}</h2><div class="sb"><p class="meta">${t('ghSub')}</p><input class="f" id="ghIn" dir="ltr" autocomplete="off" placeholder="github_pat_…" value=""><div class="acts"><button class="btn" data-act="close">${t('cancel')}</button><button class="btn pri" data-act="ghSave">${t('save')}</button></div></div>`);$('#veil').classList.add('top');setTimeout(()=>$('#ghIn').focus(),120)}
-async function ghSave(){const v=($('#ghIn').value||'').trim();if(!v)return;
-  try{const r=await fetch('https://api.github.com/repos/'+AREPO,{headers:{Authorization:'Bearer '+v}});const j=await r.json();if(!r.ok||!(j.permissions&&j.permissions.push))throw 0;LS.set('rasd_ghpat',v);closeSheet();toast(t('ghOk'),'ok');render()}catch(e){toast(t('ghBad'),'bad')}}
-function uAdd(){if(!LS.get('rasd_ghpat'))return ghSet();
+function uAdd(){
   sheet(`<h2>${t('uAdd')}</h2><div class="sb"><input class="f" id="uIn" type="email" dir="ltr" autocomplete="off" placeholder="${t('uPh')}"><div class="acts"><button class="btn" data-act="close">${t('cancel')}</button><button class="btn pri" data-act="uAddY">${t('confirm')}</button></div></div>`);$('#veil').classList.add('top');setTimeout(()=>$('#uIn').focus(),120)}
-async function uWrite(fn,okMsg){const pat=LS.get('rasd_ghpat');if(!pat)return ghSet();
-  const api='https://api.github.com/repos/'+AREPO+'/contents/'+APATH,H={Authorization:'Bearer '+pat,Accept:'application/vnd.github+json'};
-  try{let sha0,cur={u:[]};const r=await fetch(api+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});
-    if(r.ok){const j=await r.json();sha0=j.sha;cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}else if(r.status!==404)throw 0;
-    if(!Array.isArray(cur.u))cur.u=[];const nx=fn(cur);if(!nx)return false;
-    const body={message:'Rasd access list',content:btoa(unescape(encodeURIComponent(JSON.stringify(nx,null,1)))),branch:'main'};if(sha0)body.sha=sha0;
-    const w=await fetch(api,{method:'PUT',headers:H,body:JSON.stringify(body)});if(!w.ok)throw 0;
-    uList=nx;LS.set('rasd_acl',nx);toast(okMsg,'ok');render();fsSyncAllow();return true}catch(e){toast(t('uFail'),'bad');return false}}
+/* the list lives in Firestore (rasd_users); a GitHub workflow copies it to rasd-access.json every few minutes, so no token is kept on the phone */
+async function uWrite(fn,okMsg){
+  try{const fx=await fbUser(),F=fx.fs,nm=LS.get('rasd_unames')||{};const cur=JSON.parse(JSON.stringify(uList||await uLoad()||{u:[]}));if(!Array.isArray(cur.u))cur.u=[];
+    const before=new Map(cur.u.map(x=>[x.h,x])),nx=fn(JSON.parse(JSON.stringify(cur)));if(!nx)return false;const after=new Map(nx.u.map(x=>[x.h,x]));
+    const acl=F.doc(fx.db,'rasd_cfg','acl');
+    for(const [h,x] of after){const e=x.e||nm[h],o=before.get(h);
+      if(!o){if(!e)continue;await F.setDoc(F.doc(fx.db,'rasd_users',e),{e,at:Date.now(),r:x.r||0},{merge:true});await F.setDoc(acl,{rm:F.arrayRemove(h)},{merge:true})}
+      else if((x.r||0)!==(o.r||0)){if(e)await F.setDoc(F.doc(fx.db,'rasd_users',e),{e,r:x.r||0},{merge:true});await F.setDoc(acl,{rr:{[h]:x.r||0}},{merge:true})}}
+    for(const [h,o] of before)if(!after.has(h)){const e=o.e||nm[h];if(e)await F.deleteDoc(F.doc(fx.db,'rasd_users',e));await F.setDoc(acl,{rm:F.arrayUnion(h)},{merge:true})}
+    uList=nx;toast(okMsg,'ok');render();return true}catch(e){console.error(e);toast(t('uFail'),'bad');return false}}
+/* admin list = the published file + anything added in Firestore that isn't copied yet */
+async function uLoad(){const l=await accList()||{u:[]};const u=(l.u||[]).map(x=>({...x}));
+  try{const fx=await fbUser(),sn=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_users')),nm=LS.get('rasd_unames')||{};
+    try{const ac=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_cfg','acl'));const rm=(ac.exists()&&ac.data().rm)||[];for(let i=u.length-1;i>=0;i--)if(rm.includes(u[i].h))u.splice(i,1)}catch(e){}
+    for(const d of sn.docs){const e=(d.data().e||d.id).toLowerCase(),h=await sha(e);nm[h]=e;const x=u.find(y=>y.h===h);if(x){x.e=e;x.r=Math.max(x.r||0,d.data().r||0)}else if(h!==ADM)u.push({h,n:mask(e),e,r:d.data().r||0})}
+    LS.set('rasd_unames',nm)}catch(e){console.warn('uLoad',e)}
+  return {u}}
 async function uAddY(){const e=($('#uIn').value||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return toast(t('uBad'),'bad');
   const h=await sha(e);if(h===ADM||(uList&&uList.u.some(x=>x.h===h)))return toast(t('uHave'),'bad');
   closeSheet();const nm=LS.get('rasd_unames')||{};nm[h]=e;LS.set('rasd_unames',nm);
-  await uWrite(c=>{if(c.u.some(x=>x.h===h))return c;c.u.push({h,n:mask(e)});return c},t('uAdded'))}
+  await uWrite(c=>{if(c.u.some(x=>x.h===h))return c;c.u.push({h,n:mask(e),e});return c},t('uAdded'))}
 function uDel(h){const nm=(LS.get('rasd_unames')||{})[h]||((uList&&uList.u.find(x=>x.h===h))||{}).n||'';
   sheet(`<h2>${t('sure')}</h2><div class="sb"><p>${t('uDelQ',{e:'<b dir="ltr">'+esc(nm)+'</b>'})}</p><div class="acts"><button class="btn" data-act="close">${t('cancel')}</button><button class="btn bad" data-udely="${h}">${t('del')}</button></div></div>`)}
 function uRes(h){const nm=(LS.get('rasd_unames')||{})[h]||((uList&&uList.u.find(x=>x.h===h))||{}).n||'';
   sheet(`<h2>${t('uReset')}</h2><div class="sb"><p>${t('uResetQ',{e:'<b dir="ltr">'+esc(nm)+'</b>'})}</p><div class="acts"><button class="btn" data-act="close">${t('cancel')}</button><button class="btn pri" data-uresy="${h}">${t('confirm')}</button></div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ures],[data-uresy]');if(!b)return;e.stopPropagation();if(b.dataset.ures)return uRes(b.dataset.ures);closeSheet();const h=b.dataset.uresy;uWrite(c=>{const x=c.u.find(y=>y.h===h);if(x)x.r=(x.r||0)+1;return c},t('uResetOk'))},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-udel],[data-udely]');if(!b)return;e.stopPropagation();if(b.dataset.udel)return uDel(b.dataset.udel);closeSheet();const h=b.dataset.udely;{const em=(LS.get('rasd_unames')||{})[h];if(em)fsAllow(em,false)}uWrite(c=>{c.u=c.u.filter(x=>x.h!==h);return c},t('uDel'))},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-udel],[data-udely]');if(!b)return;e.stopPropagation();if(b.dataset.udel)return uDel(b.dataset.udel);closeSheet();const h=b.dataset.udely;uWrite(c=>{c.u=c.u.filter(x=>x.h!==h);return c},t('uDel'))},true);
 /* ---------- shared uploads (Firestore in the Firebase project, separate rasd_* collections) ---------- */
 const FBC={apiKey:'AIzaSyBbgXH2SAdILnf0mDpinMsY3nwBq0g_oV4',authDomain:'daftari-515600.firebaseapp.com',projectId:'daftari-515600',storageBucket:'daftari-515600.firebasestorage.app',messagingSenderId:'539562884900',appId:'1:539562884900:web:f06e4ff72ae49e17067db1'},FBV='11.0.2';
 Object.assign(T.ar,{upBtn:'ارفع',upT:'رفع الملف',upTa:'المعيد',upDate:'التاريخ',upHall:'الصالة رقم',upFrom:'من الساعة',upTo:'لحد الساعة',upNeed:'كمّل البيانات: {f}',upGo:'ارفع دلوقتي',upIng:'بنرفع…',upOk:'اترفع ✓',upAgain:'اترفع قبل كده {d} — لو رفعته تاني هيتحدّث',upFail:'الرفع ما نجحش، اتأكد من النت',upRules:'قاعدة البيانات لسه مش متظبطة',upSign:'سجّل دخول بجوجل الأول',
@@ -1503,8 +1507,8 @@ async function rvLoad(){if(!isAdm())return;rvBusy=true;try{const fx=await fbUser
   rList=r.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));vList=v.docs.map(d=>({id:d.id,...d.data()}));reqN=rList.length}catch(e){console.warn(e);rList=rList||[];vList=vList||[]}rvBusy=false;if(view==='users'||view==='settings')render()}
 async function reqDecide(id,ok){const r=(rList||[]).find(x=>x.id===id);if(!r)return;
   try{const fx=await fbUser();
-    if(ok){if(r.k==='app'){const h=await sha(r.e);if(!uList)uList=await accList()||{u:[]};const nm=LS.get('rasd_unames')||{};nm[h]=r.e;LS.set('rasd_unames',nm);
-        if(!uList.u.some(x=>x.h===h)){const done=await uWrite(c=>{if(!c.u.some(x=>x.h===h))c.u.push({h,n:mask(r.e)});return c},t('rqOk'));if(!done)return}
+    if(ok){if(r.k==='app'){const h=await sha(r.e);if(!uList)uList=await uLoad()||{u:[]};const nm=LS.get('rasd_unames')||{};nm[h]=r.e;LS.set('rasd_unames',nm);
+        if(!uList.u.some(x=>x.h===h)){const done=await uWrite(c=>{if(!c.u.some(x=>x.h===h))c.u.push({h,n:mask(r.e),e:r.e});return c},t('rqOk'));if(!done)return}
         await fsAllow(r.e,true)}
       else await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_viewers',r.e),{e:r.e,at:Date.now()})}
     await fx.fs.deleteDoc(fx.fs.doc(fx.db,'rasd_reqs',id));rList=rList.filter(x=>x.id!==id);reqN=rList.length;

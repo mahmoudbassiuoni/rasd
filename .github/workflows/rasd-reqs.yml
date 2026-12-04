@@ -1,15 +1,23 @@
 # Tells the Rasd admin (topic "rasd-admin") about new access requests.
 # Runs every 5 minutes; each request is announced once (marked "notified").
+# Also copies the allowed-users list (Firestore rasd_users) to rasd-access.json,
+# so the admin's phone never needs a GitHub token.
 name: Rasd access-request alerts
 on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rasd-reqs
+  cancel-in-progress: false
 jobs:
   alert:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
       - name: Check new requests and notify
         env:
           FCM_SA: ${{ secrets.FCM_SA }}
@@ -42,3 +50,49 @@ jobs:
                   u = requests.patch('https://firestore.googleapis.com/v1/' + d['name'] + '?updateMask.fieldPaths=notified', headers=H, json={'fields': {'notified': {'booleanValue': True}}}, timeout=30)
                   print('marked', u.status_code)
           PY
+      - name: Copy the allowed-users list to rasd-access.json
+        env:
+          FCM_SA: ${{ secrets.FCM_SA }}
+        run: |
+          if [ -z "$FCM_SA" ]; then exit 0; fi
+          python3 - <<'PY'
+          import json, os, hashlib, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
+          cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/datastore'])
+          cred.refresh(Request()); H = {'Authorization': 'Bearer ' + cred.token}
+          base = 'https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents' % pid
+          r = requests.get(base + '/rasd_users?pageSize=300', headers=H, timeout=30); r.raise_for_status()
+          users = {}
+          for d in r.json().get('documents', []):
+              f = d.get('fields', {}); e = (f.get('e', {}).get('stringValue') or d['name'].split('/')[-1]).strip().lower()
+              rv = f.get('r', {}); users[e] = int(rv.get('integerValue', rv.get('doubleValue', 0)) or 0)
+          a = requests.get(base + '/rasd_cfg/acl', headers=H, timeout=30)
+          af = a.json().get('fields', {}) if a.ok else {}
+          rm = {v.get('stringValue') for v in af.get('rm', {}).get('arrayValue', {}).get('values', [])}
+          rr = {k: int(v.get('integerValue', v.get('doubleValue', 0)) or 0) for k, v in af.get('rr', {}).get('mapValue', {}).get('fields', {}).items()}
+          ADM = '53b44663b528d413d23614e2eeeb28460a6e87219770c31b15b382e5a2eb1cf6'
+          def mask(e):
+              a, _, d = e.partition('@'); return (a[0] + '*' if len(a) <= 2 else a[:2] + '***' + a[-1]) + '@' + d
+          old = json.load(open('rasd-access.json')).get('u', [])
+          oldr = {x['h']: x.get('r', 0) for x in old}
+          out = []
+          for e, rv in sorted(users.items()):
+              h = hashlib.sha256(e.encode()).hexdigest()
+              if h == ADM: continue
+              out.append({'h': h, 'n': mask(e), 'r': max(rv, oldr.get(h, 0), rr.get(h, 0))})
+          have = {x['h'] for x in out}
+          for x in old:   # people added before the list moved to Firestore stay until the admin removes them
+              if x['h'] not in have and x['h'] not in rm:
+                  out.append({'h': x['h'], 'n': x.get('n', ''), 'r': max(x.get('r', 0), rr.get(x['h'], 0))})
+          new = {'u': out}
+          if new == {'u': old}: print('list unchanged (%d)' % len(out)); raise SystemExit(0)
+          json.dump(new, open('rasd-access.json', 'w'), indent=1, ensure_ascii=False)
+          print('list updated: %d -> %d' % (len(old), len(out)))
+          PY
+          if ! git diff --quiet rasd-access.json; then
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add rasd-access.json; git commit -qm "Rasd access list (synced from Firestore)"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          fi

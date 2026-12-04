@@ -387,6 +387,10 @@ button{cursor:pointer}
 .ok2{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:800;padding:0 6px}
 .no2{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:800}
 .lt{font-size:10px;font-weight:800;color:#ef8a00;margin-inline-start:3px}
+.shchips{display:flex;gap:8px;overflow:auto;padding:14px 16px 4px}.shchips button{flex:none;min-height:42px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:800;color:var(--txt)}.shchips button.on{background:#0f9488;border-color:#0f9488;color:#fff}
+.shbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 16px}.shbar .search{flex:1 1 200px;margin:0}
+.colst{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 0}.colst span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;color:var(--mute)}.colst b{color:var(--ink);font:800 15px Outfit,sans-serif;margin-inline-end:4px}
+.mtx .mono{font-family:"IBM Plex Mono",monospace}.mtx td.v{font:800 15px Outfit,sans-serif;color:var(--ink)}.mtx td.e{color:var(--line)}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);font-weight:700}.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #16a34a33}
 </style>
 </head>
@@ -401,9 +405,9 @@ button{cursor:pointer}
  <div class="top"><div class="in"><span class="lg"><svg viewBox="0 0 108 108" width="104" height="104"><defs><linearGradient id="bg1t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7bff"/><stop offset="1" stop-color="#13235b"/></linearGradient></defs><circle cx="54" cy="54" r="54" fill="url(#bg1t)"/><g fill="#fff"><rect x="28" y="28" width="15" height="4" rx="2"/><rect x="28" y="28" width="4" height="15" rx="2"/><rect x="65" y="28" width="15" height="4" rx="2"/><rect x="76" y="28" width="4" height="15" rx="2"/><rect x="28" y="76" width="15" height="4" rx="2"/><rect x="28" y="65" width="4" height="15" rx="2"/><rect x="65" y="76" width="15" height="4" rx="2"/><rect x="76" y="65" width="4" height="15" rx="2"/><rect x="38" y="41" width="3" height="26"/><rect x="43" y="41" width="2" height="26"/><rect x="47" y="41" width="5" height="26"/><rect x="54" y="41" width="2" height="26"/><rect x="58" y="41" width="4" height="26"/><rect x="64" y="41" width="2" height="26"/><rect x="68" y="41" width="3" height="26"/></g><rect x="33" y="52.5" width="42" height="3" rx="1.5" fill="#ff3b4b"/></svg></span><h1>الملفات المرفوعة<small id="sub">رصد</small></h1><div class="who"><span id="me"></span><button id="out" title="تسجيل خروج">ICON_logout</button></div></div></div>
  <div class="wp">
   <div class="stats"><div class="stat"><b id="sF">0</b><span>ملف</span></div><div class="stat"><b id="sC">0</b><span>كود</span></div><div class="stat"><b id="sN">0</b><span>اسم</span></div></div>
-  <div class="tabs"><button data-tab="files" class="on">الملفات</button><button data-tab="stats">الإحصائيات</button></div>
+  <div class="tabs"><button data-tab="files" class="on">الملفات</button><button data-tab="stats">الإحصائيات</button><button data-tab="sheets" class="hide" id="shTab">الشيت المشترك</button></div>
   <div class="tools"><input class="search" id="q" placeholder="دوّر بالسيكشن أو المعيد أو الكود" dir="auto"><div class="fchips"><button data-k="" class="on">الكل</button><button data-k="CW">CW</button><button data-k="HW">HW</button><button data-k="L">Late</button></div><button class="btn hide" id="selT" style="min-height:40px;padding:0 14px">تحديد</button></div>
-  <div id="list"></div><div id="stats" class="hide"></div>
+  <div id="list"></div><div id="stats" class="hide"></div><div id="sheets" class="hide"></div>
   <div class="seldock hide" id="selDock"><span id="selN">0 متحدد</span><button class="btn" id="selAll">تحديد الكل</button><button class="btn bad" id="selDel">امسح</button></div>
   <div class="bpw" style="text-align:center;padding:24px 0 40px" dir="ltr">Rasd · Powered by <b>Mahmoud Nassar</b></div>
  </div>
@@ -423,7 +427,7 @@ const FBC={apiKey:'AIzaSyBbgXH2SAdILnf0mDpinMsY3nwBq0g_oV4',authDomain:'daftari-
 const u=n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`;
 const [A,AU,FS]=await Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]);
 const app=A.initializeApp(FBC,'rasdweb'),auth=AU.getAuth(app),db=FS.getFirestore(app);
-let all=[],kf='',qv='',unsub=null,sel=null,tab='files',pres=[],isAdmin=false;const ADMIN='maaaahmooood99@gmail.com';
+let all=[],kf='',qv='',unsub=null,sel=null,tab='files',pres=[],isAdmin=false,shOn=null,sheets=[],shCur=null,shRows=[],shUnsub=null,shQ='';const ADMIN='maaaahmooood99@gmail.com';
 const gate=(st,email)=>{$('#app2').classList.add('hide');$('#gate2').classList.remove('hide');
   const M={in:['الملفات المرفوعة','سجّل دخول بحساب جوجل المسموح له يشوف الملفات'],wait:['لحظة…','بنجيب الملفات'],no:['الحساب ده مش مسموح له','الإيميل ده مش ضمن اللي يقدروا يشوفوا الملفات. اطلب من صاحب التطبيق يضيفك.'],err:['حصلت مشكلة','اتأكد من النت وجرّب تاني']}[st];
   $('#gT').textContent=M[0];$('#gS').textContent=M[1];$('#gM').textContent=email||'';$('#gM').classList.toggle('hide',!email);
@@ -440,6 +444,8 @@ $('#out').onclick=()=>AU.signOut(auth);
 AU.onAuthStateChanged(auth,user=>{if(unsub){unsub();unsub=null}
   if(!user)return gate('in');gate('wait',user.email);
   isAdmin=user.email.toLowerCase()===ADMIN;$('#selT').classList.toggle('hide',!isAdmin);
+  FS.getDoc(FS.doc(db,'rasd_cfg','main')).then(d=>{shOn=d.exists()?!!d.data().shared:false;shTabFix()}).catch(()=>{shOn=null;shTabFix()});
+  FS.onSnapshot(FS.collection(db,'rasd_sheets'),sn=>{sheets=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0));if(shCur&&!sheets.some(x=>x.id===shCur))shCur=null;shTabFix();if(tab==='sheets')drawSheets()},()=>{sheets=[];shTabFix()});
   FS.onSnapshot(FS.collection(db,'rasd_presence'),sn=>{pres=sn.docs.map(d=>({id:d.id,...d.data()}));if(tab==='stats')drawStats()},()=>{});
   unsub=FS.onSnapshot(FS.collection(db,'rasd_uploads'),snap=>{all=snap.docs.map(d=>({id:d.id,...d.data()}));if(sel)sel=new Set([...sel].filter(id=>all.some(x=>x.id===id)));$('#me').textContent=user.email;$('#gate2').classList.add('hide');$('#app2').classList.remove('hide');draw()},
     err=>{console.error(err);const no=String(err.code).includes('permission');gate(no?'no':'err',user.email);if(no)watchApproval(user)})});
@@ -448,6 +454,21 @@ const secLbl=x=>x.k?['Sec '+x.sec,x.u,x.late?'Late':''].filter(Boolean).join(' �
 function groups(xs){const g={};for(const x of xs){const key=x.k?x.k+' '+x.n:'~';(g[key]=g[key]||[]).push(x)}
   return Object.keys(g).sort((a,b)=>a==='~'?1:b==='~'?-1:a.slice(0,2).localeCompare(b.slice(0,2))||(+a.slice(3))-(+b.slice(3))).map(k=>[k,g[k].sort((a,b)=>String(a.sec).localeCompare(String(b.sec),undefined,{numeric:true})||(a.late-b.late)||String(a.u).localeCompare(String(b.u)))])}
 function filtered(){const q=qv.trim().toLowerCase();return all.filter(x=>(!kf||(kf==='L'?x.late:x.k===kf))&&(!q||[x.name,x.ta,x.hall,x.by,...(x.codes||[]).map(c=>c.c),...(x.names||[]).map(n=>n.n)].some(v=>String(v||'').toLowerCase().includes(q))))}
+function shTabFix(){const on=shOn===true||(shOn===null&&sheets.length>0);$('#shTab').classList.toggle('hide',!on);if(!on&&tab==='sheets'){tab='files';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='files'));draw()}}
+const colOrd=c=>{const m=/^(CW|HW)(\d+)$/.exec(c);return m?(+m[2])*2+(m[1]==='HW'?1:0):999};
+function shPick(id){if(shUnsub){shUnsub();shUnsub=null}shCur=id;shRows=[];drawSheets();if(!id)return;shUnsub=FS.onSnapshot(FS.collection(db,'rasd_sheets',id,'rows'),sn=>{shRows=sn.docs.map(d=>({id:d.id,...d.data()}));drawSheets()},e=>{console.error(e)})}
+function drawSheets(){const box=$('#sheets');if(!sheets.length){box.innerHTML='<div class="empty">لسه مفيش شيتات مشتركة</div>';return}
+  if(!shCur||!sheets.some(x=>x.id===shCur))return shPick(sheets[0].id);
+  const cs=new Set();for(const r of shRows)for(const k in (r.v||{}))cs.add(k);const cols=[...cs].sort((a,b)=>colOrd(a)-colOrd(b));const q=shQ.trim().toLowerCase();
+  const rows=shRows.filter(r=>!q||String(r.c).toLowerCase().includes(q)).sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));
+  box.innerHTML=`<div class="shchips">${sheets.map(x=>`<button data-shp="${esc(x.id)}" class="${x.id===shCur?'on':''}" dir="auto">${esc(x.name)}</button>`).join('')}</div>
+  <div class="colst"><span><b>${fmt(shRows.length)}</b>كود</span>${cols.map(k=>`<span dir="ltr"><b>${fmt(shRows.filter(r=>r.v&&r.v[k]).length)}</b>${k}</span>`).join('')}</div>
+  <div class="shbar"><input class="search" id="shq" placeholder="دوّر بالكود" dir="ltr" value="${esc(shQ)}"><button class="btn" id="shXl">${ic('dl')} حمّل Excel</button></div>
+  ${rows.length?`<div class="mtx" style="max-height:70vh"><table><thead><tr><th>الباركود</th>${cols.map(k=>`<th dir="ltr">${k}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,1000).map(r=>`<tr><td class="mono" dir="ltr">${esc(r.c)}</td>${cols.map(k=>r.v&&r.v[k]?`<td class="v" title="${esc(r.v[k].by||'')}">${esc(fmt(r.v[k].q))}</td>`:'<td class="e">—</td>').join('')}</tr>`).join('')}</tbody></table></div>${rows.length>1000?'<div class="empty">ظاهر أول 1000 كود، دوّر عشان تلاقي الباقي</div>':''}`:'<div class="empty">لسه مفيش أكواد في الشيت ده</div>'}<div style="height:60px"></div>`;
+  const qi=$('#shq');qi.oninput=e=>{shQ=e.target.value;const p=e.target.selectionStart;drawSheets();const n=$('#shq');n.focus();n.setSelectionRange(p,p)};
+  $('#shXl').onclick=async()=>{await needX();const ws=XLSX.utils.aoa_to_sheet([['الباركود',...cols],...shRows.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true})).map(r=>[r.c,...cols.map(k=>r.v&&r.v[k]?r.v[k].q:'')])]);ws['!cols']=[{wch:22},...cols.map(()=>({wch:9}))];
+    const wb=XLSX.utils.book_new();const nm=(sheets.find(x=>x.id===shCur)||{}).name||'Sheet';XLSX.utils.book_append_sheet(wb,ws,String(nm).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31));XLSX.writeFile(wb,(nm+' - '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'_')+'.xlsx')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shp]');if(b)shPick(b.dataset.shp)});
 function drawStats(){const xs=all.filter(x=>kf!=='L'||x.late),gs=[...new Set(xs.filter(x=>x.k).map(x=>x.k+' '+x.n))].sort((a,b)=>(+a.slice(3))-(+b.slice(3))||a.localeCompare(b)).filter(g=>!kf||kf==='L'||g.startsWith(kf));
   const tas=new Map();for(const p of pres)tas.set(p.id,p.ta||p.id);for(const x of all){const e=(x.by||'').toLowerCase();if(e&&(!tas.has(e)||tas.get(e)===e))tas.set(e,x.ta||e)}
   const list=[...tas].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'ar'));
@@ -455,7 +476,7 @@ function drawStats(){const xs=all.filter(x=>kf!=='L'||x.late),gs=[...new Set(xs.
   $('#stats').innerHTML=!gs.length?'<div class="empty">لسه مفيش ملفات</div>':`<h2 class="sh" style="padding:16px 16px 8px;margin:0">مين سلّم ومين لسه</h2><div class="gcards">${gs.map(g=>{const done=list.filter(([e])=>xs.some(x=>(x.by||'').toLowerCase()===e&&x.k+' '+x.n===g)),miss=list.filter(([e])=>!done.some(d=>d[0]===e)),ys=xs.filter(x=>x.k+' '+x.n===g),pc=list.length?Math.round(done.length*100/list.length):0;
     return `<div class="gcard"><h3><span dir="ltr">${esc(g)}</span><small class="meta">سلّم ${fmt(done.length)} من ${fmt(list.length)}</small></h3><div class="bar2"><i style="width:${pc}%"></i></div><div class="meta">${fmt(ys.length)} سيكشن · ${fmt(ys.reduce((s,x)=>s+(x.codes||[]).length,0))} كود · ${fmt(ys.filter(x=>x.late).length)} Late</div>${miss.length?`<div class="meta miss">لسه: ${miss.map(m=>esc(m[1])).join('، ')}</div>`:'<div class="meta" style="color:var(--ok);font-weight:700">الكل سلّم ✓</div>'}</div>`}).join('')}</div>
   <h2 class="sh" style="padding:18px 16px 0;margin:0">تفصيل لكل معيد</h2><div class="mtx"><table><thead><tr><th>المعيد</th>${gs.map(g=>`<th dir="ltr">${esc(g)}</th>`).join('')}</tr></thead><tbody>${list.map(([e,n])=>`<tr><td><b>${esc(n)}</b><div class="meta" dir="ltr" style="font-size:12px">${esc(e)}</div></td>${gs.map(g=>`<td>${cell(e,g)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="height:80px"></div>`}
-function draw(){if(tab==='stats')drawStats();$('#list').classList.toggle('hide',tab!=='files');$('#stats').classList.toggle('hide',tab!=='stats');document.querySelector('.tools').classList.toggle('hide',tab!=='files'&&false);$('#selDock').classList.toggle('hide',!sel||tab!=='files');if(sel)$('#selN').textContent=fmt(sel.size)+' متحدد';
+function draw(){if(tab==='stats')drawStats();if(tab==='sheets')drawSheets();$('#list').classList.toggle('hide',tab!=='files');$('#stats').classList.toggle('hide',tab!=='stats');$('#sheets').classList.toggle('hide',tab!=='sheets');document.querySelector('.tools').classList.toggle('hide',tab==='sheets');document.querySelector('.tools').classList.toggle('hide',tab==='sheets');$('#selDock').classList.toggle('hide',!sel||tab!=='files');if(sel)$('#selN').textContent=fmt(sel.size)+' متحدد';
   const xs=filtered();
   $('#sF').textContent=fmt(all.length);$('#sC').textContent=fmt(all.reduce((s,x)=>s+(x.codes||[]).length,0));$('#sN').textContent=fmt(all.reduce((s,x)=>s+(x.names||[]).length,0));
   $('#sub').innerHTML=`<span class="live"><i></i> بتتحدّث لوحدها</span>`;

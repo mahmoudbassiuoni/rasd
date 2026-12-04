@@ -454,7 +454,7 @@ const secLbl=x=>x.k?['Sec '+x.sec,x.u,x.late?'Late':''].filter(Boolean).join(' �
 function groups(xs){const g={};for(const x of xs){const key=x.k?x.k+' '+x.n:'~';(g[key]=g[key]||[]).push(x)}
   return Object.keys(g).sort((a,b)=>a==='~'?1:b==='~'?-1:a.slice(0,2).localeCompare(b.slice(0,2))||(+a.slice(3))-(+b.slice(3))).map(k=>[k,g[k].sort((a,b)=>String(a.sec).localeCompare(String(b.sec),undefined,{numeric:true})||(a.late-b.late)||String(a.u).localeCompare(String(b.u)))])}
 function filtered(){const q=qv.trim().toLowerCase();return all.filter(x=>(!kf||(kf==='L'?x.late:x.k===kf))&&(!q||[x.name,x.ta,x.hall,x.by,...(x.codes||[]).map(c=>c.c),...(x.names||[]).map(n=>n.n)].some(v=>String(v||'').toLowerCase().includes(q))))}
-function shTabFix(){const on=shOn===true||(shOn===null&&sheets.length>0);$('#shTab').classList.toggle('hide',!on);if(!on&&tab==='sheets'){tab='files';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='files'));draw()}}
+function shTabFix(){const on=shOn===true;$('#shTab').classList.toggle('hide',!on);if(!on&&tab==='sheets'){tab='files';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='files'));draw()}}
 const colOrd=c=>{const m=/^(CW|HW)(\d+)$/.exec(c);return m?(+m[2])*2+(m[1]==='HW'?1:0):999};
 function shPick(id){if(shUnsub){shUnsub();shUnsub=null}shCur=id;shRows=[];drawSheets();if(!id)return;shUnsub=FS.onSnapshot(FS.collection(db,'rasd_sheets',id,'rows'),sn=>{shRows=sn.docs.map(d=>({id:d.id,...d.data()}));drawSheets()},e=>{console.error(e)})}
 function drawSheets(){const box=$('#sheets');if(!sheets.length){box.innerHTML='<div class="empty">لسه مفيش شيتات مشتركة</div>';return}

@@ -930,11 +930,9 @@ async function decode(){frameN++;
 let mCv=null,mPrev=null,lastAct=0,scanResume=false;
 function motion(){try{if(!mCv){mCv=document.createElement('canvas');mCv.width=32;mCv.height=18}const c=mCv.getContext('2d',{willReadFrequently:true});c.drawImage(vid,0,0,32,18);const d=c.getImageData(0,0,32,18).data;let s=0,n=0;if(mPrev)for(let i=0;i<d.length;i+=8){s+=Math.abs(d[i+1]-mPrev[i+1]);n++}mPrev=d;return n?s/n:99}catch(e){return 99}}
 const wake=()=>{lastAct=Date.now()};
-async function tick(){if(!scanning)return;const base=det?80:60;let next=base;
-  if(paused)next=220;
-  else if(vid.readyState>=2){if(motion()>4.5)wake();const idle=Date.now()-lastAct;next=idle<5000?base:idle<20000?170:300;
-    if(!busy&&(idle<5000||frameN%2===0)){busy=true;try{const c=await decode();if(c&&scanning&&!paused){wake();onScan(c)}}catch(e){}busy=false}else frameN++}
-  loopT=setTimeout(tick,next)}
+async function tick(){if(!scanning)return;
+  if(!paused&&!busy&&vid.readyState>=2){busy=true;try{const c=await decode();if(c&&scanning&&!paused)onScan(c)}catch(e){}busy=false}
+  loopT=setTimeout(tick,paused?120:det?40:30)}
 $('#scan').addEventListener('pointerdown',wake,{passive:true});
 function setLast(c,qv,state){const el=$('#lastScan');
   el.innerHTML=c?`<span class="ok ${state==='dup'?'':'' }" style="${state==='dup'?'background:#f5a524':''}"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px;stroke-width:3">${state==='dup'?'<path d="M12 7v6M12 17h.01"/>':'<path d="M5 12l5 5 9-10"/>'}</svg></span><div class="g"><small>${t('lastCode')}</small><b class="mono">${esc(c)}</b></div>${qv!=null?`<span class="pill">${fmt(qv)}</span>`:''}`

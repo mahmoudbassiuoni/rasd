@@ -1,8 +1,8 @@
 {
- "code": 54,
- "name": "1.2.2",
+ "code": 55,
+ "name": "1.2.3",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4525629,
- "notes": "• جديد: تقدر تعدّل الخانات الأساسية في قالب اسم الملف (1 – 5): تضيف أنواع غير CW و HW، وجامعات غير KNU و KFS، وتغيّر كلمة Late وكلمة Sec، وأكبر رقم\n• الملفات القديمة بأسمائها القديمة لسه شغالة عادي في الرفع والسكاشن",
- "notes_en": "• New: edit the main slots of the file name template (1 – 5): add types besides CW and HW, universities besides KNU and KFS, change the Late and Sec words and the largest numbers\n• Old files with old names keep working for uploads and sections"
+ "size": 4526485,
+ "notes": "• قالب اسم الملف بقى أسهل: كل خانة اختياراتها بتظهر زي الأزرار، تضيف كلمة بزرار + وتمسحها بـ ✕، وكل تعديل بيتحفظ على طول\n• الخانة 3 بقت تقبل أكتر من كلمة جنب Late (عربي أو إنجليزي)\n• زرار «عدّل القالب» بقى أكبر، وبيوديك على التعديل على طول",
+ "notes_en": "• The file name template is easier: each slot's choices show as chips — add a word with +, remove it with ✕, every change saves right away\n• Slot 3 now takes more words besides Late (Arabic or English)\n• The “Edit template” button is bigger and takes you straight to the editor"
 }

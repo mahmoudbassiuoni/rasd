@@ -1,1 +1,1 @@
-{"notes": "• إصلاح: كلمة «صالة 113» كانت بتتقص في عنوان اليوم\n• الملفات القديمة في Level 0 اللي ملهاش صالة اتحطلها صالة 113", "notes_en": "• Fix: “Hall 113” was cut off in the day header\n• Old Level 0 files with no hall now have Hall 113"}
+{"notes": "• التحديد المتعدد بقى بيحافظ على تقسيمة الأيام والصالة زي ما هي\n• علامة الاختيار بقت على اليمين", "notes_en": "• Multi-select keeps the day and hall grouping as it is\n• The selection tick is now on the right"}

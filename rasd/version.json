@@ -1,8 +1,8 @@
 {
- "code": 64,
- "name": "1.3.2",
+ "code": 65,
+ "name": "1.3.3",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4533041,
- "notes": "• جديد: «جمّع» — حدد كذا ملف (CW1 و CW2 و HW1 …) واضغط «جمّع»، فيطلع شيت واحد: كل باركود في صف، وجنبه درجته في كل ملف، وفي الآخر المجموع\n• الملفات اللي ليها نفس التكليف (زي CW1 لسكاشن مختلفة) بتتجمع في عمود واحد\n• تقدر تحفظه Excel أو تبعته على طول من فوق",
- "notes_en": "• New: “Combine” — select several files (CW1, CW2, HW1 …) and tap Combine to get one sheet: each barcode on a row with its grade from every file, and a total\n• Files of the same assignment (e.g. CW1 for different sections) go into one column\n• Save it as Excel or send it right away from the top bar"
+ "size": 4534257,
+ "notes": "• جديد: «كشف الأسماء» في الشيت المجمّع — حمّل ملف Excel فيه رقم كل طالب واسمه، فيطلع الشيت: الرقم، والاسم، وبعدين الدرجات والمجموع\n• الكشف بيتحفظ، وأي شيت مجمّع بعد كده بيطلع بالأسماء لوحده",
+ "notes_en": "• New: “Name list” in the combined sheet — load an Excel file with each student's number and name, and the sheet shows Number, Name, then the grades and total\n• The list stays saved for every combined sheet after that"
 }

@@ -539,7 +539,7 @@ async function codeReport(code,list){const hits=[];if(list)for(const [n,q] of li
   $('#sheet').onclick=async e=>{const k=e.target.closest('[data-rp]')?.dataset.rp;if(!k)return;closeSheet();if(k==='save')return saveFile(blob,nm);return shareFile(blob,nm)}}
 /* ---------- shared sheet (beta): one server file per level, columns CW1 HW1 CW2 HW2 … ---------- */
 const shOn=()=>!!(LS.get('rasd_cfg')||{}).shared;
-async function cfgLoad(){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_cfg','main'));const c=d.exists()?d.data():{};const was=shOn();LS.set('rasd_cfg',c);if(was!==shOn()&&view==='home')render()}catch(e){}}
+async function cfgLoad(){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_cfg','main'));const c=d.exists()?d.data():{};const was=shOn();LS.set('rasd_cfg',c);try{tplPull(c)}catch(e){}if(was!==shOn()&&view==='home')render()}catch(e){}}
 let shMode=false,shList=null,shErr='',shCur=null,shRows=null,shUnsub=null,shQ='',shCol=null;
 const colOk=k=>/^(CW|HW)([1-9]|[1-3]\d|40)$/.test(k);const colOrd=c=>{const m=/^(CW|HW)(\d+)$/.exec(c);return m?(+m[2])*2+(m[1]==='HW'?1:0):999};
 const shId=c=>encodeURIComponent(c).replace(/\./g,'%2E').slice(0,700);
@@ -701,7 +701,7 @@ function settings(){
   <h2 class="sh">${t('backup')}</h2><div class="grp" style="padding:0"><button class="rowi" data-act="bk" style="border:0">${bkBadge()}<div class="g"><h3>${t('bk')}</h3><div class="meta" id="bkLine">${bkStatus().t} · ${bkStatus().s}</div></div>${ic('chev','style="width:26px;height:26px"')}</button></div>
   ${accMe()?`<h2 class="sh">${t('acc')}</h2><div class="grp" style="padding:0"><div class="rowi" style="border:0"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#6aa8ff,#2459e8);flex:none">${ic('user')}</span><div class="g"><h3 dir="ltr" style="text-align:start">${esc(accMe().e)}</h3><div class="meta">${isAdm()?t('accAdm'):t('accUser')}</div></div></div>
   <button class="rowi" data-act="preSheet" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#ffc145,#ef8a00);flex:none">${ic('cal')}</span><div class="g"><h3>${t('prT')}</h3><div class="meta">${t('prSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>
-  <button class="rowi" data-act="tplEd" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#7c8cff,#4f5fe0);flex:none">${ic('edit')}</span><div class="g"><h3>${t('tpT')}</h3><div class="meta">${t('tpSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>
+  ${isAdm()?`  <button class="rowi" data-act="tplEd" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#7c8cff,#4f5fe0);flex:none">${ic('edit')}</span><div class="g"><h3>${t('tpT')}</h3><div class="meta">${t('tpSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
   ${isAdm()?`<button class="rowi" data-act="goUpl" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#3fd6c3,#0f9488);flex:none">${ic('cloud')}</span><div class="g"><h3>${t('upls')}</h3><div class="meta">${t('uplsSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
   ${isAdm()?`<button class="rowi" data-act="goUsers" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#a98bff,#6a3df0);flex:none">${ic('users')}</span><div class="g"><h3>${t('users')}${reqN?` <span class="rqn">${fmt(reqN)}</span>`:''}</h3><div class="meta">${reqN?t('rqNew',{n:fmt(reqN)}):t('usersSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
   <button class="rowi" data-act="accOut" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#94a3b8,#475569);flex:none">${ic('logout')}</span><div class="g"><h3>${t('accOut')}</h3></div></button></div>`:''}
@@ -759,7 +759,7 @@ const tplEdHtml=(k,nh)=>{const c=core();return `${nh?'':`<h3 class="prh">${t('tp
   <input class="f" id="tpIn" dir="auto" maxlength="80" ${k==='num'?'inputmode="numeric"':''} placeholder="${esc(t('tpPh_'+k))}"><button type="button" class="btn full" id="tpAddB" style="margin-top:10px">${ic('plus')} ${t('tpAddB')}</button></div>`};
 function tplEdWire(box,onChange,nh){let k='opts';const draw=()=>{box.innerHTML=tplEdHtml(k,nh)};draw();
   const w=v=>String(v).replace(/[\\/:*?"<>|,،_.]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
-  const coreSet=(c,focus)=>{if(c)D.set.tplCore=c;if(D.set.tpl)tplFix(D.set.tpl);save();draw();onChange&&onChange();if(focus){const x=box.querySelector(`[data-cin="${focus}"]`);if(x)x.focus()}};
+  const coreSet=(c,focus)=>{if(c)D.set.tplCore=c;if(D.set.tpl)tplFix(D.set.tpl);save();tplPush();draw();onChange&&onChange();if(focus){const x=box.querySelector(`[data-cin="${focus}"]`);if(x)x.focus()}};
   /* add a word, or — after tapping a chip — replace that word */
   const addWord=key=>{const inp=box.querySelector(`[data-cin="${key}"]`),v=w(inp?inp.value:''),c=core(),ei=inp&&inp.dataset.ei!==undefined&&inp.dataset.ei!==''?+inp.dataset.ei:-1;if(!v){toast(t('tpBad_text'),'bad');return}
     if(c[key].some((x,j)=>j!==ei&&x.toLowerCase()===v.toLowerCase())){toast(t('tpDup'),'bad');return}
@@ -784,8 +784,12 @@ function tplEdWire(box,onChange,nh){let k='opts';const draw=()=>{box.innerHTML=t
       else{const x=clean(v);if(x)r={id,kind:'text',txt:x.slice(0,20)}}
       if(!r){toast(t('tpBad_'+k),'bad');return}if(rows.length>=6){toast(t('tpMax'),'bad');return}rows.push(r)}
     else return;
-    D.set.tplRows=rows;save();draw();onChange&&onChange()})}
-function tplSheet(){sheet(`<h2>${ic('edit')} ${t('tpT')}</h2><div class="sb"><div id="tpEd"></div><div class="acts"><button class="btn pri" data-act="close">${t('done')}</button></div></div>`);tplEdWire($('#tpEd'),null,1)}
+    D.set.tplRows=rows;save();tplPush();draw();onChange&&onChange()})}
+/* the admin's template is shared with everyone through the server */
+let tplPT=null;function tplPush(){if(!isAdm())return;clearTimeout(tplPT);tplPT=setTimeout(async()=>{try{const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_cfg','main'),{tplCore:D.set.tplCore||null,tplRows:D.set.tplRows||[],tplAt:Date.now()},{merge:true})}catch(e){console.warn('tplPush',e)}},700)}
+function tplPull(c){if(!c||c.tplAt===undefined)return;if(isAdm()&&D.set.tplCore!==undefined&&D.set.tplCore!==null)return;
+  if(JSON.stringify([D.set.tplCore||null,D.set.tplRows||[]])===JSON.stringify([c.tplCore||null,c.tplRows||[]]))return;D.set.tplCore=c.tplCore||null;D.set.tplRows=Array.isArray(c.tplRows)?c.tplRows:[];if(D.set.tpl)tplFix(D.set.tpl);save()}
+function tplSheet(){if(!isAdm())return;sheet(`<h2>${ic('edit')} ${t('tpT')}</h2><div class="sb"><div id="tpEd"></div><div class="acts"><button class="btn pri" data-act="close">${t('done')}</button></div></div>`);tplEdWire($('#tpEd'),null,1)}
 const opts=(n,sel)=>Array.from({length:n},(_,i)=>`<option value="${i+1}" ${sel===i+1?'selected':''}>${i+1}</option>`).join('');
 function nameBox(cur,mode){const p=tplFix({...DEF.tpl,...(D.set.tpl||{})});
   return `<div class="seg nmw" style="width:100%"><button style="flex:1" data-nm="tpl" class="${mode==='tpl'?'on':''}">${t('nmTpl')}</button><button style="flex:1" data-nm="man" class="${mode==='man'?'on':''}">${t('nmMan')}</button></div>
@@ -793,7 +797,7 @@ function nameBox(cur,mode){const p=tplFix({...DEF.tpl,...(D.set.tpl||{})});
    <div id="tplC" style="display:contents">${tplCHtml(p)}</div>
    <div id="tplX" style="display:contents">${tplXHtml(p)}</div>
   </div><div class="nprev"><small>${t('nmPrev')}</small><b id="tPrev">${esc(tplName(p))}</b></div>
-  <button type="button" class="btn full tpedt" id="tpEdT">${ic('edit')} <span>${t('tpEdit')}</span></button><div id="tpEd" class="hide" dir="auto"></div></div>
+  ${isAdm()?`<button type="button" class="btn full tpedt" id="tpEdT">${ic('edit')} <span>${t('tpEdit')}</span></button><div id="tpEd" class="hide" dir="auto"></div>`:''}</div>
   <div id="nmMan" class="${mode==='man'?'':'hide'}"><label for="fn">${t('fileName')}</label><input class="f" dir="auto" id="fn" value="${esc(cur)}" maxlength="80"></div>`}
 function wireName(skip){srvSecs();const st={mode:$('#nmTpl').classList.contains('hide')?'man':'tpl',p:tplFix({...DEF.tpl,...(D.set.tpl||{})})};
   const upd=()=>{['n','a','b'].forEach(k=>{const el=$('#t'+k.toUpperCase());if(el)el.textContent=st.p[k]});tplRows().forEach(r=>{const el=document.getElementById('tX_'+r.id);if(el)el.textContent=tplVal(r,st.p)});$('#tPrev').textContent=tplName(st.p)};
@@ -1014,7 +1018,7 @@ async function decode(){frameN++;
 let mCv=null,mPrev=null,lastAct=0,scanResume=false;
 function motion(){try{if(!mCv){mCv=document.createElement('canvas');mCv.width=32;mCv.height=18}const c=mCv.getContext('2d',{willReadFrequently:true});c.drawImage(vid,0,0,32,18);const d=c.getImageData(0,0,32,18).data;let s=0,n=0;if(mPrev)for(let i=0;i<d.length;i+=8){s+=Math.abs(d[i+1]-mPrev[i+1]);n++}mPrev=d;return n?s/n:99}catch(e){return 99}}
 const wake=()=>{lastAct=Date.now()};
-async function tick(){if(!scanning)return;
+async function tick(){if(!scanning)return;if(!paused&&$('#veil').classList.contains('on'))paused=true;
   if(!D.set.eco){if(!paused&&!busy&&vid.readyState>=2){busy=true;try{const c=await decode();if(c&&scanning&&!paused)onScan(c)}catch(e){}busy=false}
     loopT=setTimeout(tick,paused?120:det?40:30);return}
   const base=det?80:60;let next=base;
@@ -1078,7 +1082,7 @@ async function stopScan(keepView){clearTimeout(rt);clearTimeout(loopT);scanning=
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&stream){if(scanning){scanResume=true;clearTimeout(loopT);try{if(torchOn&&track)track.applyConstraints({advanced:[{torch:false}]})}catch(e){}torchOn=false;$('#torchBtn').classList.remove('on')}
     clearTimeout(keepT);try{stream.getTracks().forEach(x=>x.stop())}catch(e){}stream=null;track=null;vid.srcObject=null}
-  else if(!document.hidden&&scanResume){scanResume=false;if(scanning){scanning=false;const lc=$('#lastScan').innerHTML;startScan(findMode).then(()=>{$('#lastScan').innerHTML=lc})}}});
+  else if(!document.hidden&&scanResume){scanResume=false;if(scanning){scanning=false;const lc=$('#lastScan').innerHTML,sh=()=>$('#veil').classList.contains('on');startScan(findMode).then(()=>{$('#lastScan').innerHTML=lc;if(sh())paused=true});if(sh())paused=true}}});
 async function toggleTorch(){if(!track)return;try{torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});$('#torchBtn').classList.toggle('on',torchOn)}catch(e){torchOn=false;toast(t('torchNA'),'bad')}}
 async function cycleZoom(){if(!track||zooms.length<2)return;zoomI=(zoomI+1)%zooms.length;try{await track.applyConstraints({advanced:[{zoom:zooms[zoomI]}]});$('#zoomBtn').textContent=fmtZ(zooms[zoomI])}catch(e){}}
 let mMode=null;

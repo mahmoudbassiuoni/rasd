@@ -1,8 +1,8 @@
 {
- "code": 52,
- "name": "1.2.0",
+ "code": 53,
+ "name": "1.2.1",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4522553,
- "notes": "• في «بياناتي للرفع»: «الصالات والمواعيد» بقت «السكاشن والمواعيد»، و«صالة جديدة» بقت «سكشن جديد»",
- "notes_en": "• In “My upload details”: “Halls and times” is now “Sections and times”, and “New hall” is now “New section”"
+ "size": 4524385,
+ "notes": "• جديد: تقدر تعدّل قالب اسم الملف وتضيف خانات زيادة بعد السكاشن (6، 7، …): اختيارات زي A و B، أو رقم، أو كلمة ثابتة\n• من زرار «عدّل القالب» تحت اسم الملف، أو من الإعدادات ← قالب اسم الملف",
+ "notes_en": "• New: edit the file name template and add extra slots after the sections (6, 7, …): choices like A and B, a number, or a fixed word\n• From “Edit template” under the file name, or Settings → File name template"
 }

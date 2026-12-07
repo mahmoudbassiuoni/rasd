@@ -623,6 +623,20 @@ public class MainActivity extends Activity {
         return s.isEmpty() ? "file" : s;
     }
 
+    Uri lastSaved = null; String lastSavedMime = null;
+
+    /* opens the file saved last (Downloads/Rasd) in an app that can show it, e.g. Excel */
+    boolean openSaved() {
+        if (lastSaved == null) return false;
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(lastSaved, lastSavedMime);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(Intent.createChooser(i, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
     String saveFile(String name, String b64, String mime) {
         try {
             byte[] data = Base64.decode(b64, Base64.DEFAULT);
@@ -634,6 +648,7 @@ public class MainActivity extends Activity {
                 cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Rasd");
                 Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                 if (u == null) return "";
+                lastSaved = u; lastSavedMime = mime;
                 try (OutputStream os = getContentResolver().openOutputStream(u)) {
                     if (os == null) return "";
                     os.write(data);
@@ -765,6 +780,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String saveFile(String name, String b64, String mime) {
             return MainActivity.this.saveFile(name, b64, mime);
+        }
+
+        @JavascriptInterface
+        public boolean openSaved() {
+            return MainActivity.this.openSaved();
         }
 
         @JavascriptInterface

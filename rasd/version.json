@@ -1,8 +1,8 @@
 {
- "code": 59,
- "name": "1.2.7",
+ "code": 60,
+ "name": "1.2.8",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4528953,
- "notes": "• أزرار الدرجات السريعة بقت ملونة: 10 دهبي بنجمة ★، وبعدها الألوان بتنزل من الأخضر للأصفر للبرتقالي للأحمر لحد 1",
- "notes_en": "• Quick grade buttons are now coloured: 10 is gold with a ★, then green → yellow → orange → red down to 1"
+ "size": 4530469,
+ "notes": "• جديد: احتفال بالدرجات — 10 نجوم كتير ونجمة كبيرة وصوت، 9 و 9.5 احتفال أقل، 8 و 8.5 أقل منهم\n• الأقل من 5: نقط مطر ووش زعلان وصوت صغير حزين\n• تقدر تشغّله أو تقفله من الإعدادات ← احتفال الدرجات",
+ "notes_en": "• New: grade celebrations — 10 gets lots of stars, a big star and a sound; 9–9.5 a smaller one; 8–8.5 smaller still\n• Under 5: raindrops, a sad face and a short sad tone\n• Turn it on or off in Settings → Grade celebrations"
 }

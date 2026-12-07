@@ -156,7 +156,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .tdrop{display:grid!important;grid-template-columns:1fr 1fr;max-height:240px}.tdrop button{font:700 14px Outfit,"IBM Plex Sans Arabic",sans-serif!important;height:40px;white-space:nowrap;padding:0 2px}
 .tdrop button.on{background:var(--acc);color:#fff}
 .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qchips button{min-width:46px;height:40px;padding:0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:700 16px Outfit,sans-serif;color:var(--ink)}
-.qchips button:active,.qchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.qchips button[style]{background:hsl(var(--qh) 85% 93%);border-color:hsl(var(--qh) 65% 62%);color:hsl(var(--qh) 75% 26%)}.qchips button[style]:active,.qchips button[style].on{background:hsl(var(--qh) 68% 44%);border-color:hsl(var(--qh) 68% 44%);color:#fff}.qchips button.qgold{background:linear-gradient(135deg,#fff1a8,#ffd23f 55%,#f0a500);border-color:#e3a300;color:#5c3b00;box-shadow:0 2px 8px rgba(240,165,0,.35)}.qchips button.qgold:active,.qchips button.qgold.on{background:linear-gradient(135deg,#ffd23f,#e09000);color:#fff;border-color:#c98200}
 .qdef{float:inline-end;font-size:13px;font-weight:600;color:var(--acc);padding:2px 0}
 .fsearch{margin:8px 16px 0}
 .duprow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-top:8px}
@@ -946,7 +946,9 @@ function entryForm(code,rec){
   wireQ(go);
 }
 const QV=Array.from({length:19},(_,i)=>1+i*.5);
-const qChips=cur=>`<div class="qchips">${QV.map(v=>`<button type="button" data-qv="${v}" class="${cur===v?'on':''}">${fmt(v)}</button>`).join('')}</div>`;
+/* grade colours: 10 is gold with a star, then green → yellow → orange → red down to 1 */
+const qHue=v=>Math.round(Math.max(0,Math.min(1,(v-1)/8.5))*125);
+const qChips=cur=>`<div class="qchips">${QV.map(v=>v>=10?`<button type="button" data-qv="${v}" class="qgold ${cur===v?'on':''}">★ ${fmt(v)}</button>`:`<button type="button" data-qv="${v}" class="${cur===v?'on':''}" style="--qh:${qHue(v)}">${fmt(v)}</button>`).join('')}</div>`;
 let qGo=null;
 function wireQ(go){qGo=go}
 document.addEventListener('click',e=>{const b=e.target.closest('#sheet [data-qv],#sheet #qDef');if(!b)return;const q=$('#e_qty')||$('#mq');if(!q)return;e.stopPropagation();

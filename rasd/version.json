@@ -1,8 +1,8 @@
 {
- "code": 58,
- "name": "1.2.6",
+ "code": 59,
+ "name": "1.2.7",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4528645,
- "notes": "• جديد: «عرض الشيت» — تشوف ملف Excel جوه التطبيق بنفس شكله (أعمدة وصفوف)، من زرار الجدول الأخضر في صفحة الملف\n• وكمان في الملفات المرفوعة، زرار «عرض الشيت» جنب تحميل Excel\n• تقدر تكبّر وتصغّر بـ + و −",
- "notes_en": "• New: “View sheet” — see a file's Excel sheet inside the app exactly as it comes out (columns and rows), from the green table button on the file page\n• Also on uploaded files, next to Download Excel\n• Zoom in and out with + and −"
+ "size": 4528953,
+ "notes": "• أزرار الدرجات السريعة بقت ملونة: 10 دهبي بنجمة ★، وبعدها الألوان بتنزل من الأخضر للأصفر للبرتقالي للأحمر لحد 1",
+ "notes_en": "• Quick grade buttons are now coloured: 10 is gold with a ★, then green → yellow → orange → red down to 1"
 }

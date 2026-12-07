@@ -1,8 +1,8 @@
 {
- "code": 57,
- "name": "1.2.5",
+ "code": 58,
+ "name": "1.2.6",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4527445,
- "notes": "• قالب اسم الملف بقى الأدمن بس اللي يعدّله، وأي تعديل بيوصل لكل المعيدين لوحده\n• إصلاح: زرار «عدّل القالب» كان بيعلّق لما ترجع للتطبيق من الخلفية والصفحة مفتوحة",
- "notes_en": "• Only the admin can edit the file name template now, and every change reaches all TAs automatically\n• Fix: the “Edit template” button froze after coming back to the app with the page open"
+ "size": 4528645,
+ "notes": "• جديد: «عرض الشيت» — تشوف ملف Excel جوه التطبيق بنفس شكله (أعمدة وصفوف)، من زرار الجدول الأخضر في صفحة الملف\n• وكمان في الملفات المرفوعة، زرار «عرض الشيت» جنب تحميل Excel\n• تقدر تكبّر وتصغّر بـ + و −",
+ "notes_en": "• New: “View sheet” — see a file's Excel sheet inside the app exactly as it comes out (columns and rows), from the green table button on the file page\n• Also on uploaded files, next to Download Excel\n• Zoom in and out with + and −"
 }

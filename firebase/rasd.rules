@@ -17,7 +17,7 @@
 
     // an uploaded file: only the fields the app writes, with the right types; the time is the server's
     function rasdUpload(d) {
-      return d.keys().hasOnly(['fid','name','k','n','u','late','sec','ta','date','hall','from','to','by','at','codes','names'])
+      return d.keys().hasOnly(['fid','name','k','n','u','late','lw','sec','ta','date','hall','from','to','by','at','codes','names'])
         && d.fid is string && d.name is string && d.name.size() <= 200
         && d.codes is list && d.names is list && d.codes.size() <= 20000 && d.names.size() <= 20000
         && d.late is bool && d.at == request.time;

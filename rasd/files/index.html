@@ -453,7 +453,7 @@ AU.onAuthStateChanged(auth,user=>{if(unsub){unsub();unsub=null}
   unsub=FS.onSnapshot(FS.collection(db,'rasd_uploads'),snap=>{all=snap.docs.map(d=>({id:d.id,...d.data()}));if(sel)sel=new Set([...sel].filter(id=>all.some(x=>x.id===id)));$('#me').textContent=user.email;$('#gate2').classList.add('hide');$('#app2').classList.remove('hide');draw()},
     err=>{console.error(err);const no=String(err.code).includes('permission');gate(no?'no':'err',user.email);if(no)watchApproval(user)})});
 const ts=x=>x.at&&x.at.toMillis?x.at.toMillis():0;
-const secLbl=x=>x.k?['Sec '+x.sec,x.u,x.late?'Late':''].filter(Boolean).join(' · '):x.name;
+const secLbl=x=>x.k?['Sec '+x.sec,x.u,x.late?(x.lw||'Late'):''].filter(Boolean).join(' · '):x.name;
 function groups(xs){const g={};for(const x of xs){const key=x.k?x.k+' '+x.n:'~';(g[key]=g[key]||[]).push(x)}
   return Object.keys(g).sort((a,b)=>a==='~'?1:b==='~'?-1:a.slice(0,2).localeCompare(b.slice(0,2))||(+a.slice(3))-(+b.slice(3))).map(k=>[k,g[k].sort((a,b)=>String(a.sec).localeCompare(String(b.sec),undefined,{numeric:true})||(a.late-b.late)||String(a.u).localeCompare(String(b.u)))])}
 function filtered(){const q=qv.trim().toLowerCase();return all.filter(x=>(!kf||(kf==='L'?x.late:x.k===kf))&&(!q||[x.name,x.ta,x.hall,x.by,...(x.codes||[]).map(c=>c.c),...(x.names||[]).map(n=>n.n)].some(v=>String(v||'').toLowerCase().includes(q))))}

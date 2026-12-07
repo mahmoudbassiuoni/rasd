@@ -1,8 +1,8 @@
 {
- "code": 53,
- "name": "1.2.1",
+ "code": 54,
+ "name": "1.2.2",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4524385,
- "notes": "• جديد: تقدر تعدّل قالب اسم الملف وتضيف خانات زيادة بعد السكاشن (6، 7، …): اختيارات زي A و B، أو رقم، أو كلمة ثابتة\n• من زرار «عدّل القالب» تحت اسم الملف، أو من الإعدادات ← قالب اسم الملف",
- "notes_en": "• New: edit the file name template and add extra slots after the sections (6, 7, …): choices like A and B, a number, or a fixed word\n• From “Edit template” under the file name, or Settings → File name template"
+ "size": 4525629,
+ "notes": "• جديد: تقدر تعدّل الخانات الأساسية في قالب اسم الملف (1 – 5): تضيف أنواع غير CW و HW، وجامعات غير KNU و KFS، وتغيّر كلمة Late وكلمة Sec، وأكبر رقم\n• الملفات القديمة بأسمائها القديمة لسه شغالة عادي في الرفع والسكاشن",
+ "notes_en": "• New: edit the main slots of the file name template (1 – 5): add types besides CW and HW, universities besides KNU and KFS, change the Late and Sec words and the largest numbers\n• Old files with old names keep working for uploads and sections"
 }

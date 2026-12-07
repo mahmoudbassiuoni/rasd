@@ -541,14 +541,14 @@ function confirmBox(msg,ok,fn){sheet(`<h2>${t('sure')}</h2><div class="sb"><p>${
 /* views */
 let xlSrc=null,xlZ=1;
 function combineFiles(ids){const fs=ids.map(id=>D.files.find(f=>f.id===id)).filter(Boolean);if(!fs.length)return;const c=core(),ros=D.set.roster||{},hasR=Object.keys(ros).length>0;
-  const colOf=f=>{const x=pName(f.name);return x?{lb:x.k+x.n+(x.lw?' '+x.lw:''),o:[(c.k.indexOf(x.k)+1||99),x.n,x.lw?1:0]}:{lb:f.name,o:[999,0,0]}};
+  const colOf=f=>{const x=asgOf(f.name);return x?{lb:x.k+x.n+(x.lw?' '+x.lw:''),o:[(c.k.indexOf(x.k)+1||99),x.n,x.lw?1:0]}:{lb:f.name,o:[999,0,0]}};
   const cols=new Map();for(const f of fs){const k=colOf(f);if(!cols.has(k.lb))cols.set(k.lb,{o:k.o,m:new Map()});const m=cols.get(k.lb).m;
     for(const r of f.records){const code=String(r.code).trim();if(!code)continue;const q=+r.qty;const old=m.get(code);m.set(code,old==null?(isNaN(q)?r.qty:q):Math.max(+old||0,isNaN(q)?0:q))}}
   const labs=[...cols.keys()].sort((a,b)=>{const x=cols.get(a).o,y=cols.get(b).o;return x[1]-y[1]||x[0]-y[0]||x[2]-y[2]||a.localeCompare(b)});
-  const codes=new Set();labs.forEach(l=>cols.get(l).m.forEach((_,k)=>codes.add(k)));
+  const codes=new Set();if(hasR)Object.keys(ros).forEach(k=>codes.add(k));labs.forEach(l=>cols.get(l).m.forEach((_,k)=>codes.add(k)));
   const isNum=v=>/^\d+$/.test(v),list=[...codes].sort((a,b)=>isNum(a)!==isNum(b)?(isNum(a)?-1:1):a.localeCompare(b,undefined,{numeric:true}));
   const num=v=>{const n=+v;return v!==''&&!isNaN(n)?n:v};
-  const aoa=[[hasR?t('rNum'):t('shCode'),...(hasR?[t('rName')]:[]),...labs,t('combTot')],...list.map(code=>{const vs=labs.map(l=>{const v=cols.get(l).m.get(code);return v==null?'':v});return [hasR?num(code):code,...(hasR?[ros[code]||ros[String(+code)]||'']:[]),...vs,vs.reduce((s,v)=>s+(+v||0),0)]})];
+  const aoa=[[hasR?t('rNum'):t('shCode'),...(hasR?[t('rName')]:[]),...labs,t('combTot')],...list.map(code=>{const vs=labs.map(l=>{const v=cols.get(l).m.get(code);return v==null?'':v});return [String(code),...(hasR?[ros[code]||ros[String(+code)]||'']:[]),...vs,vs.some(v=>v!=='')?vs.reduce((s,v)=>s+(+v||0),0):'']})];
   /* sort: number, name, total or any assignment column, up or down */
   const so=D.set.combSort||{k:'num',d:1},head=aoa[0],body=aoa.slice(1),ci=so.k==='num'?0:so.k==='name'?(hasR?1:-1):so.k==='tot'?head.length-1:head.indexOf(so.k);
   if(ci>-1){const v=r=>r[ci],isN=x=>x!==''&&!isNaN(+x);body.sort((a,b)=>{const x=v(a),y=v(b);if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;
@@ -1282,7 +1282,9 @@ function hallMig(){if(D.set.hallMig1)return;const c=D.cats.find(x=>String(x.name
 /* how the file lists are ordered: newest / oldest added, last edited, name, or assignment (CW1 HW1 CW2 HW2 …) */
 const FSORTS=['new','old','edit','name','asg'];const fSortK=()=>FSORTS.includes(D.set.fSort)?D.set.fSort:'new';
 const fSortBtn=()=>`<button type="button" class="fsort" data-act="fSort">${ic('sort')}<span>${t('sortT')}: <b>${t('fs_'+fSortK()).replace(/\s*\(.*\)/,'')}</b></span></button>`;
-function asgKey(f){const x=pName(f.name);if(!x)return [1e9,0,0,0];const c=core(),ki=c.k.indexOf(x.k);return [x.n,ki<0?50:ki,x.lw?1:0,+String(x.sec).split(',')[0]||0]}
+function asgOf(name){const x=pName(name);if(x)return x;const c=core(),ks=[...new Set([...c.k,...CORE0.k])].sort((a,b)=>b.length-a.length).map(reEsc).join('|');
+  const m=String(name).trim().match(new RegExp('^('+ks+')\\s*(\\d+)','i'));return m?{k:canon(m[1],[...c.k,...CORE0.k]),n:+m[2],u:'',late:false,lw:'',sec:''}:null}
+function asgKey(f){const x=asgOf(f.name);if(!x)return [1e9,0,0,0];const c=core(),ki=c.k.indexOf(x.k);return [x.n,ki<0?50:ki,x.lw?1:0,+String(x.sec).split(',')[0]||0]}
 function fSorted(fs){const k=fSortK(),L2=L()==='ar'?'ar':'en',ts=f=>f.created||f.updated||0,a=fs.slice();
   if(k==='old')a.sort((x,y)=>ts(x)-ts(y));else if(k==='edit')a.sort((x,y)=>(y.updated||0)-(x.updated||0));
   else if(k==='name')a.sort((x,y)=>x.name.localeCompare(y.name,L2,{numeric:true}));

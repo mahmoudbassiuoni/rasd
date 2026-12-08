@@ -1,9 +1,9 @@
 {
- "code": 80,
- "name": "1.4.3",
+ "code": 81,
+ "name": "1.4.4",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4541325,
- "sha256": "95b08d99a667e49fd4bdbc55246725964b0c1722ac675620e307551beb43ad95",
- "notes": "• ممكن ترفع شيت موجود جاهز على الشيت المشترك (CSV أو Excel): أول عمود الكود، والتاني الاسم، وبعدهم أزواج واجب الفصل وواجب البيت. الكود اللي يتكرر بياخد أعلى درجة، والاسم بيتحفظ مع الكود، والإصدار بقى 1.4.3",
- "notes_en": "• You can upload an existing sheet into a shared sheet (CSV or Excel): the first column is the code, the second is the name, then the Class work / Home work pairs. A repeated code keeps the highest grade, and the name is kept with the code. The version is now 1.4.3"
+ "size": 4542813,
+ "sha256": "ec1c63ffe80b68d9e26a5a68a8274f86064b88933ca88902d2d718f107e8d1d5",
+ "notes": "• الرسايل الحمرا بتفضل على الشاشة لحد ما تقفلها. ولو الكود موجود قبل كده في الشيت المشترك بيظهر لك اختيار: تعديل، أو حذف، أو سيبها زي ما هي. والإصدار بقى 1.4.4",
+ "notes_en": "• Red messages stay on the screen until you close them. If a grade code already exists in the shared sheet, you can choose to edit it, delete it, or keep it as it is. The version is now 1.4.4"
 }

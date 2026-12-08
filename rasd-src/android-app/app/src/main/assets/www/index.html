@@ -650,10 +650,11 @@ function shEntry(code,fromScan){const cn=shColName(),ex=(shRows||[]).find(r=>r.c
   const pairs=recPairs();if(!pairs.length){toast(t('shNoPair'),'bad');return profSheet(()=>shEntry(code,fromScan))}
   const last=LS.get('rasd_lastpair'),li=Math.max(0,pairs.findIndex(p=>p.h+'|'+p.s===last));
   pause();sheet(`<h2>${ic('scan')} <span dir="ltr">${cn}</span></h2><div class="sb"><label>${t('code')}</label><input class="f mono" id="ec" value="${esc(code)}" readonly>
-  <label for="e_pair">${t('shPair')}</label><select class="f" id="e_pair">${pairs.map((p,i)=>`<option value="${i}" ${i===li?'selected':''}>${esc(t('uplHall'))} ${esc(p.h)}${p.s?' · '+esc(t('shSec'))+' '+esc(p.s):''}</option>`).join('')}</select>
+  <label>${t('shPair')}</label><div class="cpk" id="e_pairs">${pairs.map((p,i)=>`<button type="button" class="cchip ${i===li?'on':''}" data-pi="${i}" dir="auto">${esc(t('uplHall'))} ${esc(p.h)}${p.s?' · '+esc(t('shSec'))+' '+esc(p.s):''}</button>`).join('')}</div><input type="hidden" id="e_pair" value="${li}">
   <label for="e_qty">${t('qty')}<button type="button" class="qdef" id="qDef">${t('qDef')}</button></label><input class="f" id="e_qty" inputmode="decimal" value="${esc(D.set.defQty??'')}">${qChips(null)}
   <div class="acts"><button class="btn pri" id="eSave">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   const go=async()=>{const v=$('#e_qty').value,n=num(v);if(v.trim()===''||n==null||isNaN(n))return toast(t('enterQty'),'bad');const p=pairs[+$('#e_pair').value]||pairs[li];LS.set('rasd_lastpair',p.h+'|'+p.s);closeSheet();await shWrite(code,n,fromScan,p)};
+  $('#e_pairs').onclick=ev=>{const b=ev.target.closest('button[data-pi]');if(!b)return;$('#e_pair').value=b.dataset.pi;$('#e_pairs').querySelectorAll('.cchip').forEach(x=>x.classList.toggle('on',x===b))};
   $('#eSave').onclick=go;wireQ(go);setTimeout(()=>{const x=$('#e_qty');x&&x.focus()},80)}
 async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=pair||{h:'',s:''};try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code)),val={q,by:me.e,t:Date.now(),ta:profGet().ta||'',hall:pr.h,sec:pr.s};
     const chk=d=>{if(d.exists()&&d.data().v&&d.data().v[cn]){const x=d.data().v[cn];const e=new Error('dup');e.msg=t('shDup',{c:cn,q:fmt(x.q),b:recTxt(x)});throw e}};

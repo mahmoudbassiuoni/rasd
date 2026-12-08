@@ -281,6 +281,8 @@ public class MainActivity extends Activity {
     }
 
     String pendingApkUrl = "";
+    /* SHA-256 of the new APK, as the release recorded it in version.json ("sha256") */
+    String pendingApkSha = "";
     int lastKb = -1;
     Runnable kbTask = () -> { };
 
@@ -300,19 +302,21 @@ public class MainActivity extends Activity {
                 final long code = j.optLong("code", 0);
                 final String name = j.optString("name", "");
                 final String apk = j.optString("apk", "");
+                final String sha = j.optString("sha256", "");
                 final String notes = j.optString(ar() ? "notes" : "notes_en", j.optString("notes", ""));
                 if (code > myCode() && apk.startsWith("https://") && apkReady(apk, j.optLong("size", 0))) {
                     if (manual) updShowing = false;
-                    runOnUiThread(() -> showUpdate(name, apk, notes));
+                    runOnUiThread(() -> showUpdate(name, apk, notes, sha));
                 } else if (manual) js(code > myCode() ? "window.__updNone&&window.__updNone('wait')" : "window.__updNone&&window.__updNone('')");
             } catch (Exception e) { if (manual) js("window.__updNone&&window.__updNone('net')"); }
         }).start();
     }
 
-    void showUpdate(final String name, final String apk, final String notes) {
+    void showUpdate(final String name, final String apk, final String notes, final String sha) {
         if (updShowing || isFinishing()) return;
         updShowing = true;
         pendingApkUrl = apk;
+        pendingApkSha = sha;
         try {
             JSONObject o = new JSONObject();
             o.put("name", name);
@@ -340,7 +344,22 @@ public class MainActivity extends Activity {
     /* called from the styled update sheet: progress is shown there, no native dialog */
     boolean webProgress = false;
 
+    /* the downloaded APK must match the SHA-256 from version.json; an empty expected value never matches */
+    static boolean sha256Ok(File f, String want) {
+        if (want == null || want.trim().isEmpty()) return false;
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            StringBuilder hex = new StringBuilder();
+            for (byte b : md.digest()) hex.append(String.format("%02x", b));
+            return hex.toString().equalsIgnoreCase(want.trim());
+        } catch (Exception e) { return false; }
+    }
+
     void download(final String apk) {
+        final String want = pendingApkSha;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (22 * getResources().getDisplayMetrics().density);
@@ -384,6 +403,18 @@ public class MainActivity extends Activity {
                             }
                         }
                     }
+                }
+                if (!sha256Ok(f, want)) {
+                    /* not the file the release published: throw it away and never install it */
+                    f.delete();
+                    js("window.__updFail&&window.__updFail()");
+                    runOnUiThread(() -> {
+                        if (dlg.isShowing()) dlg.dismiss();
+                        Toast.makeText(this, ar() ? "الملف اللي نزل مش سليم، فمتثبتش. جرّب تاني بعد شوية" : "The download is not complete or not safe, so it was not installed. Try again later", Toast.LENGTH_LONG).show();
+                        lastCheck = 0;
+                        if (!webProgress) updShowing = false;
+                    });
+                    return;
                 }
                 js("window.__updProg&&window.__updProg(100)");
                 runOnUiThread(() -> { if (dlg.isShowing()) dlg.dismiss(); updShowing = false; pendingApk = f; install(f); });

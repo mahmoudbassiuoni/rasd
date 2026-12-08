@@ -59,14 +59,15 @@ jobs:
           WWW=rasd-src/android-app/app/src/main/assets/www
           rm -rf rasd/lib rasd/fonts && cp -r $WWW/lib $WWW/fonts rasd/
           python3 - "$CODE" "$NAME" <<'PY'
-          import json, os, sys
+          import hashlib, json, os, sys
           code, name = int(sys.argv[1]), sys.argv[2]
           s = open('rasd-src/android-app/app/src/main/assets/www/index.html', encoding='utf-8').read()
           s = s.replace('<meta name="theme-color" content="#ffffff">', '<meta name="theme-color" content="#ffffff">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">', 1)
           open('rasd/index.html', 'w', encoding='utf-8').write(s)
           n = json.load(open('rasd-src/notes.json', encoding='utf-8'))
           v = {"code": code, "name": name, "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
-               "size": os.path.getsize('rasd/rasd.apk'), "notes": n.get('notes', ''), "notes_en": n.get('notes_en', '')}
+               "size": os.path.getsize('rasd/rasd.apk'), "sha256": hashlib.sha256(open('rasd/rasd.apk', 'rb').read()).hexdigest(),
+               "notes": n.get('notes', ''), "notes_en": n.get('notes_en', '')}
           json.dump(v, open('rasd/version.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
           print(v)
           PY

@@ -1,9 +1,9 @@
 {
- "code": 79,
- "name": "1.4.2",
+ "code": 80,
+ "name": "1.4.3",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4538633,
- "sha256": "d34e08c175a15dfec9be0dd4f92e9611e8eb982c59095900d4c7427b6530d215",
- "notes": "• التصنيفات اتشالت، والبرنامج رجع زي ما كان قبل كده، والقواعد كمان رجعت زي ما كانت، والإصدار بقى 1.4.2",
- "notes_en": "• The categories are taken back and the app is back to how it was before, with the rules too. The version is now 1.4.2"
+ "size": 4541325,
+ "sha256": "95b08d99a667e49fd4bdbc55246725964b0c1722ac675620e307551beb43ad95",
+ "notes": "• ممكن ترفع شيت موجود جاهز على الشيت المشترك (CSV أو Excel): أول عمود الكود، والتاني الاسم، وبعدهم أزواج واجب الفصل وواجب البيت. الكود اللي يتكرر بياخد أعلى درجة، والاسم بيتحفظ مع الكود، والإصدار بقى 1.4.3",
+ "notes_en": "• You can upload an existing sheet into a shared sheet (CSV or Excel): the first column is the code, the second is the name, then the Class work / Home work pairs. A repeated code keeps the highest grade, and the name is kept with the code. The version is now 1.4.3"
 }

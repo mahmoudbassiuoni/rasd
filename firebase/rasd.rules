@@ -85,10 +85,11 @@
       allow read: if rasdOwner() || rasdOk() || rasdViewer();
       allow create: if rasdOwner() || (rasdOk() && request.resource.data.by == rasdMe()
         && request.resource.data.keys().hasOnly(['name', 'by', 'at', 'cat', 'catId'])
-        && request.resource.data.catId is string && rasdCatOk(request.resource.data.catId));
+        && (!request.resource.data.keys().hasAny(['catId']) || (request.resource.data.catId is string && rasdCatOk(request.resource.data.catId))));
       allow update, delete: if rasdOwner();
       match /rows/{rid} {
-        allow read: if rasdOwner() || rasdOk() || rasdViewer();
+        // the grades of a sheet are readable only if the sheet is visible to you (its category is open to you or lists you)
+        allow read: if rasdOwner() || rasdViewer() || (rasdOk() && rasdSheetOk(sid));
         allow create: if rasdOwner() || (rasdOk() && rasdSheetOk(sid) && rasdCell(request.resource.data)
           && request.resource.data.c is string && request.resource.data.c.size() <= 300
           && request.resource.data.keys().hasOnly(['c', 'v', 'lk'])

@@ -68,13 +68,17 @@
       allow write: if rasdOwner();
       match /rows/{rid} {
         allow read: if rasdOwner() || rasdOk() || rasdViewer();
+        // nm = the name of the code (from an uploaded sheet): a short text, set once, never changed by a TA
         allow create: if rasdOwner() || (rasdOk() && rasdCell(request.resource.data)
           && request.resource.data.c is string && request.resource.data.c.size() <= 300
-          && request.resource.data.keys().hasOnly(['c', 'v', 'lk'])
+          && request.resource.data.keys().hasOnly(['c', 'v', 'lk', 'nm'])
+          && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200))
           && request.resource.data.v.keys().hasOnly([request.resource.data.lk]));
         // a TA can only ADD one new cell (never change or remove someone else's grade)
         allow update: if rasdOwner() || (rasdOk() && rasdCell(request.resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'lk'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'lk', 'nm'])
+          && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200))
+          && (!('nm' in resource.data) || request.resource.data.nm == resource.data.nm)
           && request.resource.data.v.diff(resource.data.v).addedKeys().hasOnly([request.resource.data.lk])
           && request.resource.data.v.diff(resource.data.v).addedKeys().size() == 1
           && request.resource.data.v.diff(resource.data.v).changedKeys().size() == 0

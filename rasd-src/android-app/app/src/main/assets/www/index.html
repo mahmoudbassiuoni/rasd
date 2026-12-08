@@ -626,12 +626,12 @@ const shColName=()=>{const c=shColGet();return c.k+c.n};
 async function shLoad(){shErr='';try{const fx=await fbUser(),q=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets'));shList=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0))}catch(e){console.error(e);shList=[];shErr=fsErr(e)}if(view==='shared')render()}
 function shared(){if(!shList)shLoad();
   const body=!shList?`<div class="empty">${t('uLoad')}</div>`:shErr?`<div class="empty">${esc(shErr)}</div>`:!shList.length?`<div class="empty">${t('shNone')}</div>`:shList.map(x=>`<div class="rowi"><button class="g" data-sho="${esc(x.id)}" style="display:flex;gap:12px;align-items:center"><span class="aic ua" style="background:linear-gradient(#3fd6c3,#0f9488)">${ic('file')}</span><div class="g"><h3 dir="auto">${esc(x.name)}</h3><div class="meta">${x.by?esc(x.by):''}</div></div></button>${isAdm()?`<button class="ib xb" data-shdel="${esc(x.id)}" aria-label="${t('del')}">${ic('trash')}</button>`:''}</div>`).join('');
-  return bar(t('shT'))+`<main class="wrap"><div class="meta" style="padding:10px 16px">${t('shOnSub')}</div>${body}</main>`+(isAdm()?`<div class="dock"><div class="in"><button class="btn pri" data-act="shNew">${ic('plus')} ${t('shNew')}</button></div></div>`:'')}
+  return bar(t('shT'))+`<main class="wrap"><div class="meta" style="padding:10px 16px">${t('shOnSub')}</div>${body}</main>`+`<div class="dock"><div class="in">${isAdm()?`<button class="btn pri" data-act="shNew">${ic('plus')} ${t('shNew')}</button>`:''}<button class="btn${isAdm()?'':' pri'}" data-act="shUp">${ic('file')} ${t('shUpBtn')}</button></div></div><input type="file" id="shUpIn" accept=".xlsx,.xls,.csv" class="hide">`}
 async function shOpen(id){shCur=(shList||[]).find(x=>x.id===id);if(!shCur)return;shRows=null;shQ='';view='shsheet';render();
   try{const fx=await fbUser();if(shUnsub)shUnsub();shUnsub=fx.fs.onSnapshot(fx.fs.collection(fx.db,'rasd_sheets',id,'rows'),sn=>{shRows=sn.docs.map(d=>({id:d.id,...d.data()}));if(view==='shsheet'&&!$('#veil').classList.contains('on'))render();if(shMode)shScanHead()},e=>{console.error(e);toast(fsErr(e),'bad')})}catch(e){toast(fsErr(e),'bad')}}
 const shCols=()=>{const set=new Set([shColName()]);for(const r of shRows||[])for(const k in (r.v||{}))if(colOk(k))set.add(k);return [...set].sort((a,b)=>colOrd(a)-colOrd(b))};
-function shsheet(){if(!shCur)return shared();const c=shColGet(),cn=shColName(),cols=shCols(),q=shQ.trim().toLowerCase();
-  const rows=(shRows||[]).filter(r=>!q||String(r.c).toLowerCase().includes(q)).sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));const inCol=(shRows||[]).filter(r=>r.v&&r.v[cn]).length;
+function shsheet(){if(!shCur)return shared();const c=shColGet(),cn=shColName(),cols=shCols(),q=shQ.trim().toLowerCase(),hasNm=(shRows||[]).some(r=>r.nm);
+  const rows=(shRows||[]).filter(r=>!q||String(r.c).toLowerCase().includes(q)||String(r.nm||'').toLowerCase().includes(q)).sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));const inCol=(shRows||[]).filter(r=>r.v&&r.v[cn]).length;
   return bar(esc(shCur.name),`<button class="ib" data-act="shXl" aria-label="${t('shXl')}">${ic('dl')}</button>`)+`<main class="wrap">
   <div class="shcard"><div class="meta">${t('shCol')}</div><div class="shpick"><div class="seg">${['CW','HW'].map(k=>`<button data-shk="${k}" class="${c.k===k?'on':''}">${k}</button>`).join('')}</div><div class="step2"><button data-shn="-1">−</button><b>${c.n}</b><button data-shn="1">+</button></div><span class="shcn" dir="ltr">${cn}</span></div>
    <button class="btn pri full" data-act="shScan" style="margin-top:12px">${ic('scan')} ${t('shGo',{c:cn})}</button>
@@ -639,7 +639,7 @@ function shsheet(){if(!shCur)return shared();const c=shColGet(),cn=shColName(),c
   <input class="search" id="shq" placeholder="${t('shSearch2')}" value="${esc(shQ)}" inputmode="search" dir="auto">
   ${q&&rows.length&&rows.length<=6?rows.map(r=>`<div class="shres"><div class="shrh"><b dir="auto">${esc(r.c)}</b><button class="btn" data-shrep="${esc(r.id)}">${ic('file')} PDF</button></div><div class="shrg">${cols.map(k=>`<div class="${r.v&&r.v[k]?'':'no'}"><small dir="ltr">${esc(k)}</small><b>${r.v&&r.v[k]?esc(fmt(r.v[k].q)):'—'}</b></div>`).join('')}</div></div>`).join(''):''}
   ${q&&!rows.length?`<div class="empty">${t('notFound')}</div>`:''}
-  <div class="shtw"><table class="sht"><thead><tr><th>${t('shCode')}</th>${cols.map(k=>`<th dir="ltr" class="${k===cn?'on':''}">${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,300).map(r=>`<tr data-shr="${esc(r.id)}"><td class="mono">${esc(r.c)}</td>${cols.map(k=>`<td class="${k===cn?'on':''}" ${r.v&&r.v[k]?`data-shc="${esc(r.id)}|${esc(k)}"`:''}>${r.v&&r.v[k]?esc(fmt(r.v[k].q)):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="shtw"><table class="sht"><thead><tr><th>${t('shCode')}</th>${hasNm?`<th>${t('nmName')}</th>`:''}${cols.map(k=>`<th dir="ltr" class="${k===cn?'on':''}">${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,300).map(r=>`<tr data-shr="${esc(r.id)}"><td class="mono">${esc(r.c)}</td>${hasNm?`<td dir="auto">${esc(r.nm||'')}</td>`:''}${cols.map(k=>`<td class="${k===cn?'on':''}" ${r.v&&r.v[k]?`data-shc="${esc(r.id)}|${esc(k)}"`:''}>${r.v&&r.v[k]?esc(fmt(r.v[k].q)):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   ${rows.length>300?`<div class="meta" style="padding:8px 16px">${t('shMore',{n:fmt(300)})}</div>`:''}</main>`}
 function shScanHead(){$('#scanName').textContent=(shCur?shCur.name:'')+' · '+shColName()+(shPick?' · '+t('uplHall')+' '+shPick.h:'');$('#scanCount').textContent=fmt((shRows||[]).filter(r=>r.v&&r.v[shColName()]).length)+' '+t('codes')}
 function shKeepCol(sl){const w=document.querySelector('#app .shtw');if(!w)return;if(sl!=null){w.scrollLeft=sl;return}requestAnimationFrame(()=>{const c=w.querySelector('th.on'),f=w.querySelector('th');if(!c||!f)return;const wr=w.getBoundingClientRect(),cr=c.getBoundingClientRect(),fr=f.getBoundingClientRect(),lo=wr.left+8,hi=fr.left-8;if(cr.left<lo)w.scrollLeft-=lo-cr.left;else if(cr.right>hi)w.scrollLeft+=cr.right-hi})}
@@ -669,14 +669,92 @@ async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=
     else{chk(await fx.fs.getDoc(ref));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})}
     beep(false);if(fromScan)setLast(code,q);toast(t('shSaved',{c:cn}),'ok')}
   catch(e){console.error(e);beep(true);toast(fsErr(e),'bad')}resumeSoon()}
-async function shXl(){try{await needX()}catch(e){return toast(t('needNet'),'bad')}const cols=shCols(),rows=(shRows||[]).slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));
-  const ws=XLSX.utils.aoa_to_sheet([[t('shCode'),...cols],...rows.map(r=>[r.c,...cols.map(k=>r.v&&r.v[k]?r.v[k].q:'')])]);ws['!cols']=[{wch:22},...cols.map(()=>({wch:9}))];
+async function shXl(){try{await needX()}catch(e){return toast(t('needNet'),'bad')}const cols=shCols(),rows=(shRows||[]).slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true})),hn=rows.some(r=>r.nm);
+  const ws=XLSX.utils.aoa_to_sheet([[t('shCode'),...(hn?[t('nmName')]:[]),...cols],...rows.map(r=>[r.c,...(hn?[r.nm||'']:[]),...cols.map(k=>r.v&&r.v[k]?r.v[k].q:'')])]);ws['!cols']=[{wch:22},...(hn?[{wch:24}]:[]),...cols.map(()=>({wch:9}))];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(shCur.name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Sheet');
   saveFile(new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),(shCur.name+' - '+isoD(Date.now())).replace(/[\\/:*?"<>|]/g,'_')+'.xlsx')}
+/* upload an existing sheet (Excel or CSV) into a shared sheet: column 1 = code, column 2 = name,
+   then the work columns in pairs (Class work N | Home work N). Headers decide which column is which;
+   a column without a readable header keeps its place in the file. A grade already in the sheet is never lowered. */
+Object.assign(T.ar,{shUpBtn:'ارفع شيت',shUpT:'رفع شيت',shUpTo:'ارفعه على',shUpNew:'شيت جديد',shUpInfo:'{n} كود · {c} عمود شغل',shUpNone:'مفيش أكواد في الملف ده',shUpDone:'اترفع ✓ · {n} كود · {g} درجة جديدة · {k} درجة كانت موجودة ما اتغيرتش',shUpFail:'{f} كود ما اتحفظش — اتأكد من النت أو الصلاحية',shUpSkip:'عمود زيادة ما اتاخدش (الحد 40 شغل)'});
+Object.assign(T.en,{shUpBtn:'Upload a sheet',shUpT:'Upload a sheet',shUpTo:'Upload into',shUpNew:'New sheet',shUpInfo:'{n} codes · {c} work columns',shUpNone:'No codes found in this file',shUpDone:'Uploaded ✓ · {n} codes · {g} new grades · {k} grades were already in the sheet and kept',shUpFail:'{f} codes couldn’t be saved — check the internet or your access',shUpSkip:'Extra columns were skipped (the limit is 40 work pairs)'});
+const shUpKw=/class|home|cw|hw|work|code|barcode|name|كلاس|فصل|بيت|منزل|كود|باركود|اسم|رقم/i;
+const shUpArDigits=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function shUpParse(rows){
+  rows=(rows||[]).filter(r=>r.some(c=>String(c).trim()!==''));if(!rows.length)return null;
+  const hdr=shUpKw.test(rows[0].map(c=>String(c)).join(' '));
+  const head=(hdr?rows[0]:[]).map(c=>shUpArDigits(c).toLowerCase());
+  const body=hdr?rows.slice(1):rows;
+  const W=Math.max(2,...rows.map(r=>r.length));
+  const kind=h=>/class|كلاس|فصل|cw/.test(h)?'CW':/home|hw|بيت|منزل/.test(h)?'HW':null;
+  const map=new Array(W).fill(null),known=new Array(W).fill(false),taken=new Set();
+  for(let i=2;i<W;i++){const h=head[i]||'',ty=kind(h),n=/(\d+)\s*$/.exec(h);
+    if(ty&&n){known[i]=true;const k=ty+(+n[1]);if(colOk(k)&&!taken.has(k)){map[i]=k;taken.add(k)}}}
+  for(let i=2;i<W;i++){if(map[i]||known[i])continue;const rel=i-2,k=(rel%2?'HW':'CW')+(Math.floor(rel/2)+1);if(colOk(k)&&!taken.has(k)){map[i]=k;taken.add(k)}}
+  const items=new Map();
+  for(const r of body){const code=String(r[0]??'').trim();if(!code)continue;
+    let it=items.get(code);if(!it){it={c:code,nm:'',v:{}};items.set(code,it)}
+    const nm=String(r[1]??'').trim();if(!it.nm&&nm)it.nm=nm.slice(0,200);
+    for(let i=2;i<W;i++){const k=map[i];if(!k)continue;const q=num(r[i]);if(q==null||isNaN(q))continue;if(it.v[k]==null||q>it.v[k])it.v[k]=q}}
+  const cols=[...taken].sort((a,b)=>colOrd(a)-colOrd(b));
+  let skip=0;for(let i=2;i<W;i++)if(!map[i]&&(String(head[i]||'').trim()!==''||body.some(r=>String(r[i]??'').trim()!=='')))skip++;
+  return {items:[...items.values()],cols,skip};
+}
+// writes the parsed codes into a shared sheet: new codes are added, a new name is set once, a grade already in the sheet is kept
+// (the admin may raise a grade to a higher one; a TA can only add an empty cell, as the rules allow)
+async function shUpRun(sid,items){
+  const fx=await fbUser(),me=accMe(),ta=profGet().ta||'',own=isAdm(),now=Date.now();
+  const snap=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets',sid,'rows'));
+  const ex=new Map();for(const d of snap.docs)ex.set(d.id,d.data());
+  const st={rows:0,grades:0,kept:0,fail:0};
+  const one=async it=>{
+    const id=shId(it.c),ref=fx.fs.doc(fx.db,'rasd_sheets',sid,'rows',id),o=ex.get(id)||null,ch={};
+    for(const k of Object.keys(it.v)){const cur=o&&o.v&&o.v[k];
+      if(!cur||(own&&it.v[k]>cur.q)){ch[k]=it.v[k];continue}
+      st.kept++}
+    const ks=Object.keys(ch),nmNew=it.nm&&!(o&&o.nm)?it.nm:'';
+    if(!ks.length&&!(own&&nmNew))return;
+    const cell=k=>({q:ch[k],by:me.e,t:now,ta,hall:'',sec:''});
+    if(own){const d={c:it.c};if(ks.length){d.v={};for(const k of ks)d.v[k]=cell(k);d.lk=ks[0]}if(nmNew)d.nm=nmNew;await fx.fs.setDoc(ref,d,{merge:true})}
+    else{for(let j=0;j<ks.length;j++){const d={c:it.c,v:{[ks[j]]:cell(ks[j])},lk:ks[j]};if(j===0&&nmNew)d.nm=nmNew;await fx.fs.setDoc(ref,d,{merge:true})}}
+    st.rows++;st.grades+=ks.length};
+  for(let i=0;i<items.length;i+=12)await Promise.all(items.slice(i,i+12).map(it=>one(it).catch(e=>{console.error(e);st.fail++})));
+  return st;
+}
+function shUpPick(name,p){
+  const opts=(isAdm()?`<option value="__new">${esc(t('shUpNew'))}</option>`:'')+(shList||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  if(!opts)return toast(t('shNone'),'bad');
+  sheet(`<h2>${ic('file')} ${t('shUpT')}</h2><div class="sb"><div class="meta" style="margin-top:6px">${esc(t('shUpInfo',{n:fmt(p.items.length),c:fmt(p.cols.length)}))}</div>
+  <label for="shUpTo">${t('shUpTo')}</label><select class="f" id="shUpTo">${opts}</select>
+  <input class="f" id="shUpName" dir="auto" style="margin-top:8px" value="${esc(name)}" placeholder="${t('shNewPh')}">
+  <div class="acts"><button class="btn pri" id="shUpGo">${t('upGo')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);
+  $('#veil').classList.add('top');
+  const sel=$('#shUpTo'),nm=$('#shUpName');const sync=()=>{nm.style.display=sel.value==='__new'?'':'none'};sync();sel.onchange=sync;
+  let busy=false;
+  $('#shUpGo').onclick=async()=>{if(busy)return;busy=true;
+    try{let sid=sel.value;
+      if(sid==='__new'){const n=nm.value.trim();if(!n){busy=false;return toast(t('nameEmpty'),'bad')}
+        sid=uid();const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',sid),{name:n,by:accMe().e,at:Date.now()})}
+      toast(t('upIng'));
+      const st=await shUpRun(sid,p.items);
+      closeSheet();shList=null;await shLoad();await shOpen(sid);
+      if(st.fail)toast(t('shUpFail',{f:fmt(st.fail)}),'bad');
+      else toast(t('shUpDone',{n:fmt(st.rows),g:fmt(st.grades),k:fmt(st.kept)}),'ok');
+      if(p.skip)setTimeout(()=>toast(t('shUpSkip'),'bad'),2000);
+    }catch(e){busy=false;toast(fsErr(e),'bad')}};
+}
+async function shUpFile(f){
+  if(!/\.(xlsx|xls|csv)$/i.test(f.name))return toast(t('impNone'),'bad');
+  toast(t('reading'));
+  let rows;try{rows=await xlRead(await f.arrayBuffer())}catch(e){return toast(t('impBad'),'bad')}
+  const p=shUpParse(rows);if(!p||!p.items.length)return toast(t('shUpNone'),'bad');
+  try{if(!shList)await shLoad()}catch(e){}
+  shUpPick(f.name.replace(/\.[^.]+$/,''),p);
+}
 function shCellOpen(id){const [rid,k]=String(id).split('|');const r=(shRows||[]).find(x=>x.id===rid);if(!r||!r.v||!r.v[k])return;const x=r.v[k];
   sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)} · ${esc(k)}</h2><div class="sb"><dl class="kv"><dt>${t('shGrade')}</dt><dd><b>${esc(fmt(x.q))}</b></dd><dt>${t('shRec')}</dt><dd>${esc(x.ta||x.by||'')}</dd><dt>${t('shWhen')}</dt><dd>${esc(recWhen(x)||'—')}</dd><dt>${t('uplHall')}</dt><dd>${esc(x.hall||'—')}</dd><dt>${t('shSec')}</dt><dd>${esc(x.sec||'—')}</dd></dl><div class="acts"><button class="btn" data-act="close">${t('ok')}</button></div></div>`)}
 function shRowOpen(id){const r=(shRows||[]).find(x=>x.id===id);if(!r)return;const cols=shCols().filter(k=>r.v&&r.v[k]);
-  sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)}</h2><div class="sb"><dl class="kv">${cols.map(k=>`<dt dir="ltr">${esc(k)}</dt><dd><b>${esc(fmt(r.v[k].q))}</b> <small class="meta">${esc(recTxt(r.v[k]))}</small></dd>`).join('')}</dl>
+  sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)}</h2><div class="sb">${r.nm?`<div class="meta" dir="auto" style="margin-bottom:8px">${esc(r.nm)}</div>`:''}<dl class="kv">${cols.map(k=>`<dt dir="ltr">${esc(k)}</dt><dd><b>${esc(fmt(r.v[k].q))}</b> <small class="meta">${esc(recTxt(r.v[k]))}</small></dd>`).join('')}</dl>
   <button class="btn pri full" style="margin-top:14px" data-shrep="${esc(id)}">${ic('file')} ${t('repPdf')}</button><div class="acts"><button class="btn" data-act="close">${t('ok')}</button></div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sho],[data-shdel],[data-shk],[data-shn],[data-shc],[data-shr],[data-shrep]');if(!b)return;e.stopPropagation();const d=b.dataset;
   if(d.sho)return shOpen(d.sho);
@@ -998,6 +1076,7 @@ async function importMany(files){files=[...files].filter(f=>/\.(xlsx|xls|csv)$/i
   save();curCat=impCat||'none';if(!D.cats.length)curCat='all';view='browse';gq='';render();scrollTo(0,0);toast(n?t('impMany',{n:fmt(n),c:fmt(c)}):t('impNone'),n?'ok':'bad')}
 $('#impIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importMany(fs)};
 $('#dirIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importMany(fs)};
+document.addEventListener('change',e=>{if(!e.target||e.target.id!=='shUpIn')return;const f=e.target.files[0];e.target.value='';if(f)shUpFile(f)});
 window.__folderFiles=(list)=>{if(!list)return;try{const files=list.map(o=>{const bin=atob(o.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],o.name)});if(!files.length)return toast(t('impNone'),'bad');importMany(files)}catch(e){toast(t('impBad'),'bad')}};
 function impSheet(){const dc=curCat!=='all'&&curCat!=='none'&&D.cats.some(c=>c.id===curCat)?curCat:'';
   const big=(k,g)=>`<svg viewBox="0 0 72 72"><rect x="6" y="6" width="60" height="60" rx="18" fill="url(#${g})"/><svg x="20" y="20" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg></svg>`;
@@ -1426,6 +1505,7 @@ document.addEventListener('click',e=>{
     case 'arTo':return arSheet();
     case 'shScan':return shPickPage(()=>{shMode=true;return startScan(false)});
     case 'shXl':return shXl();
+    case 'shUp':return $('#shUpIn').click();
     case 'shNew':return sheet(`<h2>${t('shNew')}</h2><div class="sb"><input class="f" id="shN" dir="auto" placeholder="${t('shNewPh')}"><div class="acts"><button class="btn pri" id="shOk">${t('confirm')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`),$('#veil').classList.add('top'),setTimeout(()=>{$('#shN').focus();$('#shOk').onclick=async()=>{const n=$('#shN').value.trim();if(!n)return toast(t('nameEmpty'),'bad');try{const fx=await fbUser(),id=uid();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',id),{name:n,by:accMe().e,at:Date.now()});closeSheet();shList=null;render()}catch(err){toast(fsErr(err),'bad')}}},60);
     case 'arBack':{for(const f of D.files)if(sel.has(f.id))delete f.arch;selMode=false;sel.clear();save();render();return toast(t('arBackOk'),'ok')}
     case 'goArch':archView=null;return go('archives');

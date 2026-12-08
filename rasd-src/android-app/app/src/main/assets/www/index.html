@@ -623,16 +623,16 @@ const colOk=k=>/^(CW|HW)([1-9]|[1-3]\d|40)$/.test(k);const colOrd=c=>{const m=/^
 const shId=c=>encodeURIComponent(c).replace(/\./g,'%2E').slice(0,700);
 function shColGet(){if(!shCol)shCol=LS.get('rasd_shcol')||{k:'CW',n:1};return shCol}
 const shColName=()=>{const c=shColGet();return c.k+c.n};
-async function shLoad(){shErr='';try{const fx=await fbUser(),q=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets'));shCatList=await shCatLoad(fx);shList=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0));if(isAdm()){try{await shMigrate(fx)}catch(e){console.error(e)}}}catch(e){console.error(e);shList=[];shErr=fsErr(e)}if(view==='shared')render()}
+async function shLoad(){shErr='';try{const fx=await fbUser(),q=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets'));shList=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0))}catch(e){console.error(e);shList=[];shErr=fsErr(e)}if(view==='shared')render()}
 function shared(){if(!shList)shLoad();
-  const body=!shList?`<div class="empty">${t('uLoad')}</div>`:shErr?`<div class="empty">${esc(shErr)}</div>`:!shVis().length?`<div class="empty">${t('shNone')}</div>`:shVis().map(x=>`<div class="rowi"><button class="g" data-sho="${esc(x.id)}" style="display:flex;gap:12px;align-items:center"><span class="aic ua" style="background:linear-gradient(#3fd6c3,#0f9488)">${ic('file')}</span><div class="g"><h3 dir="auto">${esc(x.name)}</h3><div class="meta">${x.by?esc(x.by):''}${x.cat?esc((x.by?' · ':'')+x.cat):''}</div></div></button>${isAdm()?`<button class="ib xb" data-shdel="${esc(x.id)}" aria-label="${t('del')}">${ic('trash')}</button>`:''}</div>`).join('');
-  return bar(t('shT'),isAdm()?`<button class="ib" data-act="shCatMgr" aria-label="${t('catMgr')}">${ic('grid')}</button>`:'')+`<main class="wrap"><div class="meta" style="padding:10px 16px">${t('shOnSub')}</div>${body}</main>`+(isAdm()||shCatList.some(catOpenFor)?`<div class="dock"><div class="in"><button class="btn pri" data-act="shNew">${ic('plus')} ${t('shNew')}</button></div></div>`:'')}
-async function shOpen(id){shCur=shVis().find(x=>x.id===id);if(!shCur)return;shRows=null;shQ='';view='shsheet';render();
+  const body=!shList?`<div class="empty">${t('uLoad')}</div>`:shErr?`<div class="empty">${esc(shErr)}</div>`:!shList.length?`<div class="empty">${t('shNone')}</div>`:shList.map(x=>`<div class="rowi"><button class="g" data-sho="${esc(x.id)}" style="display:flex;gap:12px;align-items:center"><span class="aic ua" style="background:linear-gradient(#3fd6c3,#0f9488)">${ic('file')}</span><div class="g"><h3 dir="auto">${esc(x.name)}</h3><div class="meta">${x.by?esc(x.by):''}</div></div></button>${isAdm()?`<button class="ib xb" data-shdel="${esc(x.id)}" aria-label="${t('del')}">${ic('trash')}</button>`:''}</div>`).join('');
+  return bar(t('shT'))+`<main class="wrap"><div class="meta" style="padding:10px 16px">${t('shOnSub')}</div>${body}</main>`+(isAdm()?`<div class="dock"><div class="in"><button class="btn pri" data-act="shNew">${ic('plus')} ${t('shNew')}</button></div></div>`:'')}
+async function shOpen(id){shCur=(shList||[]).find(x=>x.id===id);if(!shCur)return;shRows=null;shQ='';view='shsheet';render();
   try{const fx=await fbUser();if(shUnsub)shUnsub();shUnsub=fx.fs.onSnapshot(fx.fs.collection(fx.db,'rasd_sheets',id,'rows'),sn=>{shRows=sn.docs.map(d=>({id:d.id,...d.data()}));if(view==='shsheet'&&!$('#veil').classList.contains('on'))render();if(shMode)shScanHead()},e=>{console.error(e);toast(fsErr(e),'bad')})}catch(e){toast(fsErr(e),'bad')}}
 const shCols=()=>{const set=new Set([shColName()]);for(const r of shRows||[])for(const k in (r.v||{}))if(colOk(k))set.add(k);return [...set].sort((a,b)=>colOrd(a)-colOrd(b))};
 function shsheet(){if(!shCur)return shared();const c=shColGet(),cn=shColName(),cols=shCols(),q=shQ.trim().toLowerCase();
   const rows=(shRows||[]).filter(r=>!q||String(r.c).toLowerCase().includes(q)).sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));const inCol=(shRows||[]).filter(r=>r.v&&r.v[cn]).length;
-  return bar(esc(shCur.name),(isAdm()?`<button class="ib" data-act="shCat" aria-label="${t('catL')}">${ic('grid')}</button>`:'')+`<button class="ib" data-act="shXl" aria-label="${t('shXl')}">${ic('dl')}</button>`)+`<main class="wrap">
+  return bar(esc(shCur.name),`<button class="ib" data-act="shXl" aria-label="${t('shXl')}">${ic('dl')}</button>`)+`<main class="wrap">
   <div class="shcard"><div class="meta">${t('shCol')}</div><div class="shpick"><div class="seg">${['CW','HW'].map(k=>`<button data-shk="${k}" class="${c.k===k?'on':''}">${k}</button>`).join('')}</div><div class="step2"><button data-shn="-1">−</button><b>${c.n}</b><button data-shn="1">+</button></div><span class="shcn" dir="ltr">${cn}</span></div>
    <button class="btn pri full" data-act="shScan" style="margin-top:12px">${ic('scan')} ${t('shGo',{c:cn})}</button>
    <div class="meta" style="margin-top:10px">${shRows?t('shRows',{n:fmt(shRows.length)})+' · '+t('shInCol',{n:fmt(inCol),c:cn}):t('uLoad')}</div></div>
@@ -663,55 +663,10 @@ function shEntry(code,fromScan){const cn=shColName(),ex=(shRows||[]).find(r=>r.c
   <div class="acts"><button class="btn pri" id="eSave">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   const go=async()=>{const v=$('#e_qty').value,n=num(v);if(v.trim()===''||n==null||isNaN(n))return toast(t('enterQty'),'bad');LS.set('rasd_lastpair',p.h+'|'+p.s);closeSheet();await shWrite(code,n,fromScan,p)};
   $('#eSave').onclick=go;wireQ(go);setTimeout(()=>{const x=$('#e_qty');x&&x.focus()},80)}
-/* categories: a sheet with a category shares its duplicate check with every other sheet of the same category */
-const catNorm=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,60);
-/* categories: only the admin creates them. Each one is open to everyone or to the people the admin adds.
-   A sheet that has a category is seen and used only by the people that category is open to. Sheets without a category keep the old behaviour. */
-let shCatList=[];
-const shCatByName=n=>{const lo=catNorm(n).toLowerCase();return shCatList.find(c=>c.name.toLowerCase()===lo)||null};
-const shCatById=id=>shCatList.find(c=>c.id===id)||null;
-const catOpenFor=c=>c.open===true||isAdm()||(c.people||[]).includes((accMe()||{}).e);
-function shSeen(x){if(isAdm()||!x.catId)return true;const c=shCatById(x.catId);return !!c&&catOpenFor(c)}
-async function shCatLoad(fx){const F=fx.fs,c=F.collection(fx.db,'rasd_cats');if(isAdm())return (await F.getDocs(c)).docs.map(d=>({id:d.id,...d.data()}));
-  const me=(accMe()||{}).e||'',[a,b]=await Promise.all([F.getDocs(F.query(c,F.where('open','==',true))),F.getDocs(F.query(c,F.where('people','array-contains',me)))]),m=new Map();
-  for(const d of [...a.docs,...b.docs])m.set(d.id,{id:d.id,...d.data()});return [...m.values()]}
-const shVis=()=>(shList||[]).filter(shSeen);
-async function catMake(n,open=false){const c={id:shId(n.toLowerCase()),name:n,open,people:[],at:Date.now(),by:accMe().e};const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_cats',c.id),{name:c.name,open:c.open,people:c.people,at:c.at,by:c.by});shCatList=[...shCatList,c];return c}
-async function catPatch(c,patch){const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_cats',c.id),patch,{merge:true});Object.assign(c,patch)}
-/* the admin's old categories (typed on sheets before categories existed) become open categories, once */
-async function shMigrate(fx){for(const x of (shList||[]).filter(y=>!y.catId&&catNorm(y.cat))){const n=catNorm(x.cat),c=shCatByName(n)||await catMake(n,true);await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',x.id),{cat:c.name,catId:c.id},{merge:true});x.cat=c.name;x.catId=c.id}}
-async function shCatResolve(name){const n=catNorm(name);if(!n)return null;if(!isAdm())throw new Error('cat');return shCatByName(n)||catMake(n)}
-const catField=v=>`<label for="shC">${t('catL')}</label><input class="f" id="shC" dir="auto" list="shCatL" placeholder="${t('catPh')}" value="${esc(v||'')}" maxlength="60"><datalist id="shCatL">${shCatList.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist><div class="meta" style="margin-top:6px">${t('catHint')}</div>`;
-function shNewPage(){const adm=isAdm(),opts=shCatList.filter(catOpenFor);
-  if(!adm&&!opts.length)return toast(t('catNone'),'bad');
-  const pick=adm?catField(''):`<label for="shC">${t('catL')}</label><select class="f" id="shC">${opts.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>`;
-  sheet(`<h2>${t('shNew')}</h2><div class="sb"><input class="f" id="shN" dir="auto" placeholder="${t('shNewPh')}">${pick}<div class="acts"><button class="btn pri" id="shOk">${t('confirm')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  setTimeout(()=>{$('#shN').focus();$('#shOk').onclick=async()=>{const n=$('#shN').value.trim();if(!n)return toast(t('nameEmpty'),'bad');
-    try{const c=adm?await shCatResolve($('#shC').value):opts.find(x=>x.id===$('#shC').value);if(!c&&!adm)return toast(t('catPick'),'bad');
-      const fx=await fbUser(),data={name:n,by:accMe().e,at:Date.now(),cat:c?c.name:''};if(c)data.catId=c.id;
-      await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',uid()),data);closeSheet();shList=null;render()}catch(err){toast(fsErr(err),'bad')}}},60)}
-function shCatPage(){if(!shCur||!isAdm())return;sheet(`<h2>${ic('grid')} ${t('catL')}</h2><div class="sb"><div class="meta" dir="auto">${esc(shCur.name)}</div>${catField(shCur.cat)}<div class="acts"><button class="btn pri" id="shCatOk">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  setTimeout(()=>{$('#shC').focus();$('#shCatOk').onclick=async()=>{try{const c=await shCatResolve($('#shC').value),patch=c?{cat:c.name,catId:c.id}:{cat:'',catId:null};const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',shCur.id),patch,{merge:true});shCur.cat=patch.cat;shCur.catId=patch.catId;closeSheet();toast(t('catSaved'),'ok');render()}catch(err){toast(fsErr(err),'bad')}}},60)}
-const catBlock=c=>`<div style="border-top:1px solid rgba(128,128,128,.25);padding:10px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b dir="auto">${esc(c.name)}</b><button type="button" class="btn${c.open?' pri':''}" data-cto="${esc(c.id)}" aria-pressed="${c.open?'true':'false'}">${t('catOpenAll')}</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${(c.people||[]).map((e,k)=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(128,128,128,.15)"><span dir="ltr">${esc(e)}</span><button type="button" data-cprm="${esc(c.id)}" data-k="${k}" aria-label="${t('del')}">×</button></span>`).join('')||`<div class="meta">${t('catNoPeople')}</div>`}</div><div style="display:flex;gap:8px;margin-top:6px"><input class="f" dir="ltr" type="email" data-cpin="${esc(c.id)}" placeholder="${t('catEmailPh')}" autocomplete="off"><button type="button" class="btn" data-cpadd="${esc(c.id)}">${t('catAdd')}</button></div></div>`;
-function shCatMgr(){if(!isAdm())return toast(t('catNoPerm'),'bad');
-  sheet(`<h2>${ic('grid')} ${t('catMgr')}</h2><div class="sb"><div style="display:flex;gap:8px"><input class="f" id="catNew" dir="auto" placeholder="${t('catPh')}" maxlength="60"><button type="button" class="btn pri" id="catAdd">${t('catNewBtn')}</button></div><div class="meta" style="margin:8px 0">${t('catMgrHint')}</div>${shCatList.map(catBlock).join('')||`<div class="meta">${t('catMgrNone')}</div>`}<div class="acts"><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  $('#sheet').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
-    try{
-      if(b.id==='catAdd'){const n=catNorm($('#catNew').value);if(!n)return toast(t('nameEmpty'),'bad');if(shCatByName(n))return toast(t('catExists'),'bad');await catMake(n);return shCatMgr()}
-      if(b.dataset.cto){const c=shCatById(b.dataset.cto);if(!c)return;await catPatch(c,{open:!c.open});return shCatMgr()}
-      if(b.dataset.cpadd){const c=shCatById(b.dataset.cpadd);if(!c)return;const e=($(`[data-cpin="${c.id}"]`).value||'').trim().toLowerCase();if(!/^[^\s@|]+@[^\s@|]+\.[^\s@|]+$/.test(e))return toast(t('catEmailBad'),'bad');if(!(c.people||[]).includes(e))await catPatch(c,{people:[...(c.people||[]),e]});return shCatMgr()}
-      if(b.dataset.cprm){const c=shCatById(b.dataset.cprm);if(!c)return;await catPatch(c,{people:(c.people||[]).filter((_,k)=>k!==+b.dataset.k)});return shCatMgr()}
-    }catch(err){toast(fsErr(err),'bad')}};
-}
-/* the other sheets of the current category (one query on the category field), each with its row for this code */
-async function shSiblings(fx,id){if(!shCur||!shCur.cat)return[];const q=await fx.fs.getDocs(fx.fs.query(fx.fs.collection(fx.db,'rasd_sheets'),fx.fs.where('cat','==',shCur.cat)));
-  return q.docs.filter(d=>d.id!==shCur.id).map(d=>({name:d.data().name||'',ref:fx.fs.doc(fx.db,'rasd_sheets',d.id,'rows',id)}))}
-async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=pair||{h:'',s:''};try{const fx=await fbUser(),id=shId(code),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',id),val={q,by:me.e,t:Date.now(),ta:profGet().ta||'',hall:pr.h,sec:pr.s};
-    const sib=await shSiblings(fx,id);
-    const chk=(d,sn)=>{if(d.exists()&&d.data().v&&d.data().v[cn]){const x=d.data().v[cn];const e=new Error('dup');e.msg=sn?t('shDupSh',{c:cn,s:sn,q:fmt(x.q),b:recTxt(x)}):t('shDup',{c:cn,q:fmt(x.q),b:recTxt(x)});throw e}};
-    const readAll=async get=>{chk(await get(ref));for(const o of sib)chk(await get(o.ref),o.name)};
-    if(fx.fs.runTransaction)await fx.fs.runTransaction(fx.db,async tr=>{await readAll(r=>tr.get(r));tr.set(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})});
-    else{await readAll(r=>fx.fs.getDoc(r));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})}
+async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=pair||{h:'',s:''};try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code)),val={q,by:me.e,t:Date.now(),ta:profGet().ta||'',hall:pr.h,sec:pr.s};
+    const chk=d=>{if(d.exists()&&d.data().v&&d.data().v[cn]){const x=d.data().v[cn];const e=new Error('dup');e.msg=t('shDup',{c:cn,q:fmt(x.q),b:recTxt(x)});throw e}};
+    if(fx.fs.runTransaction)await fx.fs.runTransaction(fx.db,async tr=>{chk(await tr.get(ref));tr.set(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})});
+    else{chk(await fx.fs.getDoc(ref));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})}
     beep(false);if(fromScan)setLast(code,q);toast(t('shSaved',{c:cn}),'ok')}
   catch(e){console.error(e);beep(true);toast(fsErr(e),'bad')}resumeSoon()}
 async function shXl(){try{await needX()}catch(e){return toast(t('needNet'),'bad')}const cols=shCols(),rows=(shRows||[]).slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true}));
@@ -1471,9 +1426,7 @@ document.addEventListener('click',e=>{
     case 'arTo':return arSheet();
     case 'shScan':return shPickPage(()=>{shMode=true;return startScan(false)});
     case 'shXl':return shXl();
-    case 'shNew':return shNewPage();
-    case 'shCatMgr':return shCatMgr();
-    case 'shCat':return shCatPage();
+    case 'shNew':return sheet(`<h2>${t('shNew')}</h2><div class="sb"><input class="f" id="shN" dir="auto" placeholder="${t('shNewPh')}"><div class="acts"><button class="btn pri" id="shOk">${t('confirm')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`),$('#veil').classList.add('top'),setTimeout(()=>{$('#shN').focus();$('#shOk').onclick=async()=>{const n=$('#shN').value.trim();if(!n)return toast(t('nameEmpty'),'bad');try{const fx=await fbUser(),id=uid();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',id),{name:n,by:accMe().e,at:Date.now()});closeSheet();shList=null;render()}catch(err){toast(fsErr(err),'bad')}}},60);
     case 'arBack':{for(const f of D.files)if(sel.has(f.id))delete f.arch;selMode=false;sel.clear();save();render();return toast(t('arBackOk'),'ok')}
     case 'goArch':archView=null;return go('archives');
     case 'arExit':archView=null;return go('archives');
@@ -1634,9 +1587,6 @@ Object.assign(T.ar,{upBtn:'ارفع',upT:'رفع الملف',upTa:'المعيد'
  upls:'الملفات المرفوعة',uplsSub:'كل اللي اترفع من كل الموبايلات',uplNone:'لسه محدش رفع حاجة',uplLoad:'بنحمّل…',uplAll:'حمّل الكل Excel',uplXl:'حمّل Excel',uplDel:'امسحه',uplDelQ:'هيتمسح «{n}» من الملفات المرفوعة.',uplBy:'رفعه',uplAt:'اترفع',uplHall:'صالة',uplCnt:'{c} كود · {n} اسم',other:'ملفات تانية',uplRef:'تحديث'});
 Object.assign(T.en,{upBtn:'Upload',upT:'Upload file',upTa:'Teaching assistant',upDate:'Date',upHall:'Hall no.',upFrom:'From',upTo:'To',upNeed:'Fill in: {f}',upGo:'Upload now',upIng:'Uploading…',upOk:'Uploaded ✓',upAgain:'Uploaded before {d} — uploading again updates it',upFail:'Upload failed — check the internet',upRules:'The database isn’t set up yet',upSign:'Sign in with Google first',
  upls:'Uploaded files',uplsSub:'Everything uploaded from all phones',uplNone:'Nothing uploaded yet',uplLoad:'Loading…',uplAll:'Download all (Excel)',uplXl:'Download Excel',uplDel:'Delete',uplDelQ:'“{n}” will be deleted from the uploaded files.',uplBy:'Uploaded by',uplAt:'Uploaded',uplHall:'Hall',uplCnt:'{c} codes · {n} names',other:'Other files',uplRef:'Refresh'});
-Object.assign(T.ar,{catMgr:'التصنيفات',catNewBtn:'إضافة تصنيف',catOpenAll:'مفتوح للكل',catAdd:'إضافة',catEmailPh:'إيميل الشخص',catEmailBad:'اكتب إيميل صحيح',catExists:'التصنيف ده موجود قبل كده',catNone:'مفيش تصنيفات متاحة ليك دلوقتي',catNoPerm:'الأدمن بس يقدر يعمل كده',catPick:'اختار التصنيف',catNoPeople:'لسه مفيش حد مضاف',catMgrHint:'مفتوح للكل: كل الناس تشوفه وتسجل فيه. غير كده: بس الناس اللي تضيفهم.',catMgrNone:'لسه مفيش تصنيفات'});Object.assign(T.en,{catMgr:'Categories',catNewBtn:'Add category',catOpenAll:'Open to everyone',catAdd:'Add',catEmailPh:'Person’s email',catEmailBad:'Enter a valid email',catExists:'This category already exists',catNone:'No categories available to you right now',catNoPerm:'Only the admin can do this',catPick:'Pick a category',catNoPeople:'No people added yet',catMgrHint:'Open to everyone: everyone can see it and record in it. Otherwise only the people you add.',catMgrNone:'No categories yet'});
-Object.assign(T.ar,{catPh:'مثلاً: Level 0',catHint:'الشيتات اللي في نفس التصنيف بتتشيك مع بعض: الكود اللي اترصد لنفس الخانة مرة واحدة بس',catSaved:'اتحفظ التصنيف ✓',shDupSh:'الكود ده اترصد في {c} قبل كده في شيت «{s}»: {q} ({b})'});
-Object.assign(T.en,{catPh:'e.g. Level 0',catHint:'Sheets in the same category are checked together: a code recorded once for the same column can’t be recorded again in any of them',catSaved:'Category saved ✓',shDupSh:'Already scanned in {c} in sheet “{s}”: {q} ({b})'});
 let fb=null;
 async function fbLoad(){if(fb)return fb;const u=n=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}.js`;const [a,au,fs]=await Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]);const app=a.initializeApp(FBC,'rasd');fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};return fb}
 async function fbUser(){const f=await fbLoad(),me=accMe();if(!me)throw new Error('sign');

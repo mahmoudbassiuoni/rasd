@@ -74,16 +74,9 @@
           && request.resource.data.keys().hasOnly(['c', 'v', 'lk', 'nm'])
           && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200))
           && request.resource.data.v.keys().hasOnly([request.resource.data.lk]));
-        // a TA can only ADD one new cell (never change or remove someone else's grade)
-        allow update: if rasdOwner() || (rasdOk() && rasdCell(request.resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'lk', 'nm'])
-          && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200))
-          && (!('nm' in resource.data) || request.resource.data.nm == resource.data.nm)
-          && request.resource.data.v.diff(resource.data.v).addedKeys().hasOnly([request.resource.data.lk])
-          && request.resource.data.v.diff(resource.data.v).addedKeys().size() == 1
-          && request.resource.data.v.diff(resource.data.v).changedKeys().size() == 0
-          && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 0);
-        allow delete: if rasdOwner();
+        // a TA can add one cell, change or remove only their own cell, and delete a row only when it holds just their own cell
+        allow update: if rasdOwner() || (rasdOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'lk', 'nm']) && (!('nm' in request.resource.data) || (request.resource.data.nm is string && request.resource.data.nm.size() <= 200)) && (!('nm' in resource.data) || request.resource.data.nm == resource.data.nm) && ((rasdCell(request.resource.data) && request.resource.data.v.diff(resource.data.v).addedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).addedKeys().size() == 1 && request.resource.data.v.diff(resource.data.v).changedKeys().size() == 0 && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 0) || (rasdCell(request.resource.data) && request.resource.data.lk == resource.data.lk && resource.data.v.get(resource.data.lk, {'by': ''}).by == rasdMe() && request.resource.data.v.diff(resource.data.v).affectedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 0) || (request.resource.data.lk in rasdCols() && !(request.resource.data.lk in request.resource.data.v) && resource.data.v.get(request.resource.data.lk, {'by': ''}).by == rasdMe() && request.resource.data.v.diff(resource.data.v).affectedKeys().hasOnly([request.resource.data.lk]) && request.resource.data.v.diff(resource.data.v).removedKeys().size() == 1)));
+        allow delete: if rasdOwner() || (rasdOk() && resource.data.v.size() == 1 && resource.data.v.values()[0].by == rasdMe());
       }
     }
     match /rasd_cfg/{doc} {

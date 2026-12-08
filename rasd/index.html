@@ -380,6 +380,12 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .sacts button.done{background:var(--acc);font-size:17px}
 .toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#13235b;color:#fff;padding:10px 18px;border-radius:14px;z-index:90;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}.toast.ok{background:var(--ok)}.toast.bad{background:var(--bad)}
+#toastBad{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:90vw}
+.tbox{display:flex;align-items:center;gap:10px;background:var(--bad);color:#fff;padding:10px 10px 10px 18px;border-radius:14px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tbox span{flex:1;text-align:center}
+.tclose{flex:none;width:34px;height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.22);color:#fff;font:700 20px/1 sans-serif;cursor:pointer}
+.dupacts{flex-direction:column}.dupacts>*{flex:none;width:100%}.dupacts .btn{min-height:54px;font-size:18px}
+.dupT{font:800 20px Outfit,sans-serif;margin:0 0 4px}
 .help .it{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card)}
 .help .it svg{width:54px;height:54px;flex:none}
 .help h3{margin:0 0 2px;font-size:17px;color:var(--ink)}
@@ -516,7 +522,7 @@ let probe;function applyLook(){const s=(view==='settings'&&draft)?draft:D.set,h=
     document.querySelector('meta[name=theme-color]').content=hex;if(window.RasdNative&&RasdNative.setBars)RasdNative.setBars(hex,light)}catch(e){}}
 function applyLang(){applyLook();const h=document.documentElement;h.lang=L();h.dir=L()==='en'?'ltr':'rtl';document.title=L()==='en'?'Rasd — Barcode Scanner':'رصد — ماسح الباركود';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))}
 
-let tt;function toast(m,k=''){const e=$('#toast');e.textContent=m;e.className='toast on '+k;clearTimeout(tt);tt=setTimeout(()=>e.className='toast',1900)}
+let tt;function toast(m,k=''){if(k==='bad')return badToast(m);const e=$('#toast');e.textContent=m;e.className='toast on '+k;clearTimeout(tt);tt=setTimeout(()=>e.className='toast',1900)}
 let ac;/* a grade gets a reaction: 10 big star party, 9–9.5 smaller, 8–8.5 small; under 5 a little sad rain + tone */
 function cheer(q){if(D.set.cheer===false)return;q=+q;if(!(q>0))return;const lv=q>=10?3:q>=9?2:q>=8?1:q<5?-1:0;if(!lv)return;
   const box=document.createElement('div');box.className='cheer'+(lv<0?' sad':'');document.body.appendChild(box);
@@ -657,7 +663,7 @@ function shPickPage(after){const pairs=recPairs();if(!pairs.length){toast(t('shN
   <div class="acts"><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   $('#sheet').onclick=ev=>{const b=ev.target.closest('button[data-pk]');if(!b)return;const p=pairs[+b.dataset.pk];if(!p)return;shPick=p;LS.set('rasd_lastpair',p.h+'|'+p.s);closeSheet();after()}}
 function shEntry(code,fromScan){const cn=shColName(),ex=(shRows||[]).find(r=>r.c===code);
-  if(ex&&ex.v&&ex.v[cn]){beep(true);try{RasdNative.vibrate(200)}catch(e){}if(fromScan)setLast(code,ex.v[cn].q,'dup');return toast(t('shDup',{c:cn,q:fmt(ex.v[cn].q),b:recTxt(ex.v[cn])}),'bad')}
+  if(ex&&ex.v&&ex.v[cn]){beep(true);try{RasdNative.vibrate(200)}catch(e){}if(fromScan)setLast(code,ex.v[cn].q,'dup');return shDupBox(code,cn,ex)}
   if(!shPick)return shPickPage(()=>shEntry(code,fromScan));
   const p=shPick;
   pause();sheet(`<h2>${ic('scan')} <span dir="ltr">${cn}</span></h2><div class="sb"><label>${t('code')}</label><input class="f mono" id="ec" value="${esc(code)}" readonly>
@@ -667,11 +673,47 @@ function shEntry(code,fromScan){const cn=shColName(),ex=(shRows||[]).find(r=>r.c
   const go=async()=>{const v=$('#e_qty').value,n=num(v);if(v.trim()===''||n==null||isNaN(n))return toast(t('enterQty'),'bad');LS.set('rasd_lastpair',p.h+'|'+p.s);closeSheet();await shWrite(code,n,fromScan,p)};
   $('#eSave').onclick=go;wireQ(go);setTimeout(()=>{const x=$('#e_qty');x&&x.focus()},80)}
 async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=pair||{h:'',s:''};try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code)),val={q,by:me.e,t:Date.now(),ta:profGet().ta||'',hall:pr.h,sec:pr.s};
-    const chk=d=>{if(d.exists()&&d.data().v&&d.data().v[cn]){const x=d.data().v[cn];const e=new Error('dup');e.msg=t('shDup',{c:cn,q:fmt(x.q),b:recTxt(x)});throw e}};
+    const chk=d=>{if(d.exists()&&d.data().v&&d.data().v[cn]){const x=d.data().v[cn];const e=new Error('dup');e.msg=t('shDup',{c:cn,q:fmt(x.q),b:recTxt(x)});e.dupEx={v:{[cn]:x}};throw e}};
     if(fx.fs.runTransaction)await fx.fs.runTransaction(fx.db,async tr=>{chk(await tr.get(ref));tr.set(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})});
     else{chk(await fx.fs.getDoc(ref));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})}
     beep(false);if(fromScan)setLast(code,q);toast(t('shSaved',{c:cn}),'ok')}
+  catch(e){console.error(e);beep(true);if(e.dupEx)shDupBox(code,cn,e.dupEx);else toast(fsErr(e),'bad')}resumeSoon()}
+/* duplicate grade dialog, edit and delete of one's own grade */
+const canMod=x=>!!x&&(isAdm()||x.by===(accMe()||{}).e);
+function badToast(m){let w=$('#toastBad');if(!w){w=document.createElement('div');w.id='toastBad';document.body.appendChild(w)}const b=document.createElement('div');b.className='tbox';b.setAttribute('role','alert');const s=document.createElement('span');s.textContent=m;const x=document.createElement('button');x.type='button';x.className='tclose';x.setAttribute('aria-label',t('tClose'));x.textContent='×';x.onclick=()=>b.remove();b.append(s,x);w.appendChild(b)}
+function shDupBox(code,cn,ex){const x=ex.v[cn],ok=canMod(x);pause();
+  sheet(`<h2>${ic('scan')} <span dir="ltr">${esc(code)}</span></h2><div class="sb"><p class="dupT" dir="auto">${esc(t('dupQ',{c:cn}))}</p><div class="meta" dir="auto" style="margin-top:6px">${esc(recTxt(x))} · ${esc(t('qty'))}: <b>${esc(fmt(x.q))}</b></div>
+  ${ok?'':`<div class="meta" dir="auto" style="margin-top:8px">${esc(t('dupNotMine'))}</div>`}
+  <div class="acts dupacts" style="margin-top:16px"><button class="btn pri" id="dupEdit" ${ok?'':'disabled'}>${esc(t('dupEdit'))}</button><button class="btn bad" id="dupDel" ${ok?'':'disabled'}>${esc(t('dupDel'))}</button><button class="btn" data-act="close">${esc(t('dupKeep'))}</button></div></div>`);
+  $('#dupEdit').onclick=()=>shEditSheet(code,cn,ex);
+  $('#dupDel').onclick=()=>shDelAsk(code,cn,ex)}
+function shEditSheet(code,cn,ex){const x=ex.v[cn],opts=[];for(let i=1;i<=40;i++)opts.push('CW'+i,'HW'+i);
+  pause();sheet(`<h2>${ic('scan')} <span dir="ltr">${esc(code)}</span></h2><div class="sb"><div class="meta" dir="auto">${esc(recTxt(x))}</div>
+  <label for="e_col">${esc(t('edWork'))}</label><select class="f" id="e_col" dir="ltr">${opts.map(o=>`<option value="${o}" ${o===cn?'selected':''}>${o}</option>`).join('')}</select>
+  <label for="e_qty">${esc(t('qty'))}</label><input class="f" id="e_qty" inputmode="decimal" value="${esc(String(x.q))}">${qChips(x.q)}
+  <div class="acts"><button class="btn pri" id="eSave">${esc(t('edSave'))}</button><button class="btn" data-act="close">${esc(t('cancel'))}</button></div></div>`);
+  $('#veil').classList.add('top');
+  const go=async()=>{const v=$('#e_qty').value,n=num(v),nc=$('#e_col').value;if(v.trim()===''||n==null||isNaN(n))return toast(t('enterQty'),'bad');closeSheet();await shEditSave(code,cn,nc,n,x)};
+  $('#eSave').onclick=go;wireQ(go);setTimeout(()=>{const q=$('#e_qty');q&&q.focus()},80)}
+async function shEditSave(code,cn,nc,q,x){
+  try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code));
+    const val={q,by:x.by,t:Date.now(),ta:x.ta||'',hall:x.hall||'',sec:x.sec||''};
+    const gone=()=>{const e=new Error('gone');e.msg=t('edGone');throw e};
+    if(nc===cn){await fx.fs.runTransaction(fx.db,async tr=>{const d=await tr.get(ref);if(!(d.exists()&&d.data().v&&d.data().v[cn]))gone();tr.set(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})})}
+    else{await fx.fs.runTransaction(fx.db,async tr=>{const d=await tr.get(ref);if(!(d.exists()&&d.data().v&&d.data().v[cn]))gone();const tg=d.data().v[nc];
+        if(tg){const e=new Error('dup');e.msg=t('shDup',{c:nc,q:fmt(tg.q),b:recTxt(tg)});throw e}
+        tr.set(ref,{c:code,v:{[nc]:val},lk:nc},{merge:true})});
+      await fx.fs.updateDoc(ref,{[`v.${cn}`]:fx.fs.deleteField(),lk:cn})}
+    beep(false);toast(t('edSaved'),'ok')}
   catch(e){console.error(e);beep(true);toast(fsErr(e),'bad')}resumeSoon()}
+function shDelAsk(code,cn,ex){const x=ex.v[cn];return confirmBox(esc(t('delQ',{c:cn,q:fmt(x.q)})),t('dupDel'),async()=>{
+  try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code));const d=await fx.fs.getDoc(ref);const keys=d.exists()&&d.data().v?Object.keys(d.data().v):[];
+    if(!keys.includes(cn)){toast(t('edGone'),'bad');return}
+    if(keys.length<=1)await fx.fs.deleteDoc(ref);else await fx.fs.updateDoc(ref,{[`v.${cn}`]:fx.fs.deleteField(),lk:cn});
+    toast(t('delOk'),'ok')}
+  catch(e){console.error(e);toast(fsErr(e),'bad')}})}
+Object.assign(T.ar,{tClose:'اقفل',dupQ:'الكود ده اترصد قبل كده في {c}. تعمل إيه؟',dupEdit:'تعديل',dupDel:'حذف',dupKeep:'سيبها زي ما هي',dupNotMine:'الدرجة دي لحد تاني، تقدر تشوفها بس',edWork:'نوع الشغل',edSave:'احفظ التعديل',edSaved:'اتعدّلت ✓',edGone:'الدرجة دي مبقتش موجودة',delQ:'تمسح الدرجة {q} في {c}؟',delOk:'اتمسحت ✓'});
+Object.assign(T.en,{tClose:'Close',dupQ:'This code was already recorded in {c}. What do you want to do?',dupEdit:'Edit',dupDel:'Delete',dupKeep:'Leave as is',dupNotMine:'This grade belongs to someone else, you can only view it',edWork:'Work type',edSave:'Save changes',edSaved:'Changed ✓',edGone:'This grade is no longer there',delQ:'Delete grade {q} in {c}?',delOk:'Deleted ✓'});
 async function shXl(){try{await needX()}catch(e){return toast(t('needNet'),'bad')}const cols=shCols(),rows=(shRows||[]).slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true})),hn=rows.some(r=>r.nm);
   const ws=XLSX.utils.aoa_to_sheet([[t('shCode'),...(hn?[t('nmName')]:[]),...cols],...rows.map(r=>[r.c,...(hn?[r.nm||'']:[]),...cols.map(k=>r.v&&r.v[k]?r.v[k].q:'')])]);ws['!cols']=[{wch:22},...(hn?[{wch:24}]:[]),...cols.map(()=>({wch:9}))];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(shCur.name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Sheet');

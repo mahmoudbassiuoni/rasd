@@ -1,9 +1,9 @@
 {
- "code": 75,
- "name": "1.3.13",
+ "code": 76,
+ "name": "1.3.14",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4538369,
- "sha256": "2009216f79c2bd44e47005b4f076cc3c49413f8633f1f320203606901c94e56b",
- "notes": "• المسجّل: كل خانة في البروفايل (القاعة والشعبة والوقت) بقت اختيار واحد، زي 15,16 تفضل مع بعض ومعاها وقتها",
- "notes_en": "• Recorder: each profile slot is one whole choice (hall, section and time), e.g. 15,16 stays together with its time"
+ "size": 4538533,
+ "sha256": "8701e79cecbe76e0d1a25b824a9fabbb588bbd1aeec0d75496eb7e62876c2f41",
+ "notes": "• المسجّل: القاعة والشعبة بيتختاروا قبل ما الكاميرا تفتح، من الخانات المحفوظة",
+ "notes_en": "• Recorder: the hall and section are chosen before the camera opens, from the saved slots"
 }

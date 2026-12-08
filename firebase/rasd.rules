@@ -15,6 +15,18 @@
         && d.v[d.lk].keys().hasOnly(['q','by','t','ta','hall','sec']) && d.v[d.lk].q is number && d.v[d.lk].by == rasdMe();
     }
 
+    // shared-sheet categories: a category is open to everyone, or to the emails listed in it
+    function rasdCatOk(cid) {
+      return exists(/databases/$(database)/documents/rasd_cats/$(cid))
+        && (get(/databases/$(database)/documents/rasd_cats/$(cid)).data.open == true
+          || rasdMe() in get(/databases/$(database)/documents/rasd_cats/$(cid)).data.get('people', []));
+    }
+    // a sheet with no category is open to every approved user; a sheet with one follows its category
+    function rasdSheetOk(sid) {
+      return rasdOwner() || get(/databases/$(database)/documents/rasd_sheets/$(sid)).data.get('catId', null) == null
+        || rasdCatOk(get(/databases/$(database)/documents/rasd_sheets/$(sid)).data.catId);
+    }
+
     // an uploaded file: only the fields the app writes, with the right types; the time is the server's
     function rasdUpload(d) {
       return d.keys().hasOnly(['fid','name','k','n','u','late','lw','sec','ta','date','hall','from','to','by','at','codes','names'])
@@ -63,17 +75,26 @@
       allow update: if (rasdOwner() || rasdOk() || rasdViewer()) && rasdMe() == email
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['e', 'ta', 'last', 'off', 'ver', 'lastOpen', 'dev']);
     }
+    // only the owner creates categories and changes them; an approved user may create a sheet in a category open to them
+    match /rasd_cats/{cid} {
+      allow read: if rasdOwner() || (rasdOk() && resource.data.open == true);
+      allow read: if rasdOwner() || (rasdOk() && rasdMe() in resource.data.get('people', []));
+      allow write: if rasdOwner();
+    }
     match /rasd_sheets/{sid} {
       allow read: if rasdOwner() || rasdOk() || rasdViewer();
-      allow write: if rasdOwner();
+      allow create: if rasdOwner() || (rasdOk() && request.resource.data.by == rasdMe()
+        && request.resource.data.keys().hasOnly(['name', 'by', 'at', 'cat', 'catId'])
+        && request.resource.data.catId is string && rasdCatOk(request.resource.data.catId));
+      allow update, delete: if rasdOwner();
       match /rows/{rid} {
         allow read: if rasdOwner() || rasdOk() || rasdViewer();
-        allow create: if rasdOwner() || (rasdOk() && rasdCell(request.resource.data)
+        allow create: if rasdOwner() || (rasdOk() && rasdSheetOk(sid) && rasdCell(request.resource.data)
           && request.resource.data.c is string && request.resource.data.c.size() <= 300
           && request.resource.data.keys().hasOnly(['c', 'v', 'lk'])
           && request.resource.data.v.keys().hasOnly([request.resource.data.lk]));
         // a TA can only ADD one new cell (never change or remove someone else's grade)
-        allow update: if rasdOwner() || (rasdOk() && rasdCell(request.resource.data)
+        allow update: if rasdOwner() || (rasdOk() && rasdSheetOk(sid) && rasdCell(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'lk'])
           && request.resource.data.v.diff(resource.data.v).addedKeys().hasOnly([request.resource.data.lk])
           && request.resource.data.v.diff(resource.data.v).addedKeys().size() == 1

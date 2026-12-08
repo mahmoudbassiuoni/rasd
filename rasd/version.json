@@ -1,9 +1,9 @@
 {
- "code": 74,
- "name": "1.3.12",
+ "code": 75,
+ "name": "1.3.13",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4538337,
- "sha256": "5af7aba72968a2fcc72c2b481ae2fad776406a9674c6883226791e71b83b9f0c",
- "notes": "• المسجّل: القاعة والشعبة بقوا أزرار جنب بعض تدوس عليها",
- "notes_en": "• Recorder: hall and section are now side-by-side buttons"
+ "size": 4538369,
+ "sha256": "2009216f79c2bd44e47005b4f076cc3c49413f8633f1f320203606901c94e56b",
+ "notes": "• المسجّل: كل خانة في البروفايل (القاعة والشعبة والوقت) بقت اختيار واحد، زي 15,16 تفضل مع بعض ومعاها وقتها",
+ "notes_en": "• Recorder: each profile slot is one whole choice (hall, section and time), e.g. 15,16 stays together with its time"
 }

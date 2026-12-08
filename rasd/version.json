@@ -1,9 +1,9 @@
 {
- "code": 78,
- "name": "1.4.1",
+ "code": 79,
+ "name": "1.4.2",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4541409,
- "sha256": "c9e559ab28840a5ceec49bb19458b39e48f6080e978484f0c95247bad6b04969",
- "notes": "• التصنيفات: الأدمن بيعملها، وكل واحد يختار من اللي اتفتحله. ولو نفس الطالب اتسجل في نفس العنصر جوه التصنيف قبل كده بيتمنع التكرار، والصلاحيات بقت أقوى، والإصدار بقى 1.4.1",
- "notes_en": "• Categories: the admin creates them and everyone picks from the ones opened to them. A student already recorded for the same item in a category is now refused, and the permissions are stronger. The version is now 1.4.1"
+ "size": 4538633,
+ "sha256": "d34e08c175a15dfec9be0dd4f92e9611e8eb982c59095900d4c7427b6530d215",
+ "notes": "• التصنيفات اتشالت، والبرنامج رجع زي ما كان قبل كده، والقواعد كمان رجعت زي ما كانت، والإصدار بقى 1.4.2",
+ "notes_en": "• The categories are taken back and the app is back to how it was before, with the rules too. The version is now 1.4.2"
 }

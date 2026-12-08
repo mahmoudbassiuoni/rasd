@@ -12,7 +12,7 @@
     // one shared-sheet cell: the column must be a real CW/HW column, the value a number, the writer yourself
     function rasdCell(d) {
       return d.lk is string && d.lk in rasdCols() && d.v[d.lk] is map
-        && d.v[d.lk].keys().hasOnly(['q','by','t']) && d.v[d.lk].q is number && d.v[d.lk].by == rasdMe();
+        && d.v[d.lk].keys().hasOnly(['q','by','t','ta','hall','sec']) && d.v[d.lk].q is number && d.v[d.lk].by == rasdMe();
     }
 
     // an uploaded file: only the fields the app writes, with the right types; the time is the server's

@@ -384,7 +384,7 @@ button{cursor:pointer}
 .gcard .meta{font-size:13px}.gcard .miss{color:var(--bad);font-weight:600}
 .mtx{margin:14px 16px;overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .mtx table{border-collapse:collapse;min-width:100%;font-size:14px}
-.mtx th,.mtx td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mtx th,.mtx td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;min-width:64px}.mtx td:first-child{min-width:118px}.mtx td.v{cursor:pointer}
 .mtx th{background:var(--acc2);color:var(--ink);font:800 14px Outfit,"IBM Plex Sans Arabic",sans-serif;position:sticky;top:0}
 .mtx td:first-child,.mtx th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}.mtx th:first-child{background:var(--acc2)}
 .ok2{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:800;padding:0 6px}
@@ -395,6 +395,7 @@ button{cursor:pointer}
 .colst{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 0}.colst span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;color:var(--mute)}.colst b{color:var(--ink);font:800 15px Outfit,sans-serif;margin-inline-end:4px}
 .mtx .mono{font-family:"IBM Plex Mono",monospace}.mtx td.v{font:800 15px Outfit,sans-serif;color:var(--ink)}.mtx td.e{color:var(--line)}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);font-weight:700}.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #16a34a33}
+.shpop{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.shpop.on{display:flex}.shpb{background:var(--card);border-radius:18px;padding:18px;width:min(92vw,360px)}.shpb h3{margin:0 0 10px;font:800 18px 'IBM Plex Mono',monospace;color:var(--ink)}.shpb dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}.shpb dt{color:var(--mute);font-weight:700}.shpb dd{margin:0;color:var(--ink)}.shpb .btn{width:100%;margin-top:14px}
 </style>
 </head>
 <body>
@@ -467,11 +468,16 @@ function drawSheets(){const box=$('#sheets');if(!sheets.length){box.innerHTML='<
   box.innerHTML=`<div class="shchips">${sheets.map(x=>`<button data-shp="${esc(x.id)}" class="${x.id===shCur?'on':''}" dir="auto">${esc(x.name)}</button>`).join('')}</div>
   <div class="colst"><span><b>${fmt(shRows.length)}</b>كود</span>${cols.map(k=>`<span dir="ltr"><b>${fmt(shRows.filter(r=>r.v&&r.v[k]).length)}</b>${esc(k)}</span>`).join('')}</div>
   <div class="shbar"><input class="search" id="shq" placeholder="دوّر بالكود" dir="ltr" value="${esc(shQ)}"><button class="btn" id="shXl">${ic('dl')} حمّل Excel</button></div>
-  ${rows.length?`<div class="mtx" style="max-height:70vh"><table><thead><tr><th>الباركود</th>${cols.map(k=>`<th dir="ltr">${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,1000).map(r=>`<tr><td class="mono" dir="ltr">${esc(r.c)}</td>${cols.map(k=>r.v&&r.v[k]?`<td class="v" title="${esc(r.v[k].by||'')}">${esc(fmt(r.v[k].q))}</td>`:'<td class="e">—</td>').join('')}</tr>`).join('')}</tbody></table></div>${rows.length>1000?'<div class="empty">ظاهر أول 1000 كود، دوّر عشان تلاقي الباقي</div>':''}`:'<div class="empty">لسه مفيش أكواد في الشيت ده</div>'}<div style="height:60px"></div>`;
+  ${rows.length?`<div class="mtx"><table><thead><tr><th>الباركود</th>${cols.map(k=>`<th dir="ltr">${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,1000).map(r=>`<tr><td class="mono" dir="ltr">${esc(r.c)}</td>${cols.map(k=>r.v&&r.v[k]?`<td class="v" data-c="${esc(r.id)}|${esc(k)}">${esc(fmt(r.v[k].q))}</td>`:'<td class="e">—</td>').join('')}</tr>`).join('')}</tbody></table></div>${rows.length>1000?'<div class="empty">ظاهر أول 1000 كود، دوّر عشان تلاقي الباقي</div>':''}`:'<div class="empty">لسه مفيش أكواد في الشيت ده</div>'}<div style="height:60px"></div>`;
   const qi=$('#shq');qi.oninput=e=>{shQ=e.target.value;const p=e.target.selectionStart;drawSheets();const n=$('#shq');n.focus();n.setSelectionRange(p,p)};
   $('#shXl').onclick=async()=>{await needX();const ws=XLSX.utils.aoa_to_sheet([['الباركود',...cols],...shRows.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true})).map(r=>[r.c,...cols.map(k=>r.v&&r.v[k]?r.v[k].q:'')])]);ws['!cols']=[{wch:22},...cols.map(()=>({wch:9}))];
     const wb=XLSX.utils.book_new();const nm=(sheets.find(x=>x.id===shCur)||{}).name||'Sheet';XLSX.utils.book_append_sheet(wb,ws,String(nm).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31));XLSX.writeFile(wb,(nm+' - '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'_')+'.xlsx')}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-shp]');if(b)shPick(b.dataset.shp)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shp]');if(b)return shPick(b.dataset.shp);
+  const td=e.target.closest('td[data-c]');if(td){const [rid,k]=td.dataset.c.split('|');const r=shRows.find(x=>x.id===rid);if(!r||!r.v||!r.v[k])return;const x=r.v[k];
+    const when=x.t?new Date(x.t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
+    let p=document.getElementById('shpop');if(!p){p=document.createElement('div');p.id='shpop';p.className='shpop';document.body.appendChild(p)}
+    p.innerHTML=`<div class="shpb"><h3 dir="ltr">${esc(r.c)} · ${esc(k)}</h3><dl><dt>الدرجة</dt><dd><b>${esc(fmt(x.q))}</b></dd><dt>اللي سجل</dt><dd>${esc(x.ta||x.by||'—')}</dd><dt>التاريخ والوقت</dt><dd>${esc(when)}</dd><dt>الصالة</dt><dd>${esc(x.hall||'—')}</dd><dt>السكشن</dt><dd>${esc(x.sec||'—')}</dd></dl><button class="btn" id="shpx">تمام</button></div>`;
+    p.classList.add('on');document.getElementById('shpx').onclick=()=>p.classList.remove('on');p.onclick=ev=>{if(ev.target===p)p.classList.remove('on')}}});
 function drawStats(){const xs=all.filter(x=>kf!=='L'||x.late),gs=[...new Set(xs.filter(x=>x.k).map(x=>x.k+' '+x.n))].sort((a,b)=>(+a.split(' ').pop())-(+b.split(' ').pop())||a.localeCompare(b)).filter(g=>!kf||kf==='L'||g.startsWith(kf));
   const tas=new Map();for(const p of pres)tas.set(p.id,p.ta||p.id);for(const x of all){const e=(x.by||'').toLowerCase();if(e&&(!tas.has(e)||tas.get(e)===e))tas.set(e,x.ta||e)}
   const list=[...tas].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'ar'));

@@ -1,9 +1,9 @@
 {
- "code": 72,
- "name": "1.3.10",
+ "code": 73,
+ "name": "1.3.11",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4538205,
- "sha256": "1e981195c0cc1bcc5c2c0499e3760f6ce022b568d0c4b1bc03f32f0591c94110",
- "notes": "• الشيت المجمّع: بقى بيقولك مين سجّل كل درجة، وفي أنهي صالة وسكشن، ولو الكود اتسجّل قبل كده بيبقى فيه تنبيه بالتكرار",
- "notes_en": "• Combined sheet: shows who recorded each grade, with the hall and section, and warns when a code was already recorded"
+ "size": 4538273,
+ "sha256": "6b3f1037673fef6897c1939710842e6cfbdbfb9887c4ffa9b59577fdebb44b88",
+ "notes": "• الشيت المجمّع: الشريط اللي فوق بقى يتظبط كويس على الموبايل",
+ "notes_en": "• Combined sheet: the top bar now fits on phones"
 }

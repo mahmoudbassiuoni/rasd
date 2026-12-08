@@ -1,9 +1,9 @@
 {
- "code": 77,
- "name": "1.4.0",
+ "code": 78,
+ "name": "1.4.1",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4538633,
- "sha256": "0e78636a92045c87a2808fce96148e7b0e1f3b6750c44474d4c4a7b08c4ac5ac",
- "notes": "• الاستيراد: لو نفس الكود اتكرر في الملف، بياخد أعلى درجة بدل ما يجمعهم، والإصدار بقى 1.4.0",
- "notes_en": "• Import: a repeated code now keeps the highest grade instead of adding them, and the version is now 1.4.0"
+ "size": 4541409,
+ "sha256": "c9e559ab28840a5ceec49bb19458b39e48f6080e978484f0c95247bad6b04969",
+ "notes": "• التصنيفات: الأدمن بيعملها، وكل واحد يختار من اللي اتفتحله. ولو نفس الطالب اتسجل في نفس العنصر جوه التصنيف قبل كده بيتمنع التكرار، والصلاحيات بقت أقوى، والإصدار بقى 1.4.1",
+ "notes_en": "• Categories: the admin creates them and everyone picks from the ones opened to them. A student already recorded for the same item in a category is now refused, and the permissions are stronger. The version is now 1.4.1"
 }

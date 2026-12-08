@@ -979,10 +979,14 @@ async function importFile(file,cat,many){
     const isHead=head.some(h=>/كود|code|barcode|كمية|qty|quantity|سعر|price/.test(h));
     let ci=find(/الكود|^كود|code|barcode/),qi=find(/كمية|qty|quantity|amount/),pi=find(/سعر|price/),si=find(/سيريال|serial/),ni=find(/وصف|desc|note|اسم الصنف|item/);
     if(ci<0){ci=0;if(!isHead&&rows[0].length>1&&/^\d+$/.test(String(rows[0][0]))&&!/^\d+$/.test(String(rows[0][1])))ci=1}
-    const map=new Map();const now=Date.now();
+    const map=new Map();const now=Date.now();const hi=new Map(),dup=new Set();
     rows.slice(isHead?1:0).forEach((r,i)=>{const code=String(r[ci]??'').trim();if(!code)return;const q=qi>=0?num(r[qi]):1;const pr=pi>=0?num(r[pi]):null;const sr=si>=0?String(r[si]).trim():'';const k=code+(sr?'|'+sr:'');
-      const o=map.get(k);if(o){o.qty=(o.qty||0)+(isNaN(q)||q==null?1:q);return}
+      const nq=qi>=0&&q!=null&&!isNaN(q)?q:null;
+      const o=map.get(k);if(o){if(qi<0){o.qty=(o.qty||0)+(isNaN(q)||q==null?1:q);return}
+        dup.add(k);if(nq!=null&&(!hi.has(k)||nq>hi.get(k))){hi.set(k,nq);o.qty=nq}return}
+      if(nq!=null)hi.set(k,nq);
       map.set(k,{id:uid(),code,qty:isNaN(q)||q==null?1:q,price:pr==null||isNaN(pr)?null:pr,serial:sr,note:ni>=0?String(r[ni]).trim():'',t:now+i})});
+    dup.forEach(k=>{if(!hi.has(k))map.get(k).qty=null});
     if(!map.size)throw 0;
     let base=file.name.replace(/\.[^.]+$/,'')||t('imp'),name=base,k=2;while(D.files.some(f=>f.name===name))name=base+' ('+(k++)+')';
     const nf={id:uid(),name,cat:cat||null,created:now,updated:now,records:[...map.values()]};D.files.push(nf);if(!many){D.last=cur=nf.id;save();view='preview';q='';render();scrollTo(0,0);toast(t('impOk',{n:fmt(map.size)}),'ok')}return map.size}

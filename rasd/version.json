@@ -1,9 +1,9 @@
 {
- "code": 70,
- "name": "1.3.8",
+ "code": 71,
+ "name": "1.3.9",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4537225,
- "sha256": "52cfd2b123b60134e4efe78bbdafe49e1323c8b5d9ef3414a81eeb9197b542f9",
- "notes": "• الشيت المجمّع: زرار ✎ فوق تسمّي بيه الشيت، وبيتحفظ ويتبعت بالاسم ده\n• بعد الحفظ بيقولك مكانه بالظبط (Download/Rasd/…)، ومعاه زرار «افتح الملف»\n• أزرار كشف الأسماء بقت تحت بعض وأوضح",
- "notes_en": "• Combined sheet: a ✎ button to name the sheet; it's saved and sent with that name\n• After saving it shows exactly where it went (Download/Rasd/…) with an “Open the file” button\n• Name-list buttons are stacked and clearer"
+ "size": 4537229,
+ "sha256": "a3ce00021f46282ba401c5ce64d3920a1ac62a914023bccc612324b81b4b0d62",
+ "notes": "• التحديث بيتفحص قبل ما يتثبت، ولو الملف مش سليم مش هيتثبت",
+ "notes_en": "• The update is checked before it is installed; a damaged file is never installed"
 }

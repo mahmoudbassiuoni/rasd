@@ -83,7 +83,7 @@ if(s0.look&&s0.look!=='classic')h0.dataset.c=s0.look;if(s0.md==='light'||s0.md==
 .cchip i{width:10px;height:10px;border-radius:50%;background:var(--cc)}
 .cchip b{font:700 12px Outfit,sans-serif;background:var(--bg);color:var(--mute);border-radius:99px;padding:1px 8px}
 .cchip.on{border-color:var(--cc,var(--acc));background:var(--cc,var(--acc));color:#fff}.cchip.on i{background:#fff}.cchip.on b{background:#ffffff33;color:#fff}
-.cchip.add{color:var(--acc);border-style:dashed}.cchip.add svg.i{width:18px;height:18px}
+.cchip.add{color:var(--acc);border-style:dashed}.cbar .cchip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cchip.add svg.i{width:18px;height:18px}
 .cpk{display:flex;flex-wrap:wrap;gap:8px}
 .cnew{display:flex;gap:8px;margin-top:10px}.cnew.hide{display:none}
 .ctag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);border-radius:99px;padding:0 8px;margin-inline-end:6px}
@@ -879,7 +879,7 @@ function cnFit(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'p
 function shWord(c){const me=isAdm()?String((accMe()||{}).e||'').trim().toLowerCase():'';return (c.who||[]).some(e=>{const v=String(e||'').trim().toLowerCase();return !!v&&v!==me})}
 function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.map(c=>c.shared?`<div class="crow" data-crow="${esc(c.id)}"><i style="background:${c.color}"></i><div class="cbx"><textarea class="f cname" rows="1" data-cn="${esc(c.id)}" maxlength="40"${isAdm()?'':' readonly'}>${esc(c.name)}</textarea>${shWord(c)?`<small class="csh">${t('fcShared')}</small>`:''}</div><button class="ib eb" data-cedit="${esc(c.id)}" aria-label="${t('catEdit')}" title="${t('catEdit')}">${ic('edit')}</button>${isAdm()?`<button class="ib xb" data-cdels="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button>`:'<span class="cph"></span>'}</div>`:`<div class="crow" data-crow="${esc(c.id)}"><i style="background:${c.color}"></i><div class="cbx"><textarea class="f cname" rows="1" data-cn="${esc(c.id)}" maxlength="40">${esc(c.name)}</textarea></div><span class="cph"></span><button class="ib xb" data-cdel="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button></div>`).join('')}
   <div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  document.querySelectorAll('#sheet textarea[data-cn]').forEach(cnFit);if(!$('#sheet').dataset.catClick){$('#sheet').dataset.catClick=1;$('#sheet').addEventListener('input',e=>{if(e.target.matches&&e.target.matches('textarea[data-cn]'))cnFit(e.target)});$('#sheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('textarea[data-cn]'))e.preventDefault()});$('#sheet').addEventListener('click',e=>{const ed=e.target.closest('[data-cedit]');if(ed)return catEdit(ed.dataset.cedit);const ds=e.target.closest('[data-cdels]');if(ds)return delShared(ds.dataset.cdels);const b=e.target.closest('[data-cdel]');if(!b)return;const c=D.cats.find(x=>x.id===b.dataset.cdel);confirmBox(t('delCatQ',{n:esc(c.name)}),t('del'),()=>{D.cats=D.cats.filter(x=>x!==c);D.files.forEach(f=>{if(f.cat===c.id)f.cat=null});if(curCat===c.id)curCat='all';save();render();toast(t('deleted'))})})};
+  document.querySelectorAll('#sheet textarea[data-cn]').forEach(cnFit);if(!$('#sheet').dataset.catClick){$('#sheet').dataset.catClick=1;$('#sheet').addEventListener('input',e=>{if(e.target.matches&&e.target.matches('textarea[data-cn]'))cnFit(e.target)});$('#sheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('textarea[data-cn]'))e.preventDefault()});$('#sheet').addEventListener('click',e=>{const ed=e.target.closest('[data-cedit]');if(ed)return catEdit(ed.dataset.cedit);const ds=e.target.closest('[data-cdels]');if(ds)return delShared(ds.dataset.cdels);const b=e.target.closest('[data-cdel]');if(!b)return;catDelLocal(D.cats.find(x=>x.id===b.dataset.cdel))})};
   catLongPress();
   $('#ok').onclick=()=>{const ins=[...document.querySelectorAll('[data-cn]')].map(i=>({c:D.cats.find(x=>x.id===i.dataset.cn),v:i.value.replace(/[\r\n]+/g,' ').trim()})).filter(r=>r.c);
     /* an empty shared name gets the edit window's message; a name used by another category is refused for every row (two shared names that both stay unchanged are left alone) */
@@ -897,12 +897,12 @@ function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.ma
    box does not take focus when the hold ends. A browser cancel of the pointer during such a gesture does not stop
    the hold; a finger that moves past the slop stops it, and the release (pointer up or touch end) ends it. */
 const CAT_LP_MS=500,CAT_LP_SLOP=24;
-function catLongPress(){const sb=document.querySelector('#sheet .sb');if(!sb)return;let tm=0,sx=0,sy=0,t0=0,fired=false,blockF=false,hold=null;
+function catLongPress(sb=document.querySelector('#sheet .sb'),rowSel='.crow[data-crow]'){if(!sb)return;let tm=0,sx=0,sy=0,t0=0,fired=false,blockF=false,hold=null;
   const stop=()=>{clearTimeout(tm);tm=0};
   const unhold=()=>{if(hold){hold.classList.remove('holding');hold=null}};
   const end=()=>{if(t0&&Date.now()-t0>=CAT_LP_MS)fired=true;t0=0;stop();unhold()};
   sb.addEventListener('pointerdown',e=>{fired=false;blockF=false;stop();unhold();t0=0;if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
-    if(e.button>0)return;const r=e.target.closest('.crow[data-crow]');if(!r)return;sx=e.clientX;sy=e.clientY;t0=Date.now();hold=r;r.classList.add('holding');tm=setTimeout(()=>{tm=0;fired=true;blockF=true;catMenu(r)},CAT_LP_MS)});
+    if(e.button>0)return;const r=e.target.closest(rowSel);if(!r)return;sx=e.clientX;sy=e.clientY;t0=Date.now();hold=r;r.classList.add('holding');tm=setTimeout(()=>{tm=0;fired=true;blockF=true;catMenu(r)},CAT_LP_MS)});
   sb.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>CAT_LP_SLOP)stop()});
   sb.addEventListener('touchmove',e=>{const q=e.touches&&e.touches[0];if(tm&&q&&Math.hypot(q.clientX-sx,q.clientY-sy)>CAT_LP_SLOP)stop()},{passive:true});
   /* the release: the pointer up or the touch end; a browser pointer cancel is a release only for a mouse or pen */
@@ -910,18 +910,25 @@ function catLongPress(){const sb=document.querySelector('#sheet .sb');if(!sb)ret
   sb.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')end()});
   sb.addEventListener('touchend',end,{passive:true});sb.addEventListener('touchcancel',end,{passive:true});
   sb.addEventListener('selectstart',e=>{if(t0)e.preventDefault()});
-  sb.addEventListener('contextmenu',e=>{if(e.target.closest('.crow[data-crow]'))e.preventDefault()});
+  sb.addEventListener('contextmenu',e=>{if(e.target.closest(rowSel))e.preventDefault()});
   /* after a menu opens, the release does not put the cursor in the name box (a new press lifts this) */
   sb.addEventListener('focusin',e=>{if(blockF&&e.target.matches&&e.target.matches('.crow[data-crow] textarea.cname'))e.target.blur()},true);
   sb.addEventListener('click',e=>{if(!fired)return;fired=false;e.preventDefault();e.stopImmediatePropagation()},true)}
-function catMenu(r){sbClearMenus();const c=D.cats.find(x=>x.id===r.dataset.crow);if(!c)return;
+function catMenu(r){sbClearMenus();const chip=!!r.dataset.cf,c=D.cats.find(x=>x.id===(chip?r.dataset.cf:r.dataset.crow));if(!c)return;
   const ed=r.querySelector('[data-cedit]'),dl=r.querySelector('[data-cdels],[data-cdel]');
+  /* a filter chip has no X or pencil of its own: Delete is offered as the manager offers it (a local category, or a shared one to the admin) */
+  const canDel=chip?(!c.shared||isAdm()):!!dl;
   const m=document.createElement('div');m.className='lpm';m.setAttribute('role','menu');
-  m.innerHTML=`<button class="btn" data-lpe role="menuitem">${t('catEdit')}</button>${dl?`<button class="btn bad" data-lpd role="menuitem">${t('del')}</button>`:''}`;
-  m.querySelector('[data-lpe]').onclick=()=>{m.remove();if(ed)ed.click();else{const i=r.querySelector('textarea.cname');if(i)i.focus()}};
-  const dd=m.querySelector('[data-lpd]');if(dd)dd.onclick=()=>{m.remove();dl.click()};
-  r.after(m)}
-function sbClearMenus(){document.querySelectorAll('#sheet .lpm').forEach(m=>m.remove())}
+  m.innerHTML=`<button class="btn" data-lpe role="menuitem">${t('catEdit')}</button>${canDel?`<button class="btn bad" data-lpd role="menuitem">${t('del')}</button>`:''}`;
+  m.querySelector('[data-lpe]').onclick=()=>{m.remove();if(chip)return catChipEdit(c);if(ed)ed.click();else{const i=r.querySelector('textarea.cname');if(i)i.focus()}};
+  const dd=m.querySelector('[data-lpd]');if(dd)dd.onclick=()=>{m.remove();if(chip)return catChipDel(c);dl.click()};
+  (chip?r.closest('.cbar'):r).after(m)}
+function sbClearMenus(){document.querySelectorAll('.lpm').forEach(m=>m.remove())}
+/* the Edit and Delete of a category that the manager and the filter chips both use */
+function catDelLocal(c){if(!c)return;confirmBox(t('delCatQ',{n:esc(c.name)}),t('del'),()=>{D.cats=D.cats.filter(x=>x!==c);D.files.forEach(f=>{if(f.cat===c.id)f.cat=null});if(curCat===c.id)curCat='all';save();render();toast(t('deleted'))})}
+/* a filter chip: a shared category opens its edit window (admin); a local one has no such window, so Edit opens the manager with its name box focused */
+function catChipEdit(c){if(c.shared&&isAdm())return catEdit(c.id);manCats();const i=[...document.querySelectorAll('#sheet textarea[data-cn]')].find(x=>x.dataset.cn===c.id);if(i)i.focus()}
+function catChipDel(c){if(c.shared)return delShared(c.id);catDelLocal(c)}
 /* admin only: the category goes for everyone (the rules let only the owner delete it); its files stay on each phone and only lose the category link */
 function delShared(id){const c=D.cats.find(x=>x.id===id);if(!c||!c.shared||!isAdm())return;
   confirmBox(t('delSharedQ',{n:esc(c.name)}),t('del'),async()=>{try{const fx=await fbUser();await fx.fs.deleteDoc(fx.fs.doc(fx.db,'rasd_fcats',c.id))}catch(e){toast(t('fcNeedNet'),'bad');return}
@@ -1574,6 +1581,7 @@ const pgEnd=(e,cancel)=>{if(!swX)return;const x=swX;swX=null;if(!x[3])return;con
   let idx=x[5];if(!cancel&&(Math.abs(dx)>x[4]*.22||Math.abs(v)>.45))idx+=s>0?(dx>0?1:-1):(dx<0?1:-1);pgTo(idx)};
 document.addEventListener('touchend',e=>pgEnd(e,false),{passive:true});document.addEventListener('touchcancel',e=>pgEnd(e,true),{passive:true});
 window.addEventListener('resize',()=>pgFit(false));
+catLongPress(document.getElementById('app'),'.cchip[data-cf]:not([data-cf="all"]):not([data-cf="none"])');
 function go(v){if(v!=='shsheet'){shMode=false;if(shUnsub){shUnsub();shUnsub=null}}if(v==='home'||v==='cont')archView=null;if(v==='browse'||v==='cont')setTimeout(upSync,300);if(v!=='preview')pvFrom=v==='browse'||v==='cont'?pvFrom:null;view=v;q='';gq='';selMode=false;sel.clear();if(v==='preview')cur=D.last;if(v!=='settings')draft=null;render();scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;

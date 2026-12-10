@@ -1,9 +1,9 @@
 {
- "code": 83,
- "name": "1.4.6",
+ "code": 84,
+ "name": "1.4.7",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4546813,
- "sha256": "2eec7e8a8a223c7633c475b2f14f02b06dac9b468932dbefc7ff5f70cbbe2732",
- "notes": "• لما تعمل تصنيف مشترك تقدر تختار مين يشوفه، ومنتقي التصنيف مبقاش يعرض الجامعة والحالة. والإصدار بقى 1.4.6",
- "notes_en": "• When you make a shared category you can pick who sees it, and the category picker no longer shows the university or status. The version is now 1.4.6"
+ "size": 4548169,
+ "sha256": "70d4f0c53c43c82c5c73d1bce22ff793aa31bdf4fc392e974afa90272adb923b",
+ "notes": "• زرار حذف للتصنيفات المشتركة، وشيل اختيار الجامعة والنوع من تصنيف جديد، وشيل الإطار، والضغط المطول على التصنيف لتعديل أو حذف.",
+ "notes_en": "• Delete button for shared categories, no university or type in the new category row, no frame, and a long press on a category to edit or delete it."
 }

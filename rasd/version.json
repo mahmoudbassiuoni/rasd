@@ -1,9 +1,9 @@
 {
- "code": 85,
- "name": "1.4.8",
+ "code": 86,
+ "name": "1.4.9",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4548129,
- "sha256": "3d16722ad5d873b26fb1ddceaf2d5744486b18316e240519cc00a5b928576dd5",
- "notes": "• شيل اختيار الجامعة والنوع من صف التصنيف الجديد، وشيل الإطار المتقطع منه.",
- "notes_en": "• No university or type dropdowns in the new category row, and no dashed frame on it."
+ "size": 4548193,
+ "sha256": "303a3b49c286041946f2f7ccd960ba6a561582295cc75bb2ad2c08cb1f13c433",
+ "notes": "• قائمة التصنيفات بقت كل اسم في مربع، وقالب الملف الجديد بخمسة صفوف، والضغط المطول على صف التصنيف بيفتح تعديل وحذف.",
+ "notes_en": "• The categories list shows each name in a box, the new-file template has five rows, and a long press on a category row opens Edit and Delete."
 }

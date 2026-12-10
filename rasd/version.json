@@ -1,9 +1,9 @@
 {
- "code": 87,
- "name": "1.4.10",
+ "code": 88,
+ "name": "1.4.11",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4548617,
- "sha256": "7c46c2adf5d2fca27d894de10fb8726ac05bc2fe9f4f4f36a0aa80c7cf4a5e08",
- "notes": "• خانة اسم التصنيف بقت تتسع للأسماء الطويلة، وكلمة مشترك بتظهر بس لما التصنيف يكون مشترك فعلاً، ونفس اسم الملف ممكن يتكرر في تصنيف تاني.",
- "notes_en": "• The category name box fits longer names, the Shared word shows only when a category is really shared, and the same file name can be used in another category."
+ "size": 4549693,
+ "sha256": "d0d1191add3a44522fb45183dcd13962e01ad3eee8ec2896f10f79a8d79114e7",
+ "notes": "• الضغط المطول على تصنيف في شاشة ملفات المتابعة وتصفح الملفات يفتح قائمة تعديل وحذف على التليفون.",
+ "notes_en": "• On the phone, a long press on a category chip in Continue file and Browse files opens Edit and Delete."
 }

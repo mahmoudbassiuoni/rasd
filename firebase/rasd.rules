@@ -99,10 +99,16 @@
     // shared categories for regular files: only the owner writes them
     match /rasd_fcats/{id} {
       allow read: if rasdOwner() || (rasdOk() && rasdMe() in resource.data.who);
-      allow create, update: if rasdOwner() && request.resource.data.keys().hasOnly(['name', 'uni', 'st', 'who', 'by', 'at'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+      allow create, update: if rasdOwner() && request.resource.data.keys().hasOnly(['name', 'uni', 'st', 'who', 'by', 'at', 'parts'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.uni in ['KNU', 'KFS'] && request.resource.data.st in ['emp', 'late', 'nr']
         && request.resource.data.who is list && request.resource.data.who.size() <= 50
+        && (!('parts' in request.resource.data) || (request.resource.data.parts is map
+          && request.resource.data.parts.keys().hasOnly(['subj', 'lvl', 'term', 'year']) && request.resource.data.parts.keys().size() <= 4
+          && request.resource.data.parts.get('subj', '') is string && request.resource.data.parts.get('subj', '').size() <= 40
+          && request.resource.data.parts.get('lvl', '') is string && request.resource.data.parts.get('lvl', '').size() <= 40
+          && request.resource.data.parts.get('term', '') is string && request.resource.data.parts.get('term', '').size() <= 40
+          && request.resource.data.parts.get('year', '') is string && request.resource.data.parts.get('year', '').size() <= 40))
         && request.resource.data.by == rasdMe() && request.resource.data.at == request.time;
       allow delete: if rasdOwner();
     }

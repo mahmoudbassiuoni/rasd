@@ -1,9 +1,9 @@
 {
- "code": 86,
- "name": "1.4.9",
+ "code": 87,
+ "name": "1.4.10",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4548193,
- "sha256": "303a3b49c286041946f2f7ccd960ba6a561582295cc75bb2ad2c08cb1f13c433",
- "notes": "• قائمة التصنيفات بقت كل اسم في مربع، وقالب الملف الجديد بخمسة صفوف، والضغط المطول على صف التصنيف بيفتح تعديل وحذف.",
- "notes_en": "• The categories list shows each name in a box, the new-file template has five rows, and a long press on a category row opens Edit and Delete."
+ "size": 4548617,
+ "sha256": "7c46c2adf5d2fca27d894de10fb8726ac05bc2fe9f4f4f36a0aa80c7cf4a5e08",
+ "notes": "• خانة اسم التصنيف بقت تتسع للأسماء الطويلة، وكلمة مشترك بتظهر بس لما التصنيف يكون مشترك فعلاً، ونفس اسم الملف ممكن يتكرر في تصنيف تاني.",
+ "notes_en": "• The category name box fits longer names, the Shared word shows only when a category is really shared, and the same file name can be used in another category."
 }

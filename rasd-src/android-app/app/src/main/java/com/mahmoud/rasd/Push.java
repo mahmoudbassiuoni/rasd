@@ -12,10 +12,10 @@ public class Push extends FirebaseMessagingService {
         Map<String, String> d = m.getData();
         if ("1".equals(d.get("req"))) { showReq(d.get("e"), "web".equals(d.get("k"))); return; }
         String name = d.containsKey("name") ? d.get("name") : "";
-        String notes = UpdJob.ar() ? d.get("notes") : d.get("notes_en");
+        String notes = d.get("notes");
         if (notes == null) notes = "";
         if ("1".equals(d.get("test"))) {
-            UpdJob.show(this, UpdJob.ar() ? "(تجربة)" : "(test)", notes);
+            UpdJob.show(this, "(تجربة)", notes);
             return;
         }
         long code = 0;

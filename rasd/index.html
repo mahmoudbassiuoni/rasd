@@ -87,7 +87,7 @@ if(s0.look&&s0.look!=='classic')h0.dataset.c=s0.look;if(s0.md==='light'||s0.md==
 .cpk{display:flex;flex-wrap:wrap;gap:8px}
 .cnew{display:flex;gap:8px;margin-top:10px}.cnew.hide{display:none}
 .ctag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);border-radius:99px;padding:0 8px;margin-inline-end:6px}
-.crow{display:flex;align-items:center;gap:10px;margin-top:10px}.crow i{width:14px;height:14px;border-radius:50%;flex:none}.crow .f{height:46px}
+.crow{display:flex;align-items:center;gap:10px;margin-top:10px}.crow i{width:14px;height:14px;border-radius:50%;flex:none}.crow .f{height:46px}.crow[data-crow] b,.crow[data-crow] i,.crow[data-crow] small{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.lpm{display:flex;gap:8px;margin:8px 0 2px}.lpm .btn{flex:1;margin-top:0}
 .dd{position:relative;width:100%}
 .dd.sm{width:auto;min-width:112px}
 .ddb{width:100%;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;font-weight:600;color:var(--ink);text-align:start;box-shadow:0 2px 6px #13235b10}
@@ -873,11 +873,33 @@ function wireCat(selId,onChange){const st={cat:selId||''};const box=$('#cpk');
   return ()=>st.cat||null}
 function catSheet(){sheet(`<h2>${t('newCat')}</h2><div class="sb"><label for="cnIn2">${t('catName')}</label><input class="f" id="cnIn2" maxlength="40" autofocus>${catSelHtml('2')}<label>${t('catWho')}</label>${peopleHtml([],'cwho2')}<div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');peopleRefresh('cwho2',[]);
   const go=()=>{const id=addCat($('#cnIn2').value,$('#cnUni2').value,$('#cnSt2').value,peopleOf('cwho2'));if(!id)return;curCat=id;closeSheet();render()};$('#ok').onclick=go;$('#cnIn2').onkeydown=e=>{if(e.key==='Enter')go()}}
-function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.map(c=>c.shared?`<div class="crow"><i style="background:${c.color}"></i><b class="g" dir="auto">${esc(c.name)}</b><small>${t('fcShared')}</small><button class="ib eb" data-cedit="${esc(c.id)}" aria-label="${t('catEdit')}" title="${t('catEdit')}">${ic('edit')}</button>${isAdm()?`<button class="ib xb" data-cdels="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button>`:''}</div>`:`<div class="crow"><i style="background:${c.color}"></i><input class="f" data-cn="${esc(c.id)}" value="${esc(c.name)}" maxlength="40"><button class="ib xb" data-cdel="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button></div>`).join('')}
+function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.map(c=>c.shared?`<div class="crow" data-crow="${esc(c.id)}"><i style="background:${c.color}"></i><b class="g" dir="auto">${esc(c.name)}</b><small>${t('fcShared')}</small><button class="ib eb" data-cedit="${esc(c.id)}" aria-label="${t('catEdit')}" title="${t('catEdit')}">${ic('edit')}</button>${isAdm()?`<button class="ib xb" data-cdels="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button>`:''}</div>`:`<div class="crow" data-crow="${esc(c.id)}"><i style="background:${c.color}"></i><input class="f" data-cn="${esc(c.id)}" value="${esc(c.name)}" maxlength="40"><button class="ib xb" data-cdel="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button></div>`).join('')}
   <div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   $('#sheet').addEventListener('click',e=>{const ed=e.target.closest('[data-cedit]');if(ed)return catEdit(ed.dataset.cedit);const ds=e.target.closest('[data-cdels]');if(ds)return delShared(ds.dataset.cdels);const b=e.target.closest('[data-cdel]');if(!b)return;const c=D.cats.find(x=>x.id===b.dataset.cdel);confirmBox(t('delCatQ',{n:esc(c.name)}),t('del'),()=>{D.cats=D.cats.filter(x=>x!==c);D.files.forEach(f=>{if(f.cat===c.id)f.cat=null});if(curCat===c.id)curCat='all';save();render();toast(t('deleted'))})});
+  catLongPress();
   $('#ok').onclick=()=>{let bad=false;const names=new Set(D.cats.filter(c=>c.shared).map(c=>c.name));document.querySelectorAll('[data-cn]').forEach(i=>{const v=i.value.trim();if(!v||names.has(v))bad=true;names.add(v)});if(bad)return toast(t('catExists'),'bad');
     document.querySelectorAll('[data-cn]').forEach(i=>{const c=D.cats.find(x=>x.id===i.dataset.cn);if(c)c.name=i.value.trim()});save();closeSheet();render()}}
+/* long press on a row of the categories manager opens a small menu under the row: Edit and Delete.
+   Edit presses the row's pencil (or focuses the name box for a local category); Delete presses the row's X,
+   so both take the same path as a tap. The X is only on the row for an admin on a shared category, as before.
+   A long press never also acts as a tap: the click that ends it is dropped. A normal tap is unchanged. */
+const CAT_LP_MS=500;
+function catLongPress(){const sb=document.querySelector('#sheet .sb');if(!sb)return;let tm=0,sx=0,sy=0,fired=false;
+  const stop=()=>{clearTimeout(tm);tm=0};
+  sb.addEventListener('pointerdown',e=>{fired=false;stop();if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
+    if(e.button>0)return;const r=e.target.closest('.crow[data-crow]');if(!r)return;sx=e.clientX;sy=e.clientY;tm=setTimeout(()=>{tm=0;fired=true;catMenu(r)},CAT_LP_MS)});
+  sb.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
+  sb.addEventListener('pointerup',stop);sb.addEventListener('pointercancel',stop);
+  sb.addEventListener('contextmenu',e=>{if(e.target.closest('.crow[data-crow]'))e.preventDefault()});
+  sb.addEventListener('click',e=>{if(!fired)return;fired=false;e.preventDefault();e.stopImmediatePropagation()},true)}
+function catMenu(r){sbClearMenus();const c=D.cats.find(x=>x.id===r.dataset.crow);if(!c)return;
+  const ed=r.querySelector('[data-cedit]'),dl=r.querySelector('[data-cdels],[data-cdel]');
+  const m=document.createElement('div');m.className='lpm';m.setAttribute('role','menu');
+  m.innerHTML=`<button class="btn" data-lpe role="menuitem">${t('catEdit')}</button>${dl?`<button class="btn bad" data-lpd role="menuitem">${t('del')}</button>`:''}`;
+  m.querySelector('[data-lpe]').onclick=()=>{m.remove();if(ed)ed.click();else{const i=r.querySelector('input');if(i)i.focus()}};
+  const dd=m.querySelector('[data-lpd]');if(dd)dd.onclick=()=>{m.remove();dl.click()};
+  r.after(m)}
+function sbClearMenus(){document.querySelectorAll('#sheet .lpm').forEach(m=>m.remove())}
 /* admin only: the category goes for everyone (the rules let only the owner delete it); its files stay on each phone and only lose the category link */
 function delShared(id){const c=D.cats.find(x=>x.id===id);if(!c||!c.shared||!isAdm())return;
   confirmBox(t('delSharedQ',{n:esc(c.name)}),t('del'),async()=>{try{const fx=await fbUser();await fx.fs.deleteDoc(fx.fs.doc(fx.db,'rasd_fcats',c.id))}catch(e){toast(t('fcNeedNet'),'bad');return}

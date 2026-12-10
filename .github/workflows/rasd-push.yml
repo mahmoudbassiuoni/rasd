@@ -48,7 +48,7 @@ jobs:
           msg = {'message': {
               'topic': 'rasd-updates',
               'data': {'code': str(v.get('code', '')), 'name': str(v.get('name', '')),
-                       'notes': v.get('notes', ''), 'notes_en': v.get('notes_en', ''), 'test': '1' if test else ''},
+                       'notes': v.get('notes', ''), 'test': '1' if test else ''},
               'android': {'priority': 'high'}}}
           r = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % sa['project_id'],
                             headers={'Authorization': 'Bearer ' + cred.token}, json=msg, timeout=30)

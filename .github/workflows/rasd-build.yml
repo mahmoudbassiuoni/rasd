@@ -112,7 +112,7 @@ jobs:
           msg = {'message': {'topic': 'rasd-updates',
                  'notification': {'title': 'تحديث جديد لرصد %s' % v['name'], 'body': notes,
                                   'image': 'https://mahmoudbassiuoni.github.io/rasd/update-banner.png'},
-                 'data': {'code': str(v['code']), 'name': v['name'], 'notes': v['notes'], 'notes_en': v['notes_en'], 'test': '', 'upd': '1'},
+                 'data': {'code': str(v['code']), 'name': v['name'], 'notes': v['notes'], 'test': '', 'upd': '1'},
                  'android': {'priority': 'high', 'notification': {'channel_id': 'rasd_updates', 'color': '#2F6BFF', 'icon': 'ic_stat',
                                                                'image': 'https://mahmoudbassiuoni.github.io/rasd/update-banner.png',
                                                                'notification_priority': 'PRIORITY_HIGH'}}}}

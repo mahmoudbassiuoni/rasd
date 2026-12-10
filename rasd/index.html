@@ -895,22 +895,28 @@ function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.ma
    On a phone the name box is a text box, and a long press on it starts text selection or the phone's own menu.
    So while a row is held its name box is not selectable, the row blocks selection and the context menu, and the
    box does not take focus when the hold ends. A browser cancel of the pointer during such a gesture does not stop
-   the hold; a finger that moves past the slop stops it, and the release (pointer up or touch end) ends it. */
+   the hold; a finger that moves past the slop stops it, and the release (pointer up or touch end) ends it.
+   On a phone a long press may send a touch cancel (about 300 ms in) and then the context menu event (about 500 ms in).
+   So a touch cancel never ends the hold, and the context menu event on a held row opens the menu too, whichever comes first.
+   The menu opens once per hold; after it opens, a touch cancel does not close it, and the release does not filter. */
 const CAT_LP_MS=500,CAT_LP_SLOP=24;
-function catLongPress(sb=document.querySelector('#sheet .sb'),rowSel='.crow[data-crow]'){if(!sb)return;let tm=0,sx=0,sy=0,t0=0,fired=false,blockF=false,hold=null;
+function catLongPress(sb=document.querySelector('#sheet .sb'),rowSel='.crow[data-crow]'){if(!sb)return;let tm=0,sx=0,sy=0,t0=0,fired=false,blockF=false,hold=null,opened=false,moved=false;
   const stop=()=>{clearTimeout(tm);tm=0};
   const unhold=()=>{if(hold){hold.classList.remove('holding');hold=null}};
   const end=()=>{if(t0&&Date.now()-t0>=CAT_LP_MS)fired=true;t0=0;stop();unhold()};
-  sb.addEventListener('pointerdown',e=>{fired=false;blockF=false;stop();unhold();t0=0;if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
-    if(e.button>0)return;const r=e.target.closest(rowSel);if(!r)return;sx=e.clientX;sy=e.clientY;t0=Date.now();hold=r;r.classList.add('holding');tm=setTimeout(()=>{tm=0;fired=true;blockF=true;catMenu(r)},CAT_LP_MS)});
-  sb.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>CAT_LP_SLOP)stop()});
-  sb.addEventListener('touchmove',e=>{const q=e.touches&&e.touches[0];if(tm&&q&&Math.hypot(q.clientX-sx,q.clientY-sy)>CAT_LP_SLOP)stop()},{passive:true});
+  const open=r=>{if(opened||moved)return;opened=true;fired=true;blockF=true;stop();catMenu(r)};
+  const drift=()=>{if(!moved){moved=true;stop()}};
+  sb.addEventListener('pointerdown',e=>{fired=false;blockF=false;opened=false;moved=false;stop();unhold();t0=0;if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
+    if(e.button>0)return;const r=e.target.closest(rowSel);if(!r)return;sx=e.clientX;sy=e.clientY;t0=Date.now();hold=r;r.classList.add('holding');tm=setTimeout(()=>{tm=0;open(r)},CAT_LP_MS)});
+  sb.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>CAT_LP_SLOP)drift()});
+  sb.addEventListener('touchmove',e=>{const q=e.touches&&e.touches[0];if(tm&&q&&Math.hypot(q.clientX-sx,q.clientY-sy)>CAT_LP_SLOP)drift()},{passive:true});
   /* the release: the pointer up or the touch end; a browser pointer cancel is a release only for a mouse or pen */
   sb.addEventListener('pointerup',end);
   sb.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')end()});
-  sb.addEventListener('touchend',end,{passive:true});sb.addEventListener('touchcancel',end,{passive:true});
+  sb.addEventListener('touchend',end,{passive:true});
   sb.addEventListener('selectstart',e=>{if(t0)e.preventDefault()});
-  sb.addEventListener('contextmenu',e=>{if(e.target.closest(rowSel))e.preventDefault()});
+  /* the phone's context menu event after a long press: it is blocked, and on a held row it opens our menu (once) */
+  sb.addEventListener('contextmenu',e=>{const r=e.target.closest(rowSel);if(!r)return;e.preventDefault();if(t0&&hold===r)open(r)});
   /* after a menu opens, the release does not put the cursor in the name box (a new press lifts this) */
   sb.addEventListener('focusin',e=>{if(blockF&&e.target.matches&&e.target.matches('.crow[data-crow] textarea.cname'))e.target.blur()},true);
   sb.addEventListener('click',e=>{if(!fired)return;fired=false;e.preventDefault();e.stopImmediatePropagation()},true)}

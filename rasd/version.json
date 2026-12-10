@@ -1,9 +1,9 @@
 {
- "code": 84,
- "name": "1.4.7",
+ "code": 85,
+ "name": "1.4.8",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4548169,
- "sha256": "70d4f0c53c43c82c5c73d1bce22ff793aa31bdf4fc392e974afa90272adb923b",
- "notes": "• زرار حذف للتصنيفات المشتركة، وشيل اختيار الجامعة والنوع من تصنيف جديد، وشيل الإطار، والضغط المطول على التصنيف لتعديل أو حذف.",
- "notes_en": "• Delete button for shared categories, no university or type in the new category row, no frame, and a long press on a category to edit or delete it."
+ "size": 4548129,
+ "sha256": "3d16722ad5d873b26fb1ddceaf2d5744486b18316e240519cc00a5b928576dd5",
+ "notes": "• شيل اختيار الجامعة والنوع من صف التصنيف الجديد، وشيل الإطار المتقطع منه.",
+ "notes_en": "• No university or type dropdowns in the new category row, and no dashed frame on it."
 }

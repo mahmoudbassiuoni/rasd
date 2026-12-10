@@ -84,7 +84,7 @@ if(s0.look&&s0.look!=='classic')h0.dataset.c=s0.look;if(s0.md==='light'||s0.md==
 .cpk{display:flex;flex-wrap:wrap;gap:8px}
 .cnew{display:flex;gap:8px;margin-top:10px}.cnew.hide{display:none}
 .ctag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);border-radius:99px;padding:0 8px;margin-inline-end:6px}
-.crow{display:flex;align-items:center;gap:10px;margin-top:10px}.crow i{width:14px;height:14px;border-radius:50%;flex:none}.crow .f{height:46px}.crow[data-crow] b,.crow[data-crow] i,.crow[data-crow] small{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.lpm{display:flex;gap:8px;margin:8px 0 2px}.lpm .btn{flex:1;margin-top:0}.crow .cbx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}.crow .cbx .f{width:100%;min-width:0}.crow .cbx textarea.cname{height:46px;min-height:46px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;padding-top:11px;padding-bottom:11px;font-size:16px}.crow .csh{display:block;font-size:12.5px;line-height:1.2;color:var(--mute);padding:0 2px}.crow .cph{width:46px;height:46px;flex:none}
+.crow{display:flex;align-items:center;gap:10px;margin-top:10px}.crow i{width:14px;height:14px;border-radius:50%;flex:none}.crow .f{height:46px}.crow[data-crow] b,.crow[data-crow] i,.crow[data-crow] small{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.lpm{display:flex;gap:8px;margin:8px 0 2px}.lpm .btn{flex:1;margin-top:0}.crow .cbx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}.crow .cbx .f{width:100%;min-width:0}.crow .cbx textarea.cname{height:46px;min-height:46px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;padding-top:11px;padding-bottom:11px;font-size:16px}.crow .csh{display:block;font-size:12.5px;line-height:1.2;color:var(--mute);padding:0 2px}.crow .cph{width:46px;height:46px;flex:none}.crow[data-crow]{-webkit-touch-callout:none}.crow .cbx textarea.cname{-webkit-touch-callout:none}.crow.holding textarea.cname{-webkit-user-select:none;user-select:none}
 .dd{position:relative;width:100%}
 .dd.sm{width:auto;min-width:112px}
 .ddb{width:100%;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;font-weight:600;color:var(--ink);text-align:start;box-shadow:0 2px 6px #13235b10}
@@ -888,23 +888,34 @@ function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.ma
 /* long press on a row of the categories manager opens a small menu under the row: Edit and Delete.
    Edit presses the row's pencil (or focuses the name box for a local category); Delete presses the row's X,
    so both take the same path as a tap. The X is only on the row for an admin on a shared category, as before.
-   A long press never also acts as a tap: the click that ends it is dropped. A normal tap is unchanged. */
+   A long press never also acts as a tap: the click that ends it is dropped. A normal tap is unchanged.
+   On a phone the name box is a text box, and a long press on it starts text selection or the phone's own menu.
+   So while a row is held its name box is not selectable, the row blocks selection and the context menu, and the
+   box does not take focus when the hold ends. A browser cancel of the pointer during such a gesture does not stop
+   the hold; a finger that moves past the slop stops it, and the release (pointer up or touch end) ends it. */
 const CAT_LP_MS=500,CAT_LP_SLOP=24;
-function catLongPress(){const sb=document.querySelector('#sheet .sb');if(!sb)return;let tm=0,sx=0,sy=0,t0=0,fired=false;
+function catLongPress(){const sb=document.querySelector('#sheet .sb');if(!sb)return;let tm=0,sx=0,sy=0,t0=0,fired=false,blockF=false,hold=null;
   const stop=()=>{clearTimeout(tm);tm=0};
-  sb.addEventListener('pointerdown',e=>{fired=false;stop();t0=0;if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
-    if(e.button>0)return;const r=e.target.closest('.crow[data-crow]');if(!r)return;sx=e.clientX;sy=e.clientY;t0=Date.now();tm=setTimeout(()=>{tm=0;fired=true;catMenu(r)},CAT_LP_MS)});
+  const unhold=()=>{if(hold){hold.classList.remove('holding');hold=null}};
+  const end=()=>{if(t0&&Date.now()-t0>=CAT_LP_MS)fired=true;t0=0;stop();unhold()};
+  sb.addEventListener('pointerdown',e=>{fired=false;blockF=false;stop();unhold();t0=0;if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
+    if(e.button>0)return;const r=e.target.closest('.crow[data-crow]');if(!r)return;sx=e.clientX;sy=e.clientY;t0=Date.now();hold=r;r.classList.add('holding');tm=setTimeout(()=>{tm=0;fired=true;blockF=true;catMenu(r)},CAT_LP_MS)});
   sb.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>CAT_LP_SLOP)stop()});
-  /* a press that lasted past the menu time is a long press even if the finger drifted or the menu did not open: its release click is dropped */
-  const end=()=>{if(t0&&Date.now()-t0>=CAT_LP_MS)fired=true;t0=0;stop()};
-  sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end);
+  sb.addEventListener('touchmove',e=>{const q=e.touches&&e.touches[0];if(tm&&q&&Math.hypot(q.clientX-sx,q.clientY-sy)>CAT_LP_SLOP)stop()},{passive:true});
+  /* the release: the pointer up or the touch end; a browser pointer cancel is a release only for a mouse or pen */
+  sb.addEventListener('pointerup',end);
+  sb.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')end()});
+  sb.addEventListener('touchend',end,{passive:true});sb.addEventListener('touchcancel',end,{passive:true});
+  sb.addEventListener('selectstart',e=>{if(t0)e.preventDefault()});
   sb.addEventListener('contextmenu',e=>{if(e.target.closest('.crow[data-crow]'))e.preventDefault()});
+  /* after a menu opens, the release does not put the cursor in the name box (a new press lifts this) */
+  sb.addEventListener('focusin',e=>{if(blockF&&e.target.matches&&e.target.matches('.crow[data-crow] textarea.cname'))e.target.blur()},true);
   sb.addEventListener('click',e=>{if(!fired)return;fired=false;e.preventDefault();e.stopImmediatePropagation()},true)}
 function catMenu(r){sbClearMenus();const c=D.cats.find(x=>x.id===r.dataset.crow);if(!c)return;
   const ed=r.querySelector('[data-cedit]'),dl=r.querySelector('[data-cdels],[data-cdel]');
   const m=document.createElement('div');m.className='lpm';m.setAttribute('role','menu');
   m.innerHTML=`<button class="btn" data-lpe role="menuitem">${t('catEdit')}</button>${dl?`<button class="btn bad" data-lpd role="menuitem">${t('del')}</button>`:''}`;
-  m.querySelector('[data-lpe]').onclick=()=>{m.remove();if(ed)ed.click();else{const i=r.querySelector('input');if(i)i.focus()}};
+  m.querySelector('[data-lpe]').onclick=()=>{m.remove();if(ed)ed.click();else{const i=r.querySelector('textarea.cname');if(i)i.focus()}};
   const dd=m.querySelector('[data-lpd]');if(dd)dd.onclick=()=>{m.remove();dl.click()};
   r.after(m)}
 function sbClearMenus(){document.querySelectorAll('#sheet .lpm').forEach(m=>m.remove())}

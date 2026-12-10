@@ -78,7 +78,7 @@ public class UpdJob extends JobService {
         if (!MainActivity.apkReady(j.optString("apk", ""), j.optLong("size", 0))) return;
         SharedPreferences sp = c.getSharedPreferences("rasd", MODE_PRIVATE);
         if (sp.getLong("notified", 0) >= code) return;
-        String notes = ar() ? j.optString("notes", "") : j.optString("notes_en", j.optString("notes", ""));
+        String notes = j.optString("notes", "");
         if (show(c, j.optString("name", ""), notes)) sp.edit().putLong("notified", code).apply();
     }
 
@@ -89,11 +89,11 @@ public class UpdJob extends JobService {
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             return false;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CH, ar() ? "تحديثات رصد" : "Rasd updates", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel ch = new NotificationChannel(CH, "تحديثات رصد", NotificationManager.IMPORTANCE_HIGH);
             nm.createNotificationChannel(ch);
         }
-        String title = ar() ? "تحديث جديد لرصد " + name : "Rasd " + name + " is out";
-        String text = (ar() ? "دوس هنا وحدّث من جوه التطبيق." : "Tap to update inside the app.") + (notes.isEmpty() ? "" : "\n" + notes);
+        String title = "تحديث جديد لرصد " + name;
+        String text = "دوس هنا وحدّث من جوه التطبيق." + (notes.isEmpty() ? "" : "\n" + notes);
         Intent it = new Intent(c, MainActivity.class).putExtra("upd", true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 1, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

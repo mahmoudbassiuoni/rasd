@@ -1000,16 +1000,15 @@ const secMsg=c=>t('secDup',{s:fmt(c.s),f:c.f});
 const tplRows=()=>Array.isArray(D.set.tplRows)?D.set.tplRows:[];
 const tplVal=(r,p)=>r.kind==='text'?r.txt:(p.x&&r.id in p.x)?String(p.x[r.id]):(r.kind==='opts'?(r.opts[0]||''):'1');
 const tplName=p=>[p.k+p.n,p.u,p.lw||'',core().sec,p.a+','+p.b,...tplRows().map(r=>tplVal(r,p))].filter(Boolean).join(' ');
-const catLw=st=>st==='late'?CORE0.late[0]:st==='nr'?CORE0.late[1]:'';
-/* a file's university and status come from its category (the name row no longer shows them); without a category the saved values stay */
-const pCat=(p,cid)=>{const c=cid&&D.cats.find(x=>x.id===cid);return c?{...p,u:CAT_UNI.includes(c.uni)?c.uni:p.u,lw:catLw(c.st)}:p};
 /* the person's own template rows (6, 7, …): choices, a number, or fixed text */
 const tplCHtml=p=>{const c=core();return `<div class="tr"><span class="lb">1</span><div class="chipg" style="flex-wrap:wrap">${c.k.map(k=>`<button data-tk="${esc(k)}" class="${p.k===k?'on':''}" dir="auto">${esc(k)}</button>`).join('')}</div><span class="npw"><button type="button" class="npick" data-np="n" data-max="${c.nMax}" id="tN">${p.n}</button></span></div>
-   <div class="tr"><span class="lb">2</span><span class="fixed" dir="auto">${esc(c.sec)}</span></div>
-   <div class="tr"><span class="lb">3</span><span class="npw"><button type="button" class="npick" data-np="a" data-max="${c.sMax}" id="tA">${p.a}</button></span><b style="font-size:22px;color:var(--mute)">,</b><span class="npw"><button type="button" class="npick" data-np="b" data-max="${c.sMax}" id="tB">${p.b}</button></span></div>`};
+   <div class="tr"><span class="lb">2</span><div class="chipg" style="flex-wrap:wrap">${c.u.map(k=>`<button data-tu="${esc(k)}" class="${p.u===k?'on':''}" dir="auto">${esc(k)}</button>`).join('')}</div></div>
+   <div class="tr"><span class="lb">3</span><div class="chipg" style="flex-wrap:wrap">${c.empty?`<button data-tl="" class="${!p.lw?'on':''}">${t('nmLate')}</button>`:''}${c.late.map(w=>`<button data-tl="${esc(w)}" class="${p.lw===w?'on':''}" dir="auto">${esc(w)}</button>`).join('')}</div></div>
+   <div class="tr"><span class="lb">4</span><span class="fixed" dir="auto">${esc(c.sec)}</span></div>
+   <div class="tr"><span class="lb">5</span><span class="npw"><button type="button" class="npick" data-np="a" data-max="${c.sMax}" id="tA">${p.a}</button></span><b style="font-size:22px;color:var(--mute)">,</b><span class="npw"><button type="button" class="npick" data-np="b" data-max="${c.sMax}" id="tB">${p.b}</button></span></div>`};
 /* keep the chosen values valid after the template changes */
 const tplFix=p=>{const c=core();if(p.lw===undefined)p.lw=p.late?(c.late[0]||''):'';if(p.lw&&!c.late.includes(p.lw))p.lw=c.empty?'':c.late[0];if(!p.lw&&!c.empty)p.lw=c.late[0];p.late=!!p.lw;if(!c.k.includes(p.k))p.k=c.k[0];if(!c.u.includes(p.u))p.u=c.u[0];p.n=Math.min(Math.max(1,p.n|0),c.nMax);p.a=Math.min(Math.max(1,p.a|0),c.sMax);p.b=Math.min(Math.max(1,p.b|0),c.sMax);return p};
-const tplXHtml=p=>tplRows().map((r,i)=>`<div class="tr"><span class="lb">${4+i}</span>${r.kind==='text'?`<span class="fixed" dir="auto">${esc(r.txt)}</span>`:r.kind==='num'?`<span class="npw"><button type="button" class="npick" data-np="x_${r.id}" data-max="${r.max||30}" id="tX_${r.id}">${esc(tplVal(r,p))}</button></span>`:`<div class="chipg" style="flex-wrap:wrap">${r.opts.map(o=>`<button data-xr="${r.id}" data-xo="${esc(o)}" class="${tplVal(r,p)===o?'on':''}" dir="auto">${esc(o)}</button>`).join('')}</div>`}</div>`).join('');
+const tplXHtml=p=>tplRows().map((r,i)=>`<div class="tr"><span class="lb">${6+i}</span>${r.kind==='text'?`<span class="fixed" dir="auto">${esc(r.txt)}</span>`:r.kind==='num'?`<span class="npw"><button type="button" class="npick" data-np="x_${r.id}" data-max="${r.max||30}" id="tX_${r.id}">${esc(tplVal(r,p))}</button></span>`:`<div class="chipg" style="flex-wrap:wrap">${r.opts.map(o=>`<button data-xr="${r.id}" data-xo="${esc(o)}" class="${tplVal(r,p)===o?'on':''}" dir="auto">${esc(o)}</button>`).join('')}</div>`}</div>`).join('');
 const chipEd=(key,list,emp)=>{const n=list.length+(emp===true?1:0),x=n>1;return `<div class="ced">${emp===true?`<span class="cchip"><span class="cct">${esc(t('nmLate'))}</span>${x?`<button type="button" data-tcd="empty" aria-label="${t('del')}">✕</button>`:''}</span>`:''}${list.map((v,i)=>`<span class="cchip"><button type="button" class="cct" data-tce="${key}:${i}" dir="auto">${esc(v)}</button>${x?`<button type="button" data-tcd="${key}:${i}" aria-label="${t('del')}">✕</button>`:''}</span>`).join('')}${emp===false?`<button type="button" class="cchip cnew" data-tcempty="1">${ic('plus')} ${esc(t('nmLate'))}</button>`:''}</div><div class="cadd"><input class="f" data-cin="${key}" dir="auto" maxlength="16" enterkeyhint="done" placeholder="${esc(t('tpAddPh'))}"><button type="button" class="btn pri" data-cadd="${key}" aria-label="${t('tpAddB')}">${ic('plus')}</button></div>`};
 const tplEdHtml=(k,nh)=>{const c=core();return `${nh?'':`<h3 class="prh">${t('tpT')}</h3>`}
  <div class="sadd" dir="auto"><b class="sadh">${t('tpCore')}</b><div class="meta">${t('tpCoreSub')}</div>
@@ -1019,7 +1018,7 @@ const tplEdHtml=(k,nh)=>{const c=core();return `${nh?'':`<h3 class="prh">${t('tp
   <div class="cblk"><div class="g2"><div><label>4 · ${t('tpC4')}</label><input class="f" data-cw="sec" dir="auto" maxlength="12" value="${esc(c.sec)}"></div><div><label>5 · ${t('tpMaxS')}</label><input class="f" data-tcn="sMax" dir="ltr" inputmode="numeric" value="${c.sMax}"></div></div></div>
   <button type="button" class="btn full" id="tcReset" style="margin-top:12px">${t('tpReset')}</button></div>
  <h3 class="prh">${t('tpExtra')}</h3><div class="meta">${t('tpSub')}</div>
- <div class="slots">${tplRows().length?tplRows().map((r,i)=>`<div class="slot"><span class="sd">${4+i}</span><div class="g"><b dir="auto">${esc(r.kind==='text'?r.txt:r.kind==='num'?'1 – '+(r.max||30):r.opts.join(' / '))}</b><small>${t('tpK_'+r.kind)}</small></div>${i?`<button type="button" class="ib" data-tup="${i}" aria-label="${t('tpUp')}">${ic('up')}</button>`:''}<button type="button" class="ib xb" data-tdel="${i}" aria-label="${t('del')}">${ic('trash')}</button></div>`).join(''):`<div class="slot empty2">${t('tpNone')}</div>`}</div>
+ <div class="slots">${tplRows().length?tplRows().map((r,i)=>`<div class="slot"><span class="sd">${6+i}</span><div class="g"><b dir="auto">${esc(r.kind==='text'?r.txt:r.kind==='num'?'1 – '+(r.max||30):r.opts.join(' / '))}</b><small>${t('tpK_'+r.kind)}</small></div>${i?`<button type="button" class="ib" data-tup="${i}" aria-label="${t('tpUp')}">${ic('up')}</button>`:''}<button type="button" class="ib xb" data-tdel="${i}" aria-label="${t('del')}">${ic('trash')}</button></div>`).join(''):`<div class="slot empty2">${t('tpNone')}</div>`}</div>
  <div class="sadd"><b class="sadh">${ic('plus')} ${t('tpAdd')}</b><div class="dchips">${['opts','num','text'].map(x=>`<button type="button" data-tk2="${x}" class="${x===k?'on':''}">${t('tpK_'+x)}</button>`).join('')}</div>
   <input class="f" id="tpIn" dir="auto" maxlength="80" ${k==='num'?'inputmode="numeric"':''} placeholder="${esc(t('tpPh_'+k))}"><button type="button" class="btn full" id="tpAddB" style="margin-top:10px">${ic('plus')} ${t('tpAddB')}</button></div>`};
 function tplEdWire(box,onChange,nh){let k='opts';const draw=()=>{box.innerHTML=tplEdHtml(k,nh)};draw();
@@ -1056,22 +1055,22 @@ function tplPull(c){if(!c||c.tplAt===undefined)return;if(isAdm()&&D.set.tplCore!
   if(JSON.stringify([D.set.tplCore||null,D.set.tplRows||[]])===JSON.stringify([c.tplCore||null,c.tplRows||[]]))return;D.set.tplCore=c.tplCore||null;D.set.tplRows=Array.isArray(c.tplRows)?c.tplRows:[];if(D.set.tpl)tplFix(D.set.tpl);save()}
 function tplSheet(){if(!isAdm())return;sheet(`<h2>${ic('edit')} ${t('tpT')}</h2><div class="sb"><div id="tpEd"></div><div class="acts"><button class="btn pri" data-act="close">${t('done')}</button></div></div>`);tplEdWire($('#tpEd'),null,1)}
 const opts=(n,sel)=>Array.from({length:n},(_,i)=>`<option value="${i+1}" ${sel===i+1?'selected':''}>${i+1}</option>`).join('');
-function nameBox(cur,mode,cid){const p=tplFix({...DEF.tpl,...(D.set.tpl||{})});
+function nameBox(cur,mode){const p=tplFix({...DEF.tpl,...(D.set.tpl||{})});
   return `<div class="seg nmw" style="width:100%"><button style="flex:1" data-nm="tpl" class="${mode==='tpl'?'on':''}">${t('nmTpl')}</button><button style="flex:1" data-nm="man" class="${mode==='man'?'on':''}">${t('nmMan')}</button></div>
   <div id="nmTpl" class="${mode==='tpl'?'':'hide'}" dir="ltr"><div class="tpl">
    <div id="tplC" style="display:contents">${tplCHtml(p)}</div>
    <div id="tplX" style="display:contents">${tplXHtml(p)}</div>
-  </div><div class="nprev"><small>${t('nmPrev')}</small><b id="tPrev">${esc(tplName(pCat(p,cid)))}</b></div>
+  </div><div class="nprev"><small>${t('nmPrev')}</small><b id="tPrev">${esc(tplName(p))}</b></div>
   ${isAdm()?`<button type="button" class="btn full tpedt" id="tpEdT">${ic('edit')} <span>${t('tpEdit')}</span></button><div id="tpEd" class="hide" dir="auto"></div>`:''}</div>
   <div id="nmMan" class="${mode==='man'?'':'hide'}"><label for="fn">${t('fileName')}</label><input class="f" dir="auto" id="fn" value="${esc(cur)}" maxlength="80"></div>`}
-function wireName(skip,catGet){srvSecs();const cg=()=>catGet?catGet():null;const st={mode:$('#nmTpl').classList.contains('hide')?'man':'tpl',p:tplFix({...DEF.tpl,...(D.set.tpl||{})})};
-  const upd=()=>{['n','a','b'].forEach(k=>{const el=$('#t'+k.toUpperCase());if(el)el.textContent=st.p[k]});tplRows().forEach(r=>{const el=document.getElementById('tX_'+r.id);if(el)el.textContent=tplVal(r,st.p)});$('#tPrev').textContent=tplName(pCat(st.p,cg()))};
+function wireName(skip){srvSecs();const st={mode:$('#nmTpl').classList.contains('hide')?'man':'tpl',p:tplFix({...DEF.tpl,...(D.set.tpl||{})})};
+  const upd=()=>{['n','a','b'].forEach(k=>{const el=$('#t'+k.toUpperCase());if(el)el.textContent=st.p[k]});tplRows().forEach(r=>{const el=document.getElementById('tX_'+r.id);if(el)el.textContent=tplVal(r,st.p)});$('#tPrev').textContent=tplName(st.p)};
   const gv=k=>k.startsWith('x_')?+tplVal(tplRows().find(r=>'x_'+r.id===k)||{kind:'num'},st.p):st.p[k],sv=(k,v)=>{if(k.startsWith('x_'))st.p.x={...(st.p.x||{}),[k.slice(2)]:v};else st.p[k]=v};
   const ed=$('#tpEd');if(ed)tplEdWire(ed,()=>{tplFix(st.p);$('#tplC').innerHTML=tplCHtml(st.p);$('#tplX').innerHTML=tplXHtml(st.p);upd()});
   let npk=null;
   const closeDrop=()=>{document.querySelectorAll('.ndrop').forEach(x=>x.remove());document.querySelectorAll('.npick').forEach(x=>x.classList.remove('open'));npk=null};
   const openGrid=(k,max,btn)=>{const was=npk===k;closeDrop();if(was)return;npk=k;btn.classList.add('open');
-    const used=(k==='n'||k.startsWith('x_'))?new Set():usedSecs(pCat(st.p,cg()),skip),oth=k==='a'?st.p.b:k==='b'?st.p.a:null;
+    const used=(k==='n'||k.startsWith('x_'))?new Set():usedSecs(st.p,skip),oth=k==='a'?st.p.b:k==='b'?st.p.a:null;
     const dd=document.createElement('div');dd.className='ndrop';dd.innerHTML=Array.from({length:max},(_,i)=>`<button type="button" data-nv="${i+1}" class="${gv(k)===i+1?'on':''} ${used.has(i+1)?'used':''}">${i+1}</button>`).join('');
     btn.parentNode.appendChild(dd);const on=dd.querySelector('.on');if(on)dd.scrollTop=on.offsetTop-dd.clientHeight/2+on.offsetHeight/2;
     const br=btn.getBoundingClientRect(),sh=$('#sheet').getBoundingClientRect();if(sh.bottom-br.bottom<dd.offsetHeight+14&&br.top-sh.top>sh.bottom-br.bottom)dd.classList.add('up')};
@@ -1083,7 +1082,7 @@ function wireName(skip,catGet){srvSecs();const cg=()=>catGet?catGet():null;const
     if(d.xr){const r=tplRows().find(x=>x.id===d.xr);if(!r)return;const on=tplVal(r,st.p)===d.xo;sv('x_'+d.xr,on?'':d.xo);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',!on&&x===b));return upd()}
     if(d.tk)st.p.k=d.tk;else if(d.tu)st.p.u=d.tu;else if(d.tl!==undefined){st.p.lw=d.tl;st.p.late=!!d.tl}else return;
     b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()});
-  const get=()=>{if(st.mode==='tpl'){upd();D.set.tpl={...st.p};D.set.nameMode='tpl';return tplName(pCat(st.p,cg()))}D.set.nameMode='man';return $('#fn').value.trim()};get.refresh=upd;return get}
+  return ()=>{if(st.mode==='tpl'){upd();D.set.tpl={...st.p};D.set.nameMode='tpl';return tplName(st.p)}D.set.nameMode='man';return $('#fn').value.trim()}}
 /* the hall of a file: picked, typed, or taken automatically from your schedule (by the sections in the name) */
 const profHalls=()=>[...new Set(profGet().slots.map(s=>String(s.hall||'').trim()).filter(Boolean))];
 function hallPick(cur,auto){const hs=profHalls(),c=cur==null?'':String(cur);const opts=[...(auto&&hs.length?[['__auto',t('hAuto')]]:[]),...hs.map(h=>[h,t('uplHall')+' '+h]),['',t('hNone')]];
@@ -1096,15 +1095,15 @@ function wireHall(cur){const st={h:cur==null?'':String(cur)},box=$('#hpk'),inp=$
 function newFile(){
   fcLoad();const dc=curCat!=='all'&&curCat!=='none'&&D.cats.some(c=>c.id===curCat)?curCat:(D.cats.some(c=>c.id===D.set.lastCat)?D.set.lastCat:'');
   const h0=profHalls().length?'__auto':(D.set.lastHall||'');
-  sheet(`<h2>${t('newTitle')}</h2><div class="sb">${nameBox(defName(),D.set.nameMode==='man'?'man':'tpl',dc)}${hallPick(h0,true)}${catPick(dc)}<div class="meta" style="margin-top:8px">${t('modeNote',{m:t('m_'+D.set.mode)})}</div><div class="acts"><button class="btn pri" id="ok">${t('confirm')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  const getName=wireName(undefined,()=>getCat()),getCat=wireCat(dc,()=>getName.refresh()),getHall=wireHall(h0);
+  sheet(`<h2>${t('newTitle')}</h2><div class="sb">${nameBox(defName(),D.set.nameMode==='man'?'man':'tpl')}${hallPick(h0,true)}${catPick(dc)}<div class="meta" style="margin-top:8px">${t('modeNote',{m:t('m_'+D.set.mode)})}</div><div class="acts"><button class="btn pri" id="ok">${t('confirm')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
+  const getName=wireName(),getCat=wireCat(dc),getHall=wireHall(h0);
   const go=()=>{const n=getName();if(!n)return toast(t('nameEmpty'),'bad');if(D.files.some(f=>f.name===n))return toast(t('nameExists'),'bad');{const c=secClash(n);if(c)return toast(secMsg(c),'bad')}
     const c=getCat(),hl=getHall(n);D.set.lastCat=c||'';if(hl)D.set.lastHall=hl;const f={id:uid(),name:n,cat:c,...(hl?{hall:hl}:{}),created:Date.now(),updated:Date.now(),records:[]};D.files.push(f);D.last=cur=f.id;save();$('#veil').classList.remove('on');view='preview';render();startScan()};
   $('#ok').onclick=go;$('#fn').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 function renameFile(f){
-  sheet(`<h2>${t('rename')}</h2><div class="sb">${nameBox(f.name,'man',catOf(f)?f.cat:'')}${hallPick(f.hall||'',false)}${catPick(catOf(f)?f.cat:'')}<div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  const getName=wireName(f.id,()=>getCat()),getCat=wireCat(catOf(f)?f.cat:'',()=>getName.refresh()),getHall=wireHall(f.hall||'');
+  sheet(`<h2>${t('rename')}</h2><div class="sb">${nameBox(f.name,'man')}${hallPick(f.hall||'',false)}${catPick(catOf(f)?f.cat:'')}<div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
+  const getName=wireName(f.id),getCat=wireCat(catOf(f)?f.cat:''),getHall=wireHall(f.hall||'');
   const go=async()=>{const n=getName();if(!n)return toast(t('nameEmpty'),'bad');if(D.files.some(x=>x!==f&&x.name===n))return toast(t('nameExists'),'bad');{const c=secClash(n,f);if(c)return toast(secMsg(c),'bad')}const cid=getCat(),hl=getHall(n);const r=await fcMove(f,cid,n);if(r)return toast(fcMsg(r),'bad');f.name=n;f.cat=cid;if(hl)f.hall=hl;else delete f.hall;f.updated=Date.now();save();closeSheet();render();toast(t('renamed'),'ok')};
   $('#ok').onclick=go;$('#fn').onkeydown=e=>{if(e.key==='Enter')go()};
 }

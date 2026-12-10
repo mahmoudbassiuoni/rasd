@@ -37,6 +37,14 @@
       allow update: if (rasdOwner() || rasdOk()) && resource.data.by == rasdMe() && request.resource.data.by == rasdMe() && rasdUpload(request.resource.data);
       allow delete: if rasdOwner();
     }
+    // a shared-category code: the key's own fields only, the writer is the signed-in member, the time is the server's
+    function rasdFcodeOk(d) {
+      return d.keys().hasOnly(['cat', 'code', 'k', 'uni', 'st', 'fid', 'name', 'by', 'ta', 'hall', 'sec', 'at'])
+        && d.cat is string && d.code is string && d.code.size() <= 300 && d.k is string && d.uni is string && d.st is string
+        && d.fid is string && d.name is string && d.name.size() <= 200 && d.by == rasdMe()
+        && d.ta is string && d.hall is string && d.sec is string && d.at == request.time;
+    }
+
     // access requests: anyone signed in with Google may ask, only for themselves, at most one per kind
     match /rasd_reqs/{id} {
       allow read, delete: if rasdOwner() || (rasdVerified() && resource.data.e == rasdMe());
@@ -82,5 +90,22 @@
     match /rasd_cfg/{doc} {
       allow read: if rasdOwner() || rasdOk() || rasdViewer();
       allow write: if rasdOwner();
+    }
+    // shared categories for regular files: only the owner writes them
+    match /rasd_fcats/{id} {
+      allow read: if rasdOwner() || rasdOk() || rasdViewer();
+      allow create, update: if rasdOwner() && request.resource.data.keys().hasOnly(['name', 'uni', 'st', 'by', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.uni in ['KNU', 'KFS'] && request.resource.data.st in ['emp', 'late', 'nr']
+        && request.resource.data.by == rasdMe() && request.resource.data.at == request.time;
+      allow delete: if rasdOwner();
+    }
+    // one file per code and shared category: the file that holds the key is the only one that may change or free it
+    match /rasd_fcodes/{id} {
+      allow read: if rasdOwner() || rasdOk() || rasdViewer();
+      allow create: if (rasdOwner() || rasdOk()) && rasdFcodeOk(request.resource.data);
+      allow update: if (rasdOwner() || rasdOk()) && rasdFcodeOk(request.resource.data) && resource.data.by == rasdMe()
+        && resource.data.fid == request.resource.data.fid;
+      allow delete: if rasdOwner() || (rasdOk() && resource.data.by == rasdMe());
     }
     // ==================== END RASD ====================

@@ -842,31 +842,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ddb'),o=e.targe
   if(!e.target.closest('.dd'))ddClose()},true);
 const catOf=f=>f&&f.cat&&D.cats.find(c=>c.id===f.cat)||null;
 const inCat=(fs,c)=>c==='all'?fs:c==='none'?fs.filter(f=>!catOf(f)):fs.filter(f=>f.cat===c);
-function addCat(name){name=String(name||'').trim();if(!name){toast(t('nameEmpty'),'bad');return null}if(D.cats.some(c=>c.name===name)){toast(t('catExists'),'bad');return null}
-  const c={id:uid(),name,color:CATC[D.cats.length%CATC.length]};D.cats.push(c);save();return c.id}
+const CAT_UNI=['KNU','KFS'],CAT_ST=['emp','late','nr'],CAT_STK={emp:'fcStEmp',late:'fcStLate',nr:'fcStNr'};
+function addCat(name,uni,st){if(!isAdm()){toast(t('fcAdminOnly'),'bad');return null}name=String(name||'').trim();if(!name){toast(t('nameEmpty'),'bad');return null}if(D.cats.some(c=>c.name===name)){toast(t('catExists'),'bad');return null}
+  const c={id:uid(),name,color:CATC[D.cats.length%CATC.length],uni:CAT_UNI.includes(uni)?uni:'KNU',st:CAT_ST.includes(st)?st:'emp',shared:true};D.cats.push(c);save();fcPut(c);return c.id}
 const catTag=f=>{const c=catOf(f);return c?`<span class="ctag" style="--cc:${c.color}">${esc(c.name)}</span>`:''};
-function catBar(fs){if(!D.cats.length)return `<div class="cbar"><button class="cchip add" data-act="addCat">${ic('plus')} ${t('newCat')}</button></div>`;
+function catBar(fs){if(!D.cats.length&&!isAdm())return '';if(!D.cats.length)return `<div class="cbar"><button class="cchip add" data-act="addCat">${ic('plus')} ${t('newCat')}</button></div>`;
   if(curCat!=='all'&&curCat!=='none'&&!D.cats.some(c=>c.id===curCat))curCat='all';
   const ch=(id,lab,n,col)=>`<button class="cchip ${curCat===id?'on':''}" data-cf="${esc(id)}" ${col?`style="--cc:${col}"`:''}>${col?'<i></i>':''}${lab}<b>${fmt(n)}</b></button>`;
   const none=inCat(fs,'none').length;
-  return `<div class="cbar">${ch('all',t('allC'),fs.length)}${D.cats.map(c=>ch(c.id,esc(c.name),inCat(fs,c.id).length,c.color)).join('')}${none?ch('none',t('noCat'),none):''}<button class="cchip add" data-act="addCat" aria-label="${t('newCat')}">${ic('plus')}</button><button class="cchip add" data-act="manCats" aria-label="${t('manageCats')}">${ic('gear')}</button></div>`}
-function catPick(selId){return `<label>${t('catL')}</label><div class="cpk" id="cpk">${[['',t('noCat'),'']].concat(D.cats.map(c=>[c.id,esc(c.name),c.color])).map(([id,n,col])=>`<button type="button" class="cchip ${(selId||'')===id?'on':''}" data-pc="${esc(id)}" ${col?`style="--cc:${col}"`:''}>${col?'<i></i>':''}${n}</button>`).join('')}<button type="button" class="cchip add" data-pc="__new">${ic('plus')} ${t('newCat')}</button></div>
-  <div class="cnew hide" id="cnew"><input class="f" id="cnIn" placeholder="${t('catName')}" maxlength="40"><button type="button" class="btn pri" id="cnOk" style="flex:none;min-width:64px">${ic('check')}</button></div>`}
+  return `<div class="cbar">${ch('all',t('allC'),fs.length)}${D.cats.map(c=>ch(c.id,esc(c.name),inCat(fs,c.id).length,c.color)).join('')}${none?ch('none',t('noCat'),none):''}${isAdm()?`<button class="cchip add" data-act="addCat" aria-label="${t('newCat')}">${ic('plus')}</button>`:''}<button class="cchip add" data-act="manCats" aria-label="${t('manageCats')}">${ic('gear')}</button></div>`}
+function catPick(selId){return `<label>${t('catL')}</label><div class="cpk" id="cpk">${[['',t('noCat'),'']].concat(D.cats.map(c=>[c.id,esc(c.name),c.color])).map(([id,n,col])=>`<button type="button" class="cchip ${(selId||'')===id?'on':''}" data-pc="${esc(id)}" ${col?`style="--cc:${col}"`:''}>${col?'<i></i>':''}${n}</button>`).join('')}${isAdm()?`<button type="button" class="cchip add" data-pc="__new">${ic('plus')} ${t('newCat')}</button>`:''}</div>
+  <div class="cnew hide" id="cnew"><input class="f" id="cnIn" placeholder="${t('catName')}" maxlength="40">${catSelHtml('')}<button type="button" class="btn pri" id="cnOk" style="flex:none;min-width:64px">${ic('check')}</button></div>`}
 function wireCat(selId){const st={cat:selId||''};const box=$('#cpk');
   const mark=()=>box.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x.dataset.pc===st.cat));
   box.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;if(b.dataset.pc==='__new'){$('#cnew').classList.remove('hide');setTimeout(()=>$('#cnIn').focus(),50);return}st.cat=b.dataset.pc;mark()});
-  const mk=()=>{const id=addCat($('#cnIn').value);if(!id)return;const c=D.cats.find(x=>x.id===id);const b=document.createElement('button');b.type='button';b.className='cchip';b.dataset.pc=id;b.style.setProperty('--cc',c.color);b.innerHTML='<i></i>'+esc(c.name);box.insertBefore(b,box.querySelector('[data-pc="__new"]'));st.cat=id;mark();$('#cnIn').value='';$('#cnew').classList.add('hide')};
+  const mk=()=>{const id=addCat($('#cnIn').value,$('#cnUni').value,$('#cnSt').value);if(!id)return;const c=D.cats.find(x=>x.id===id);const b=document.createElement('button');b.type='button';b.className='cchip';b.dataset.pc=id;b.style.setProperty('--cc',c.color);b.innerHTML='<i></i>'+esc(c.name);box.insertBefore(b,box.querySelector('[data-pc="__new"]'));st.cat=id;mark();$('#cnIn').value='';$('#cnew').classList.add('hide')};
   $('#cnOk').onclick=mk;$('#cnIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();mk()}};
   return ()=>st.cat||null}
-function catSheet(){sheet(`<h2>${t('newCat')}</h2><div class="sb"><label for="cnIn2">${t('catName')}</label><input class="f" id="cnIn2" maxlength="40" autofocus><div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  const go=()=>{const id=addCat($('#cnIn2').value);if(!id)return;curCat=id;closeSheet();render()};$('#ok').onclick=go;$('#cnIn2').onkeydown=e=>{if(e.key==='Enter')go()}}
-function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.map(c=>`<div class="crow"><i style="background:${c.color}"></i><input class="f" data-cn="${esc(c.id)}" value="${esc(c.name)}" maxlength="40"><button class="ib xb" data-cdel="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button></div>`).join('')}
+function catSheet(){sheet(`<h2>${t('newCat')}</h2><div class="sb"><label for="cnIn2">${t('catName')}</label><input class="f" id="cnIn2" maxlength="40" autofocus>${catSelHtml('2')}<div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
+  const go=()=>{const id=addCat($('#cnIn2').value,$('#cnUni2').value,$('#cnSt2').value);if(!id)return;curCat=id;closeSheet();render()};$('#ok').onclick=go;$('#cnIn2').onkeydown=e=>{if(e.key==='Enter')go()}}
+function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.map(c=>c.shared?`<div class="crow"><i style="background:${c.color}"></i><b class="g" dir="auto">${esc(c.name)}</b><small>${t('fcShared')}</small></div>`:`<div class="crow"><i style="background:${c.color}"></i><input class="f" data-cn="${esc(c.id)}" value="${esc(c.name)}" maxlength="40"><button class="ib xb" data-cdel="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button></div>`).join('')}
   <div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const c=D.cats.find(x=>x.id===b.dataset.cdel);confirmBox(t('delCatQ',{n:esc(c.name)}),t('del'),()=>{D.cats=D.cats.filter(x=>x!==c);D.files.forEach(f=>{if(f.cat===c.id)f.cat=null});if(curCat===c.id)curCat='all';save();render();toast(t('deleted'))})});
-  $('#ok').onclick=()=>{let bad=false;const names=new Set();document.querySelectorAll('[data-cn]').forEach(i=>{const v=i.value.trim();if(!v||names.has(v))bad=true;names.add(v)});if(bad)return toast(t('catExists'),'bad');
+  $('#ok').onclick=()=>{let bad=false;const names=new Set(D.cats.filter(c=>c.shared).map(c=>c.name));document.querySelectorAll('[data-cn]').forEach(i=>{const v=i.value.trim();if(!v||names.has(v))bad=true;names.add(v)});if(bad)return toast(t('catExists'),'bad');
     document.querySelectorAll('[data-cn]').forEach(i=>{const c=D.cats.find(x=>x.id===i.dataset.cn);if(c)c.name=i.value.trim()});save();closeSheet();render()}}
 function moveSheet(){if(!sel.size)return toast(t('noneSel'),'bad');sheet(`<h2>${t('moveT')}</h2><div class="sb"><div class="meta" style="margin-top:10px">${fmt(sel.size)} ${t('filesL')}</div>${catPick(curCat!=='all'&&curCat!=='none'?curCat:'')}<div class="acts"><button class="btn pri" id="ok">${t('move')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);
-  const getCat=wireCat(curCat!=='all'&&curCat!=='none'?curCat:'');$('#ok').onclick=()=>{const c=getCat(),n=sel.size;D.files.forEach(f=>{if(sel.has(f.id)){f.cat=c;f.updated=Date.now()}});selMode=false;sel.clear();save();closeSheet();curCat=c||'none';render();toast(t('moved',{n:fmt(n)}),'ok')}}
+  const getCat=wireCat(curCat!=='all'&&curCat!=='none'?curCat:'');$('#ok').onclick=async()=>{const c=getCat();let bad=null,done=0;for(const f of D.files){if(!sel.has(f.id))continue;const r=await fcMove(f,c,f.name);if(r){bad=r;continue}f.cat=c;f.updated=Date.now();done++}selMode=false;sel.clear();save();closeSheet();curCat=c||'none';render();if(bad)toast(fcMsg(bad),'bad');if(done||!bad)toast(t('moved',{n:fmt(done)}),'ok')}}
 const ckc=on=>`<span class="ckc ${on?'on':''}">${on?ic('check'):''}</span>`;
 function browse(){const all=byDate(),fs=inCat(all,curCat);
   if(selMode)return selView(fs);
@@ -1046,7 +1047,7 @@ function wireHall(cur){const st={h:cur==null?'':String(cur)},box=$('#hpk'),inp=$
   inp.addEventListener('input',()=>{const v=inp.value.trim();st.h=v;box.querySelectorAll('[data-ph]').forEach(x=>x.classList.toggle('on',!v&&x.dataset.ph===''))});
   return name=>{if(st.h==='__auto'){const r=slotFor({name});const sl=r&&r.i>-1?profGet().slots[r.i]:null;return sl?String(sl.hall||''):''}return String(st.h||'').replace(/[<>"]/g,'').trim()}}
 function newFile(){
-  const dc=curCat!=='all'&&curCat!=='none'&&D.cats.some(c=>c.id===curCat)?curCat:(D.cats.some(c=>c.id===D.set.lastCat)?D.set.lastCat:'');
+  fcLoad();const dc=curCat!=='all'&&curCat!=='none'&&D.cats.some(c=>c.id===curCat)?curCat:(D.cats.some(c=>c.id===D.set.lastCat)?D.set.lastCat:'');
   const h0=profHalls().length?'__auto':(D.set.lastHall||'');
   sheet(`<h2>${t('newTitle')}</h2><div class="sb">${nameBox(defName(),D.set.nameMode==='man'?'man':'tpl')}${hallPick(h0,true)}${catPick(dc)}<div class="meta" style="margin-top:8px">${t('modeNote',{m:t('m_'+D.set.mode)})}</div><div class="acts"><button class="btn pri" id="ok">${t('confirm')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   const getName=wireName(),getCat=wireCat(dc),getHall=wireHall(h0);
@@ -1057,7 +1058,7 @@ function newFile(){
 function renameFile(f){
   sheet(`<h2>${t('rename')}</h2><div class="sb">${nameBox(f.name,'man')}${hallPick(f.hall||'',false)}${catPick(catOf(f)?f.cat:'')}<div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   const getName=wireName(f.id),getCat=wireCat(catOf(f)?f.cat:''),getHall=wireHall(f.hall||'');
-  const go=()=>{const n=getName();if(!n)return toast(t('nameEmpty'),'bad');if(D.files.some(x=>x!==f&&x.name===n))return toast(t('nameExists'),'bad');{const c=secClash(n,f);if(c)return toast(secMsg(c),'bad')}f.name=n;f.cat=getCat();{const hl=getHall(n);if(hl)f.hall=hl;else delete f.hall}f.updated=Date.now();save();closeSheet();render();toast(t('renamed'),'ok')};
+  const go=async()=>{const n=getName();if(!n)return toast(t('nameEmpty'),'bad');if(D.files.some(x=>x!==f&&x.name===n))return toast(t('nameExists'),'bad');{const c=secClash(n,f);if(c)return toast(secMsg(c),'bad')}const cid=getCat(),hl=getHall(n);const r=await fcMove(f,cid,n);if(r)return toast(fcMsg(r),'bad');f.name=n;f.cat=cid;if(hl)f.hall=hl;else delete f.hall;f.updated=Date.now();save();closeSheet();render();toast(t('renamed'),'ok')};
   $('#ok').onclick=go;$('#fn').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 async function sendMany(ids){const fs=byDate().filter(f=>ids.includes(f.id)&&f.records.length);if(!fs.length)return toast(t('fileEmpty'),'bad');
@@ -1129,8 +1130,40 @@ function impSheet(){const dc=curCat!=='all'&&curCat!=='none'&&D.cats.some(c=>c.i
     if(b.dataset.imp==='files')return $('#impIn').click();
     if(window.RasdNative&&RasdNative.pickFolder)return RasdNative.pickFolder();
     if('webkitdirectory' in document.createElement('input'))return $('#dirIn').click();toast(t('folderNA'),'bad')})}
-function delFile(f){confirmBox(t('delFileQ',{n:esc(f.name)}),t('delFile'),()=>{D.files=D.files.filter(x=>x!==f);if(D.last===f.id)D.last=byDate()[0]?.id||null;if(cur===f.id)cur=null;save();render();toast(t('deleted'))})}
+function delFile(f){confirmBox(t('delFileQ',{n:esc(f.name)}),t('delFile'),()=>{if(fcOn(f.cat))fcFreeAll(f);D.files=D.files.filter(x=>x!==f);if(D.last===f.id)D.last=byDate()[0]?.id||null;if(cur===f.id)cur=null;save();render();toast(t('deleted'))})}
 
+/* shared categories for regular files: only the admin creates them, every member gets them.
+   A code can sit in one file per shared category (the key is category, code, CW/HW, uni and status). */
+function catSelHtml(s){return `<div class="cnsel" style="display:flex;gap:8px;flex:none"><select class="f" id="cnUni${s}" aria-label="${t('fcUniL')}">${CAT_UNI.map(o=>`<option value="${o}">${o}</option>`).join('')}</select><select class="f" id="cnSt${s}" aria-label="${t('fcStL')}">${CAT_ST.map(o=>`<option value="${o}">${esc(t(CAT_STK[o]))}</option>`).join('')}</select></div>`}
+const fcOn=cid=>{const c=cid&&D.cats.find(x=>x.id===cid);return !!(c&&c.shared)};
+function fcKeyOf(cid,code,name){const c=D.cats.find(x=>x.id===cid)||{},p=pName(name)||{};return shId([cid,code,p.k||'',c.uni||'',c.st||''].join('|'))}
+function fcCodes(f){return [...new Set(f.records.filter(r=>!r.nm).map(r=>r.code))]}
+function fcMeta(f,cid,name,code){const c=D.cats.find(x=>x.id===cid)||{},p=pName(name)||{},me=accMe();return {cat:cid,code,k:p.k||'',uni:c.uni||'',st:c.st||'',fid:f.id,name,by:me.e,ta:profGet().ta||'',hall:f.hall||'',sec:p.sec||''}}
+async function fcTake(fx,key,meta){const ref=fx.fs.doc(fx.db,'rasd_fcodes',key);return fx.fs.runTransaction(fx.db,async tx=>{const d=await tx.get(ref);if(d.exists()&&d.data().fid!==meta.fid)return {dup:d.data()};tx.set(ref,{...meta,at:fx.fs.serverTimestamp()});return {ok:1}})}
+async function fcPut(c){try{const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_fcats',c.id),{name:c.name,uni:c.uni,st:c.st,by:accMe().e,at:fx.fs.serverTimestamp()})}catch(e){D.cats=D.cats.filter(x=>x!==c);if(curCat===c.id)curCat='all';save();render();toast(t('fcNeedNet'),'bad')}}
+async function fcLoad(){if(!accMe())return;try{const fx=await fbUser(),q=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_fcats'));let ch=false;
+  for(const d of q.docs){const x=d.data();let c=D.cats.find(y=>y.id===d.id);if(!c){c={id:d.id,name:x.name,color:CATC[D.cats.length%CATC.length]};D.cats.push(c);ch=true}
+    if(c.name!==x.name||c.uni!==x.uni||c.st!==x.st||!c.shared){Object.assign(c,{name:x.name,uni:x.uni,st:x.st,shared:true});ch=true}}
+  const fp=LS.get('rasd_fcfree')||[];if(fp.length){const left=[];for(const p of fp){try{const ref=fx.fs.doc(fx.db,'rasd_fcodes',p.key),d=await fx.fs.getDoc(ref);if(d.exists()&&d.data().fid===p.fid)await fx.fs.deleteDoc(ref)}catch(e){left.push(p)}}LS.set('rasd_fcfree',left)}
+  if(ch){save();if(view==='browse')render()}}catch(e){}}
+async function fcSeen(f,code){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',fcKeyOf(f.cat,code,f.name)));if(d.exists()&&d.data().fid!==f.id){beep(true);if(scanning)flash('dup');fcDupBox(code,d.data());return false}return true}catch(e){toast(t('fcNeedNet'),'bad');return false}}
+async function fcClaim(f,rec){const fail=r=>{if(!D.files.includes(f))return;f.records=f.records.filter(x=>x!==rec);save();render();updScan();if(r&&r.dup)fcDupBox(rec.code,r.dup);else toast(t('fcNeedNet'),'bad')};
+  try{const fx=await fbUser(),r=await fcTake(fx,fcKeyOf(f.cat,rec.code,f.name),fcMeta(f,f.cat,f.name,rec.code));if(!r.ok)fail(r)}catch(e){fail(null)}}
+function fcFreeKey(key,fid){const q=LS.get('rasd_fcfree')||[];(async()=>{try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_fcodes',key);const d=await fx.fs.getDoc(ref);if(d.exists()&&d.data().fid===fid)await fx.fs.deleteDoc(ref)}catch(e){LS.set('rasd_fcfree',[...q,{key,fid}])}})()}
+function fcFree(f,code){fcFreeKey(fcKeyOf(f.cat,code,f.name),f.id)}
+function fcFreeAll(f){fcCodes(f).forEach(c=>fcFree(f,c))}
+async function fcMove(f,cid,name){const was=fcOn(f.cat),now=fcOn(cid),cs=fcCodes(f);
+  const oldK=was?cs.map(c=>fcKeyOf(f.cat,c,f.name)):[],newK=now?cs.map(c=>fcKeyOf(cid,c,name)):[];
+  if(!oldK.length&&!newK.length)return null;
+  if(oldK.length===newK.length&&oldK.every((k,i)=>k===newK[i]))return null;
+  let fx;try{fx=await fbUser();for(const k of newK){const d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',k));if(d.exists()&&d.data().fid!==f.id)return {dup:d.data()}}}catch(e){return {net:1}}
+  for(const k of oldK)if(!newK.includes(k))fcFreeKey(k,f.id);
+  for(let i=0;i<newK.length;i++){let r;try{r=await fcTake(fx,newK[i],fcMeta(f,cid,name,cs[i]))}catch(e){return {net:1}}if(!r.ok)return r}
+  return null}
+function fcDupBox(code,x){sheet(`<h2 class="w">${ic('warn')} ${t('fcDupT')}</h2><div class="sb"><div class="dup"><div class="code mono" dir="auto">${esc(code)}</div><dl class="kv"><dt>${t('fcDupFile')}</dt><dd dir="auto">${esc(x.name||'')}</dd><dt>${t('fcDupWho')}</dt><dd dir="auto">${esc(x.ta||x.by||'')}</dd></dl></div><div class="meta">${t('fcDupNote')}</div><button class="btn full" style="margin-top:8px" data-act="close">${t('keep')}</button></div>`)}
+const fcMsg=r=>r.net?t('fcNeedNet'):t('fcMoveBad');
+Object.assign(T.ar,{fcAdminOnly:'بس الأدمن يقدر يضيف كاتيجوري جديدة',fcNeedNet:'محتاج نت عشان نتأكد إن الكود ده مش متسجل قبل كده',fcDupT:'الكود ده اتسجل قبل كده',fcDupFile:'في الملف',fcDupWho:'اللي سجله',fcDupNote:'الكود ده متسجل في ملف تاني في نفس الكاتيجوري، فمش هيتسجل هنا تاني.',fcMoveBad:'الكود ده متسجل في ملف تاني في الكاتيجوري دي، فالتغيير ما اتعملش',fcUniL:'الجامعة',fcStL:'الحالة',fcStEmp:'فاضية',fcStLate:'متأخرة',fcStNr:'مش متسجلة',fcShared:'مشتركة'});
+Object.assign(T.en,{fcAdminOnly:'Only the admin can add a new category',fcNeedNet:'Internet is needed to check this code is not already recorded',fcDupT:'This code is already recorded',fcDupFile:'In file',fcDupWho:'Recorded by',fcDupNote:'This code is in another file in the same category, so it cannot be recorded here again.',fcMoveBad:'This code is in another file in that category, so the change was not made',fcUniL:'University',fcStL:'Status',fcStEmp:'Empty',fcStLate:'Late',fcStNr:'Not recorded',fcShared:'Shared'});
 /* records */
 function handleCode(code,fromScan){
   if(shMode){code=String(code||'').trim();if(!code)return;return shEntry(code,fromScan)}
@@ -1138,11 +1171,14 @@ function handleCode(code,fromScan){
   const f=F();code=String(code||'').trim();if(!f||!code)return;
   if(fromScan)showLast(code);
   if(D.set.mode!=='sn'){const ex=f.records.find(r=>r.code===code&&!r.nm);if(ex){beep(true);if(scanning){flash('dup');setLast(code,ex.qty,'dup')}return dupBox(ex)}}
-  beep(false);if(scanning)flash('hit');
+  if(fcOn(f.cat)&&D.set.mode!=='sn')return fcSeen(f,code).then(ok=>{if(ok)scanNext(code)});
+  scanNext(code)
+}
+function scanNext(code){beep(false);if(scanning)flash('hit');
   if(!fields().length){addRec({code,qty:1});showLast(code,1);toast(t('savedOk'),'ok');return resumeSoon(D.set.delay*1000)}
   entryForm(code);
 }
-function addRec(o){const f=F();f.records.push({id:uid(),...(o.nm?{nm:1}:{}),code:o.code,qty:o.qty??1,price:o.price??null,serial:o.serial||'',note:o.note||'',t:Date.now()});f.updated=Date.now();D.last=f.id;save();updScan();if(!scanning)render()}
+function addRec(o){const f=F(),rec={id:uid(),...(o.nm?{nm:1}:{}),code:o.code,qty:o.qty??1,price:o.price??null,serial:o.serial||'',note:o.note||'',t:Date.now()};f.records.push(rec);f.updated=Date.now();D.last=f.id;save();updScan();if(!scanning)render();if(!o.nm&&D.set.mode!=='sn'&&fcOn(f.cat))fcClaim(f,rec)}
 function entryForm(code,rec){
   const f=F(),editing=!!rec;
   const fl=editing?[...new Set(['qty',...fields(),...(rec.price!=null?['price']:[]),...(rec.serial?['serial']:[]),...(rec.note?['note']:[])])]:fields();
@@ -1174,7 +1210,7 @@ function wireQ(go){qGo=go}
 document.addEventListener('click',e=>{const b=e.target.closest('#sheet [data-qv],#sheet #qDef');if(!b)return;const q=$('#e_qty')||$('#mq');if(!q)return;e.stopPropagation();
   if(b.dataset.qv){q.value=b.dataset.qv;const g=qGo;if(g)g();return}
   const v=q.value.trim(),n=num(v);if(v===''||n==null||isNaN(n))return toast(t('mustNum',{f:t('qty')}),'bad');D.set.defQty=v;save();toast(t('qDefOk',{q:fmt(n)}),'ok')},true);
-function delRec(rec){const f=F();confirmBox(t('delRecQ',{c:`<b class="mono">${esc(rec.code)}</b>`,q:fmt(rec.qty)}),t('del'),()=>{f.records=f.records.filter(r=>r!==rec);f.updated=Date.now();save();render();updScan();toast(t('deleted'))})}
+function delRec(rec){const f=F();confirmBox(t('delRecQ',{c:`<b class="mono">${esc(rec.code)}</b>`,q:fmt(rec.qty)}),t('del'),()=>{f.records=f.records.filter(r=>r!==rec);f.updated=Date.now();save();if(!rec.nm&&fcOn(f.cat)&&!f.records.some(r=>!r.nm&&r.code===rec.code))fcFree(f,rec.code);render();updScan();toast(t('deleted'))})}
 function dupBox(ex){
   sheet(`<h2 class="w">${ic('warn')} ${ex.nm?t('nameDupT'):t('dupTitle')}</h2><div class="sb">
   <div class="dup"><div class="code ${ex.nm?'':'mono'}" dir="auto">${esc(ex.code)}</div><dl class="kv"><dt>${t('dupVal')}</dt><dd class="big">${fmt(ex.qty)}</dd>${ex.price!=null?`<dt>${t('price')}</dt><dd>${fmt(ex.price)}</dd>`:''}${ex.serial?`<dt>${t('serial')}</dt><dd class="mono">${esc(ex.serial)}</dd>`:''}${ex.note?`<dt>${t('note')}</dt><dd>${esc(ex.note)}</dd>`:''}<dt>${t('scannedAt')}</dt><dd>${when(ex.t)}</dd></dl></div>
@@ -1726,7 +1762,7 @@ async function presPing(open){const me=accMe();if(!me||!appOn||document.hidden&&
   await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_presence',me.e),{e:me.e,ta:profGet().ta||'',last:now,off:false,ver:(()=>{try{return RasdNative.version()}catch(e){return 'web'}})(),...(o?{lastOpen:now,dev:devModel()}:{})},{merge:true})}catch(e){}}
 function devModel(){try{const n=RasdNative.model();if(n)return n}catch(e){}const m=/Android [\d.]+;\s*([^;)]+?)(?:\s+Build\/[^;)]*)?[;)]/.exec(navigator.userAgent);return m?m[1].trim():(/iPhone|iPad/.test(navigator.userAgent)?'iPhone':'Web')}
 async function presOff(){const me=accMe();if(!me||!fb||!fb.auth.currentUser)return;try{await fb.fs.setDoc(fb.fs.doc(fb.db,'rasd_presence',me.e),{last:Date.now(),off:true},{merge:true})}catch(e){}}
-setInterval(()=>presPing(),60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)presOff();else{presOpen=false;presPing(true);cfgLoad()}});
+setInterval(()=>presPing(),60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)presOff();else{presOpen=false;presPing(true);cfgLoad();fcLoad()}});
 let upQ=null,upSyncAt=0;
 async function upSync(force){const me=accMe();if(!me||!D.files.some(f=>f.up))return;if(!force&&Date.now()-upSyncAt<60000)return;upSyncAt=Date.now();
   try{const fx=await fbUser(),c=fx.fs.collection(fx.db,'rasd_uploads'),q=await fx.fs.getDocs(isAdm()?c:fx.fs.query(c,fx.fs.where('by','==',me.e))),have=new Set(q.docs.map(d=>d.id));let ch=false;

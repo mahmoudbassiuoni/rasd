@@ -1,9 +1,9 @@
 {
- "code": 82,
- "name": "1.4.5",
+ "code": 83,
+ "name": "1.4.6",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4545181,
- "sha256": "0ee6ff4238a82abeafdc42f487cf3d1a0d7a6d56bba2aae4b1a3980bcd06f2c5",
- "notes": "• تصنيفات للملفات العادية بتاعتك، والأدمن يفتح كل تصنيف للناس اللي يختارهم، ولو الكود موجود قبل كده في نفس التصنيف بيترفض. والإصدار بقى 1.4.5",
- "notes_en": "• Your regular files now have their own categories. The admin opens each category to chosen people, and a code already in the same category is refused. The version is now 1.4.5"
+ "size": 4546813,
+ "sha256": "2eec7e8a8a223c7633c475b2f14f02b06dac9b468932dbefc7ff5f70cbbe2732",
+ "notes": "• لما تعمل تصنيف مشترك تقدر تختار مين يشوفه، ومنتقي التصنيف مبقاش يعرض الجامعة والحالة. والإصدار بقى 1.4.6",
+ "notes_en": "• When you make a shared category you can pick who sees it, and the category picker no longer shows the university or status. The version is now 1.4.6"
 }

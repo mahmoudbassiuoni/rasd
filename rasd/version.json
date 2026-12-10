@@ -1,9 +1,9 @@
 {
- "code": 88,
- "name": "1.4.11",
+ "code": 89,
+ "name": "1.4.12",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4549693,
- "sha256": "d0d1191add3a44522fb45183dcd13962e01ad3eee8ec2896f10f79a8d79114e7",
- "notes": "• الضغط المطول على تصنيف في شاشة ملفات المتابعة وتصفح الملفات يفتح قائمة تعديل وحذف على التليفون.",
- "notes_en": "• On the phone, a long press on a category chip in Continue file and Browse files opens Edit and Delete."
+ "size": 4551249,
+ "sha256": "10965e6f40f63c8aaa5a89f066847aa81cfcd16294a9e0940cf5b7c9a77d499c",
+ "notes": "• التصنيف ممكن يتقسم لمادة وليفل وترم وسنة، واسم التصنيف مش محدود بعدد حروف، والتقسيم بيظهر لكل الناس اللي معاك في التصنيف.",
+ "notes_en": "• A category can now be split into subject, level, term and year, its name has no length limit, and the split shows to everyone in the category."
 }

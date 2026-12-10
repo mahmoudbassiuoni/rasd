@@ -1,9 +1,9 @@
 {
- "code": 81,
- "name": "1.4.4",
+ "code": 82,
+ "name": "1.4.5",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4542813,
- "sha256": "ec1c63ffe80b68d9e26a5a68a8274f86064b88933ca88902d2d718f107e8d1d5",
- "notes": "• الرسايل الحمرا بتفضل على الشاشة لحد ما تقفلها. ولو الكود موجود قبل كده في الشيت المشترك بيظهر لك اختيار: تعديل، أو حذف، أو سيبها زي ما هي. والإصدار بقى 1.4.4",
- "notes_en": "• Red messages stay on the screen until you close them. If a grade code already exists in the shared sheet, you can choose to edit it, delete it, or keep it as it is. The version is now 1.4.4"
+ "size": 4545181,
+ "sha256": "0ee6ff4238a82abeafdc42f487cf3d1a0d7a6d56bba2aae4b1a3980bcd06f2c5",
+ "notes": "• تصنيفات للملفات العادية بتاعتك، والأدمن يفتح كل تصنيف للناس اللي يختارهم، ولو الكود موجود قبل كده في نفس التصنيف بيترفض. والإصدار بقى 1.4.5",
+ "notes_en": "• Your regular files now have their own categories. The admin opens each category to chosen people, and a code already in the same category is refused. The version is now 1.4.5"
 }

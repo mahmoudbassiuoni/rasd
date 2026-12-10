@@ -872,7 +872,7 @@ function catSheet(){sheet(`<h2>${t('newCat')}</h2><div class="sb"><label for="cn
   const go=()=>{const id=addCat($('#cnIn2').value,CAT_UNI[0],CAT_ST[0],peopleOf('cwho2'));if(!id)return;curCat=id;closeSheet();render()};$('#ok').onclick=go;$('#cnIn2').onkeydown=e=>{if(e.key==='Enter')go()}}
 function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.map(c=>c.shared?`<div class="crow" data-crow="${esc(c.id)}"><i style="background:${c.color}"></i><input class="f" data-cn="${esc(c.id)}" value="${esc(c.name)}" maxlength="40"${isAdm()?'':' readonly'}><small class="csh">${t('fcShared')}</small><button class="ib eb" data-cedit="${esc(c.id)}" aria-label="${t('catEdit')}" title="${t('catEdit')}">${ic('edit')}</button>${isAdm()?`<button class="ib xb" data-cdels="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button>`:'<span class="cph"></span>'}</div>`:`<div class="crow" data-crow="${esc(c.id)}"><i style="background:${c.color}"></i><input class="f" data-cn="${esc(c.id)}" value="${esc(c.name)}" maxlength="40"><small class="csh"></small><span class="cph"></span><button class="ib xb" data-cdel="${esc(c.id)}" aria-label="${t('del')}">${ic('x')}</button></div>`).join('')}
   <div class="acts"><button class="btn pri" id="ok">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
-  $('#sheet').addEventListener('click',e=>{const ed=e.target.closest('[data-cedit]');if(ed)return catEdit(ed.dataset.cedit);const ds=e.target.closest('[data-cdels]');if(ds)return delShared(ds.dataset.cdels);const b=e.target.closest('[data-cdel]');if(!b)return;const c=D.cats.find(x=>x.id===b.dataset.cdel);confirmBox(t('delCatQ',{n:esc(c.name)}),t('del'),()=>{D.cats=D.cats.filter(x=>x!==c);D.files.forEach(f=>{if(f.cat===c.id)f.cat=null});if(curCat===c.id)curCat='all';save();render();toast(t('deleted'))})});
+  if(!$('#sheet').dataset.catClick){$('#sheet').dataset.catClick=1;$('#sheet').addEventListener('click',e=>{const ed=e.target.closest('[data-cedit]');if(ed)return catEdit(ed.dataset.cedit);const ds=e.target.closest('[data-cdels]');if(ds)return delShared(ds.dataset.cdels);const b=e.target.closest('[data-cdel]');if(!b)return;const c=D.cats.find(x=>x.id===b.dataset.cdel);confirmBox(t('delCatQ',{n:esc(c.name)}),t('del'),()=>{D.cats=D.cats.filter(x=>x!==c);D.files.forEach(f=>{if(f.cat===c.id)f.cat=null});if(curCat===c.id)curCat='all';save();render();toast(t('deleted'))})})};
   catLongPress();
   $('#ok').onclick=()=>{const ins=[...document.querySelectorAll('[data-cn]')].map(i=>({c:D.cats.find(x=>x.id===i.dataset.cn),v:i.value.trim()})).filter(r=>r.c);
     /* an empty shared name gets the edit window's message; a name used by another category is refused for every row (two shared names that both stay unchanged are left alone) */
@@ -885,13 +885,15 @@ function manCats(){sheet(`<h2>${t('manageCats')}</h2><div class="sb">${D.cats.ma
    Edit presses the row's pencil (or focuses the name box for a local category); Delete presses the row's X,
    so both take the same path as a tap. The X is only on the row for an admin on a shared category, as before.
    A long press never also acts as a tap: the click that ends it is dropped. A normal tap is unchanged. */
-const CAT_LP_MS=500;
-function catLongPress(){const sb=document.querySelector('#sheet .sb');if(!sb)return;let tm=0,sx=0,sy=0,fired=false;
+const CAT_LP_MS=500,CAT_LP_SLOP=24;
+function catLongPress(){const sb=document.querySelector('#sheet .sb');if(!sb)return;let tm=0,sx=0,sy=0,t0=0,fired=false;
   const stop=()=>{clearTimeout(tm);tm=0};
-  sb.addEventListener('pointerdown',e=>{fired=false;stop();if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
-    if(e.button>0)return;const r=e.target.closest('.crow[data-crow]');if(!r)return;sx=e.clientX;sy=e.clientY;tm=setTimeout(()=>{tm=0;fired=true;catMenu(r)},CAT_LP_MS)});
-  sb.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
-  sb.addEventListener('pointerup',stop);sb.addEventListener('pointercancel',stop);
+  sb.addEventListener('pointerdown',e=>{fired=false;stop();t0=0;if(!e.target.closest('.lpm'))sb.querySelectorAll('.lpm').forEach(m=>m.remove());
+    if(e.button>0)return;const r=e.target.closest('.crow[data-crow]');if(!r)return;sx=e.clientX;sy=e.clientY;t0=Date.now();tm=setTimeout(()=>{tm=0;fired=true;catMenu(r)},CAT_LP_MS)});
+  sb.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>CAT_LP_SLOP)stop()});
+  /* a press that lasted past the menu time is a long press even if the finger drifted or the menu did not open: its release click is dropped */
+  const end=()=>{if(t0&&Date.now()-t0>=CAT_LP_MS)fired=true;t0=0;stop()};
+  sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end);
   sb.addEventListener('contextmenu',e=>{if(e.target.closest('.crow[data-crow]'))e.preventDefault()});
   sb.addEventListener('click',e=>{if(!fired)return;fired=false;e.preventDefault();e.stopImmediatePropagation()},true)}
 function catMenu(r){sbClearMenus();const c=D.cats.find(x=>x.id===r.dataset.crow);if(!c)return;

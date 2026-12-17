@@ -1,9 +1,9 @@
 {
- "code": 89,
- "name": "1.4.12",
- "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4551249,
- "sha256": "10965e6f40f63c8aaa5a89f066847aa81cfcd16294a9e0940cf5b7c9a77d499c",
- "notes": "• التصنيف ممكن يتقسم لمادة وليفل وترم وسنة، واسم التصنيف مش محدود بعدد حروف، والتقسيم بيظهر لكل الناس اللي معاك في التصنيف.",
- "notes_en": "• A category can now be split into subject, level, term and year, its name has no length limit, and the split shows to everyone in the category."
+ "code": 90,
+ "name": "1.4.13",
+ "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.13/rasd.apk",
+ "size": 4551185,
+ "sha256": "c5e413dbab281bde7db539d064acddd4636329fa3f0069f30bac1e45cdf18b29",
+ "notes": "• تحسينات في الأمان والتحديثات، وأسماء التصنيفات الطويلة بقت بتتحفظ صح.",
+ "notes_en": "• Security and update improvements, and long category names now save correctly."
 }

@@ -100,7 +100,7 @@
     match /rasd_fcats/{id} {
       allow read: if rasdOwner() || (rasdOk() && rasdMe() in resource.data.who);
       allow create, update: if rasdOwner() && request.resource.data.keys().hasOnly(['name', 'uni', 'st', 'who', 'by', 'at', 'parts'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200
         && request.resource.data.uni in ['KNU', 'KFS'] && request.resource.data.st in ['emp', 'late', 'nr']
         && request.resource.data.who is list && request.resource.data.who.size() <= 50
         && (!('parts' in request.resource.data) || (request.resource.data.parts is map

@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   pages: write
+  id-token: write   # keyless sign-in to Google Cloud for the update push
 concurrency:
   group: rasd-build
   cancel-in-progress: false
@@ -98,12 +99,25 @@ jobs:
           # pushes made by this workflow don't start a Pages build on their own
           curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/pages/builds || true
+      - name: Sign in to Google Cloud without a key
+        id: gcp
+        if: steps.sec.outputs.ok == 'true'
+        continue-on-error: true   # if it fails, the steps below fall back to the old key secret
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/539562884900/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: app-push@daftari-515600.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/datastore
+          create_credentials_file: false
       - name: Send update push
         if: steps.sec.outputs.ok == 'true'
         env:
           FCM_SA: ${{ secrets.FCM_SA }}
+          GCP_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          GCP_PROJECT: daftari-515600
         run: |
-          if [ -z "$FCM_SA" ]; then echo "FCM_SA not set — skipping"; exit 0; fi
+          if [ -z "$GCP_TOKEN$FCM_SA" ]; then echo "FCM_SA not set — skipping"; exit 0; fi
           pip install -q google-auth requests
           python3 - <<'PY'
           import json, os, time, requests
@@ -122,9 +136,12 @@ jobs:
               time.sleep(4)
           else:
               raise SystemExit('site did not update in time — no push sent')
-          sa = json.loads(os.environ['FCM_SA'])
-          cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/firebase.messaging'])
-          cred.refresh(Request())
+          if os.environ.get('GCP_TOKEN'):   # keyless sign-in (Workload Identity Federation)
+              pid = os.environ['GCP_PROJECT']; token = os.environ['GCP_TOKEN']; print('auth: keyless')
+          else:                             # old way: service-account key in the FCM_SA secret
+              sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
+              cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/firebase.messaging'])
+              cred.refresh(Request()); token = cred.token; print('auth: key secret')
           notes = v['notes'].replace('• ', '').strip() or 'افتح رصد ونزّل التحديث'
           # notification payload: Android shows it right away even if the app is closed (like Daftari)
           msg = {'message': {'topic': 'rasd-updates',
@@ -134,7 +151,7 @@ jobs:
                  'android': {'priority': 'high', 'notification': {'channel_id': 'rasd_updates', 'color': '#2F6BFF', 'icon': 'ic_stat',
                                                                'image': 'https://mahmoudbassiuoni.github.io/rasd/update-banner.png',
                                                                'notification_priority': 'PRIORITY_HIGH'}}}}
-          r = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % sa['project_id'],
-                            headers={'Authorization': 'Bearer ' + cred.token}, json=msg, timeout=30)
+          r = requests.post('https://fcm.googleapis.com/v1/projects/%s/messages:send' % pid,
+                            headers={'Authorization': 'Bearer ' + token}, json=msg, timeout=30)
           print(r.status_code, r.text[:200]); r.raise_for_status()
           PY

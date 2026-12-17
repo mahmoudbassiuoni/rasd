@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  id-token: write   # keyless sign-in to Google Cloud
 concurrency:
   group: rasd-reqs
   cancel-in-progress: false
@@ -18,19 +19,34 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+      - name: Sign in to Google Cloud without a key
+        id: gcp
+        continue-on-error: true   # if it fails, the steps below fall back to the old key secret
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/539562884900/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: app-push@daftari-515600.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/datastore
+          create_credentials_file: false
       - name: Check new requests and notify
         env:
           FCM_SA: ${{ secrets.FCM_SA }}
+          GCP_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          GCP_PROJECT: daftari-515600
         run: |
-          if [ -z "$FCM_SA" ]; then echo "FCM_SA not set"; exit 0; fi
+          if [ -z "$GCP_TOKEN$FCM_SA" ]; then echo "FCM_SA not set"; exit 0; fi
           pip install -q google-auth requests
           python3 - <<'PY'
           import json, os, requests
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
-          sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
-          cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/firebase.messaging'])
-          cred.refresh(Request()); H = {'Authorization': 'Bearer ' + cred.token}
+          if os.environ.get('GCP_TOKEN'):   # keyless sign-in (Workload Identity Federation)
+              pid = os.environ['GCP_PROJECT']; H = {'Authorization': 'Bearer ' + os.environ['GCP_TOKEN']}; print('auth: keyless')
+          else:                             # old way: service-account key in the FCM_SA secret
+              sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
+              cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/firebase.messaging'])
+              cred.refresh(Request()); H = {'Authorization': 'Bearer ' + cred.token}; print('auth: key secret')
           base = 'https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents' % pid
           r = requests.get(base + '/rasd_reqs?pageSize=200', headers=H, timeout=30)
           print('list', r.status_code); r.raise_for_status()
@@ -53,15 +69,20 @@ jobs:
       - name: Copy the allowed-users list to rasd-access.json
         env:
           FCM_SA: ${{ secrets.FCM_SA }}
+          GCP_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          GCP_PROJECT: daftari-515600
         run: |
-          if [ -z "$FCM_SA" ]; then exit 0; fi
+          if [ -z "$GCP_TOKEN$FCM_SA" ]; then exit 0; fi
           python3 - <<'PY'
           import json, os, hashlib, requests
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
-          sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
-          cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/datastore'])
-          cred.refresh(Request()); H = {'Authorization': 'Bearer ' + cred.token}
+          if os.environ.get('GCP_TOKEN'):   # keyless sign-in (Workload Identity Federation)
+              pid = os.environ['GCP_PROJECT']; H = {'Authorization': 'Bearer ' + os.environ['GCP_TOKEN']}; print('auth: keyless')
+          else:                             # old way: service-account key in the FCM_SA secret
+              sa = json.loads(os.environ['FCM_SA']); pid = sa['project_id']
+              cred = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/datastore'])
+              cred.refresh(Request()); H = {'Authorization': 'Bearer ' + cred.token}; print('auth: key secret')
           base = 'https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents' % pid
           r = requests.get(base + '/rasd_users?pageSize=300', headers=H, timeout=30); r.raise_for_status()
           users = {}

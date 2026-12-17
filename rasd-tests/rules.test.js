@@ -1,0 +1,127 @@
+// Shared-category duplicate rule, server side: the Firestore rules for rasd_fcats and rasd_fcodes,
+// run in the Firestore emulator (npm run test:rules starts it). A claim document holds one code of
+// one shared category; only people on the category's list may read or take claims, nobody may take
+// over another person's claim, and only the claim's own file may change it.
+'use strict';
+const test = require('node:test');
+const { before, after, beforeEach } = test;
+const assert = require('node:assert/strict');
+const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+const { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, collection, query, where, getDocs } = require('firebase/firestore');
+const { joined, ownerEmail } = require('./lib/rules');
+require('firebase/firestore').setLogLevel('silent');
+
+const OWNER = ownerEmail();
+const A = 'member.a@example.com', B = 'member.b@example.com';
+const C = 'not.on.list@example.com';     // allowed in the app, not on the category's list
+const X = 'not.allowed@example.com';     // on the list, but not allowed in the app
+const R = 'removed@example.com';         // was on the list, then removed
+
+let env;
+const as = (email, verified = true) => env.authenticatedContext(email.replace(/\W/g, '_'), { email, email_verified: verified }).firestore();
+
+// a claim exactly as the app writes it (fcMeta + server time)
+const claim = (by, fid, extra = {}) => ({
+  cat: 'cat1', code: '2023001', k: 'CW1', uni: 'KNU', st: '', fid, name: 'CW1 KNU Sec 1,2',
+  by, ta: 'TA', hall: '', sec: '1,2', at: serverTimestamp(), ...extra,
+});
+const KEY = 'cat1%7C2023001%7CCW1%7CKNU%7C';
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'rasd-rules-test',
+    firestore: { rules: joined(), host: '127.0.0.1', port: 8085 },
+  });
+});
+after(async () => { if (env) await env.cleanup(); });
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    for (const e of [A, B, C, R]) await setDoc(doc(db, 'rasd_users', e), { e });
+    await setDoc(doc(db, 'rasd_fcats', 'cat1'), { name: 'Physics', uni: 'KNU', st: 'emp', who: [A, B, X], by: OWNER, at: Timestamp.now() });
+    await setDoc(doc(db, 'rasd_fcats', 'cat2'), { name: 'Math', uni: 'KNU', st: 'emp', who: [C], by: OWNER, at: Timestamp.now() });
+    // R's old claim, written while R was still on the list
+    await setDoc(doc(db, 'rasd_fcodes', 'old_r'), { ...claim(R, 'fileR'), code: '999', at: Timestamp.now() });
+  });
+});
+
+test('a member takes a free code', async () => {
+  await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA')));
+});
+
+test('another member sees who holds the code but cannot take it over', async () => {
+  await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
+  const snap = await assertSucceeds(getDoc(doc(as(B), 'rasd_fcodes', KEY)));
+  assert.equal(snap.data().by, A);
+  await assertFails(setDoc(doc(as(B), 'rasd_fcodes', KEY), claim(B, 'fileB')));
+  await assertFails(updateDoc(doc(as(B), 'rasd_fcodes', KEY), { fid: 'fileB', by: B, at: serverTimestamp() }));
+  await assertFails(deleteDoc(doc(as(B), 'rasd_fcodes', KEY)));
+});
+
+test('the holder may re-save the claim from the same file only', async () => {
+  await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
+  await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA', { name: 'CW1 KNU Sec 3,4', sec: '3,4' })));
+  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA2')));
+  await assertSucceeds(deleteDoc(doc(as(A), 'rasd_fcodes', KEY)));
+});
+
+test('a claim must be in the writer\'s own name, with the server time and the app\'s fields only', async () => {
+  const db = as(A);
+  await assertFails(setDoc(doc(db, 'rasd_fcodes', KEY), claim(B, 'fileA')));
+  await assertFails(setDoc(doc(db, 'rasd_fcodes', KEY), claim(A, 'fileA', { at: Timestamp.now() })));
+  await assertFails(setDoc(doc(db, 'rasd_fcodes', KEY), claim(A, 'fileA', { extra: 1 })));
+  await assertFails(setDoc(doc(db, 'rasd_fcodes', KEY), claim(A, 'fileA', { code: 'x'.repeat(301) })));
+});
+
+test('someone not on the category\'s list can neither read nor take its codes', async () => {
+  await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
+  await assertFails(getDoc(doc(as(C), 'rasd_fcodes', KEY)));
+  await assertFails(setDoc(doc(as(C), 'rasd_fcodes', 'c_key'), claim(C, 'fileC')));
+  await assertFails(getDoc(doc(as(C), 'rasd_fcats', 'cat1')));
+  await assertFails(getDocs(query(collection(as(C), 'rasd_fcodes'), where('cat', '==', 'cat1'))));
+});
+
+test('being on the list is not enough without app access, or with an unverified email', async () => {
+  await assertFails(setDoc(doc(as(X), 'rasd_fcodes', KEY), claim(X, 'fileX')));
+  await assertFails(getDoc(doc(as(X), 'rasd_fcats', 'cat1')));
+  await assertFails(setDoc(doc(as(A, false), 'rasd_fcodes', KEY), claim(A, 'fileA')));
+});
+
+test('members read only the shared categories they are listed on', async () => {
+  await assertSucceeds(getDoc(doc(as(A), 'rasd_fcats', 'cat1')));
+  await assertFails(getDoc(doc(as(A), 'rasd_fcats', 'cat2')));
+  await assertSucceeds(getDocs(query(collection(as(A), 'rasd_fcats'), where('who', 'array-contains', A))));
+  await assertFails(setDoc(doc(as(A), 'rasd_fcats', 'cat3'), { name: 'n', uni: 'KNU', st: 'emp', who: [A], by: A, at: serverTimestamp() }));
+});
+
+test('a removed member loses the category and cannot take codes; may still free an old claim', async () => {
+  await assertFails(getDoc(doc(as(R), 'rasd_fcats', 'cat1')));
+  await assertFails(setDoc(doc(as(R), 'rasd_fcodes', KEY), claim(R, 'fileR')));
+  await assertFails(getDoc(doc(as(R), 'rasd_fcodes', 'old_r')));
+  await assertSucceeds(deleteDoc(doc(as(R), 'rasd_fcodes', 'old_r')));
+});
+
+test('a removed member\'s old claim still blocks that code for the others (current behaviour)', async () => {
+  // The rules keep a claim until its holder or the admin deletes it. If R's files should stop
+  // counting once R is removed, the admin (or the app) has to delete R's claims.
+  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', 'old_r'), { ...claim(A, 'fileA'), code: '999' }));
+  await assertSucceeds(deleteDoc(doc(as(OWNER), 'rasd_fcodes', 'old_r')));
+  await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', 'old_r'), { ...claim(A, 'fileA'), code: '999' }));
+});
+
+test('the admin manages categories and can clear any claim', async () => {
+  const db = as(OWNER);
+  await assertSucceeds(setDoc(doc(db, 'rasd_fcats', 'cat1'), { name: 'Physics', uni: 'KNU', st: 'emp', who: [A], by: OWNER, at: serverTimestamp() }));
+  await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
+  await assertSucceeds(getDoc(doc(db, 'rasd_fcodes', KEY)));
+  await assertSucceeds(deleteDoc(doc(db, 'rasd_fcodes', KEY)));
+});
+
+test('removing a member from the list takes effect at once', async () => {
+  await assertSucceeds(setDoc(doc(as(B), 'rasd_fcodes', 'b_key'), claim(B, 'fileB')));
+  await setDoc(doc(as(OWNER), 'rasd_fcats', 'cat1'), { name: 'Physics', uni: 'KNU', st: 'emp', who: [A], by: OWNER, at: serverTimestamp() });
+  await assertFails(setDoc(doc(as(B), 'rasd_fcodes', 'b_key2'), claim(B, 'fileB')));
+  await assertFails(getDoc(doc(as(B), 'rasd_fcodes', 'b_key')));
+});

@@ -1,0 +1,37 @@
+# Tests the shared-category duplicate rule on every change to Rasd's app code, the Firestore
+# rules or the tests: the app's own matching code (taken from index.html) and the Firestore
+# rules in the emulator. Needs no secrets and publishes nothing.
+name: Test Rasd duplicate rule
+on:
+  pull_request:
+    paths: ['rasd-src/android-app/app/src/main/assets/www/index.html', 'firebase/**', 'rasd-tests/**', '.github/workflows/rasd-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rasd-tests
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: rasd-tests/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('rasd-tests/package-lock.json') }}
+      - run: npm ci --no-audit --no-fund
+      - name: App code (3-part name match)
+        run: npm run test:client
+      - name: Firestore rules (emulator)
+        run: npm run test:rules

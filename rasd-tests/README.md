@@ -1,0 +1,19 @@
+# Rasd tests
+
+Tests for the shared-category duplicate rule: in a shared category, a code recorded in one
+file can't be recorded in another file whose name has the same first 3 parts (CW1, KNU,
+status word); the section and later parts don't count.
+
+- `client.test.js` runs the app's real functions, taken from
+  `rasd-src/android-app/app/src/main/assets/www/index.html` (nothing is copied).
+- `rules.test.js` runs `firebase/rasd.rules`, joined into `firestore.rules` the same way the
+  deploy workflow does, in the Firestore emulator.
+
+Run locally (Node 22 and Java 21):
+
+    cd rasd-tests
+    npm ci
+    npm test
+
+On GitHub they run on every pull request that touches the app's web code, the rules or these
+tests (`.github/workflows/rasd-tests.yml`). Nothing here is built into the app or published.

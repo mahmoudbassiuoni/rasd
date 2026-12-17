@@ -10,7 +10,7 @@ public class Push extends FirebaseMessagingService {
     @Override
     public void onMessageReceived(RemoteMessage m) {
         Map<String, String> d = m.getData();
-        if ("1".equals(d.get("req"))) { showReq(d.get("e"), "web".equals(d.get("k"))); return; }
+        if ("1".equals(d.get("req"))) { showReq(this, d.get("e"), "web".equals(d.get("k"))); return; }
         String name = d.containsKey("name") ? d.get("name") : "";
         String notes = d.get("notes");
         if (notes == null) notes = "";
@@ -26,21 +26,23 @@ public class Push extends FirebaseMessagingService {
         }
     }
 
+    /** "New access request" notification: from the push (app closed), or from the app itself the moment
+     *  its live list sees a request while the app is in the background (MainActivity bridge reqNotify). */
     @SuppressWarnings("deprecation")
-    void showReq(String email, boolean web) {
+    static void showReq(android.content.Context c, String email, boolean web) {
         try {
-            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+            if (android.os.Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
             boolean ar = UpdJob.ar();
             if (android.os.Build.VERSION.SDK_INT >= 26)
                 nm.createNotificationChannel(new android.app.NotificationChannel("rasd_reqs", ar ? "طلبات الدخول" : "Access requests", android.app.NotificationManager.IMPORTANCE_HIGH));
             String title = ar ? "طلب دخول جديد" : "New access request";
             String text = (email == null ? "" : email) + (ar ? (web ? " عاوز يشوف صفحة الملفات" : " عاوز يدخل التطبيق") : (web ? " wants to see the files page" : " wants to use the app"));
-            android.content.Intent it = new android.content.Intent(this, MainActivity.class).putExtra("reqs", true)
+            android.content.Intent it = new android.content.Intent(c, MainActivity.class).putExtra("reqs", true)
                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 7, it, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
-            android.app.Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(this, "rasd_reqs") : new android.app.Notification.Builder(this);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(c, 7, it, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+            android.app.Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(c, "rasd_reqs") : new android.app.Notification.Builder(c);
             b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
                     .setStyle(new android.app.Notification.BigTextStyle().bigText(text))
                     .setColor(0xFF2F6BFF).setAutoCancel(true).setContentIntent(pi);

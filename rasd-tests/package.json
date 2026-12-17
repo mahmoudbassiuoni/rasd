@@ -1,9 +1,9 @@
 {
   "name": "rasd-tests",
-  "description": "Tests for Rasd's shared-category duplicate rule (app code + Firestore rules)",
+  "description": "Tests for Rasd's shared-category duplicate rule and access-request alerts (app code + Firestore rules)",
   "scripts": {
-    "test:client": "node --test client.test.js",
-    "test:rules": "firebase emulators:exec --only firestore --project rasd-rules-test \"node --test rules.test.js\"",
+    "test:client": "node --test client.test.js reqs.client.test.js",
+    "test:rules": "firebase emulators:exec --only firestore --project rasd-rules-test \"node --test --test-concurrency=1 rules.test.js reqs.rules.test.js\"",
     "test": "npm run test:client && npm run test:rules"
   },
   "devDependencies": {

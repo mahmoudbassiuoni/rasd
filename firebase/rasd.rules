@@ -63,6 +63,11 @@
         && request.resource.data.k in ['app', 'web']
         && id == request.resource.data.k + '_' + rasdMe()
         && request.resource.data.keys().hasOnly(['e', 'k', 'at', 'notified']);
+      // the admin's app marks a request it has already shown, so the alert job does not send it again;
+      // it may set "notified" to true and change nothing else
+      allow update: if rasdOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notified'])
+        && request.resource.data.notified == true;
     }
     match /rasd_secs/{id} {
       allow read: if rasdOwner() || rasdOk();

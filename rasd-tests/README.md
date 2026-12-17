@@ -1,5 +1,8 @@
 # Rasd tests
 
+Also: `reqs.client.test.js` and `reqs.rules.test.js` test the access-request alerts (how the
+admin's app shows a new request, and that only the admin may mark one "notified").
+
 Tests for the shared-category duplicate rule: in a shared category, a code one member recorded
 can't be recorded by another member in a file whose name has the same first 3 parts (CW1, KNU,
 status word); the section and later parts don't count. The same person may use the code in

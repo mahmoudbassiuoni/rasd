@@ -807,6 +807,10 @@ public class MainActivity extends Activity {
             } catch (Throwable t) { /* Firebase not set up */ }
         }
 
+        /** a new access request seen live by the app while it is in the background (admin only) */
+        @JavascriptInterface
+        public void reqNotify(String email, boolean web) { Push.showReq(MainActivity.this, email, web); }
+
         @JavascriptInterface
         public void shareAdd(String name, String b64) { MainActivity.this.shareAdd(name, b64); }
 

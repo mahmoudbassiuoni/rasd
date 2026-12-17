@@ -2052,8 +2052,21 @@ async function vDel(id){try{const fx=await fbUser();await fx.fs.deleteDoc(fx.fs.
 let reqUnsub=null;const reqSeen=new Set(LS.get('rasd_rqseen')||[]);
 async function reqWatch(){if(!isAdm()||reqUnsub)return;try{const fx=await fbUser();reqUnsub=fx.fs.onSnapshot(fx.fs.collection(fx.db,'rasd_reqs'),sn=>{
   rList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));reqN=rList.length;
-  const nw=rList.find(r=>!reqSeen.has(r.id+'|'+(r.at||0)));if(nw&&!$('#veil').classList.contains('on')&&!scanning)reqPop(nw);
+  reqCheck();
   if(view==='users'||view==='settings')render()},()=>{reqUnsub=null})}catch(e){}}
+// how to show one access request the moment it arrives: 'pop' = the sheet (the app is in front and free),
+// 'note' = a phone notification (the app is in the background, or a sheet or the camera is open), '' = nothing
+// (already shown on this phone, or already announced by the push while the app was away: it pops when the app comes back)
+function reqHow(r,seen,hidden,busy){if(seen.has(r.id+'|'+(r.at||0)))return '';if(hidden&&r.notified===true)return '';return hidden||busy?'note':'pop'}
+// every request shown here is marked "notified", so the alert job on GitHub does not send it again hours later
+// in front, one sheet at a time: the others wait for the next change, as before (the requests list shows them all)
+function reqCheck(){if(!rList||!isAdm())return;const busy=$('#veil').classList.contains('on')||scanning;let popped=false,ch=false;
+  for(const r of rList){const h=reqHow(r,reqSeen,document.hidden,busy);if(!h||(h==='pop'&&popped))continue;
+    if(h==='pop'){reqPop(r);popped=true}else{reqSeen.add(r.id+'|'+(r.at||0));ch=true;try{RasdNative.reqNotify(r.e||'',r.k==='web')}catch(e){}}
+    if(r.notified!==true)reqMark(r)}
+  if(ch)LS.set('rasd_rqseen',[...reqSeen].slice(-200))}
+async function reqMark(r){r.notified=true;try{const fx=await fbUser();await fx.fs.updateDoc(fx.fs.doc(fx.db,'rasd_reqs',r.id),{notified:true})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!appOn||!isAdm())return;if(!reqUnsub)reqWatch();else reqCheck()});
 function reqPop(r){reqSeen.add(r.id+'|'+(r.at||0));LS.set('rasd_rqseen',[...reqSeen].slice(-200));try{RasdNative.vibrate(40)}catch(e){}
   sheet(`<h2>🔔 ${t('rqPopT')}</h2><div class="sb"><div class="rowi" style="padding:12px 0;border:0"><span class="aic ua" style="background:linear-gradient(${r.k==='web'?'#3fd6c3,#0f9488':'#ffc145,#ef8a00'})">${ic(r.k==='web'?'cloud':'user')}</span><div class="g"><h3 dir="ltr" style="text-align:start;word-break:break-all">${esc(r.e)}</h3><div class="meta">${r.k==='web'?t('rqWeb'):t('rqApp')}</div></div></div>
   <div class="acts"><button class="btn pri" data-rqy="${esc(r.id)}">${ic('check')} ${t('rqOkB')}</button><button class="btn bad" data-rqn="${esc(r.id)}">${ic('x')} ${t('rqNoB')}</button></div><button class="btn full" style="margin-top:8px" data-act="close">${t('rqLater')}</button></div>`)}

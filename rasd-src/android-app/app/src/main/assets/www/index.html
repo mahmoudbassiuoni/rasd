@@ -1241,7 +1241,9 @@ function delFile(f){confirmBox(t('delFileQ',{n:esc(f.name)}),t('delFile'),()=>{i
    A code can sit in one file per shared category and name group: the first 3 parts of the file name
    (kind with its number like CW1, university, status). The section part doesn't count, so
    "CW1 KNU Sec 1,2" and "CW1 KNU Sec 3,4" share codes, while CW1/CW2, KNU/KFS or Late/on time don't.
-   A name outside the template is its own group (the whole name, case and extra spaces ignored). */
+   A name outside the template is its own group (the whole name, case and extra spaces ignored).
+   The block is only between different people: the same person may have the code in two of his own files,
+   and a code held by someone who was taken off the category's list blocks nobody (it can be taken over). */
 const fcOn=cid=>{const c=cid&&D.cats.find(x=>x.id===cid);return !!(c&&c.shared)};
 function fcGrp(name){const x=nmMatch(name);return x?{k:x.k+x.n,u:x.u,lw:x.lw,g:x.k+x.n+'|'+x.u+'|'+x.lw}:{k:'',u:'',lw:'',g:'~'+String(name||'').trim().replace(/\s+/g,' ').toLowerCase()}}
 function fcKeyOf(cid,code,name){return shId([cid,code,fcGrp(name).g].join('|'))}
@@ -1249,7 +1251,15 @@ function fcKeyOf(cid,code,name){return shId([cid,code,fcGrp(name).g].join('|'))}
 function fcKeyOld(cid,code,name){const c=D.cats.find(x=>x.id===cid)||{},p=pName(name)||{};return shId([cid,code,p.k||'',c.uni||'',c.st||''].join('|'))}
 function fcCodes(f){return [...new Set(f.records.filter(r=>!r.nm).map(r=>r.code))]}
 function fcMeta(f,cid,name,code){const g=fcGrp(name),p=pName(name)||{},me=accMe();return {cat:cid,code,k:g.k,uni:g.u,st:g.lw,fid:f.id,name,by:me.e,ta:profGet().ta||'',hall:f.hall||'',sec:p.sec||''}}
-async function fcTake(fx,key,meta){const ref=fx.fs.doc(fx.db,'rasd_fcodes',key);return fx.fs.runTransaction(fx.db,async tx=>{const d=await tx.get(ref);if(d.exists()&&d.data().fid!==meta.fid)return {dup:d.data()};tx.set(ref,{...meta,at:fx.fs.serverTimestamp()});return {ok:1}})}
+/* x is held by me (any of my files) */
+const fcSame=x=>String(x&&x.by||'').toLowerCase()===String((accMe()||{}).e||'').toLowerCase();
+/* the holder of x still counts: he is on the category's list, or he is the admin. An unknown category counts (safe side) */
+async function fcHeld(x){const c=D.cats.find(y=>y.id===x.cat),by=String(x.by||'').toLowerCase();if(!c||!Array.isArray(c.who))return true;
+  if(c.who.some(e=>String(e).toLowerCase()===by))return true;return (await sha(by))===ADM}
+/* does the claim x stop file fid from recording its code? */
+async function fcBlocks(x,fid){return !!x&&x.fid!==fid&&!fcSame(x)&&await fcHeld(x)}
+/* my other file holding the key is left as it is (no write); a removed member's claim is taken over */
+async function fcTake(fx,key,meta){const ref=fx.fs.doc(fx.db,'rasd_fcodes',key);return fx.fs.runTransaction(fx.db,async tx=>{const d=await tx.get(ref);if(d.exists()&&d.data().fid!==meta.fid){const x=d.data();if(fcSame(x))return {ok:1,mine:1};if(await fcHeld(x))return {dup:x}}tx.set(ref,{...meta,at:fx.fs.serverTimestamp()});return {ok:1}})}
 /* claims every code of f; returns {dups:[{c,x}]} or {net:1}. A code another file holds is left out of the claims and listed */
 async function fcClaimAll(f){let fx;try{fx=await fbUser()}catch(e){return {net:1}}const dups=[];
   for(const c of fcCodes(f)){let r;try{r=await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){return {net:1}}if(!r.ok)dups.push({c,x:r.dup})}
@@ -1270,7 +1280,7 @@ async function fcLoad(){if(!accMe())return;try{const fx=await fbUser(),col=fx.fs
      (and are freed with their codes), so members still on an older version keep their old check */
   if(LS.get('rasd_fckv')!==2&&D.set.mode!=='sn'){let ok=true;for(const f of D.files){if(!fcOn(f.cat))continue;for(const c of fcCodes(f)){try{await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){ok=false}}}if(ok)LS.set('rasd_fckv',2)}
   if(ch){save();if(view==='browse')render()}}catch(e){}}
-async function fcSeen(f,code){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',fcKeyOf(f.cat,code,f.name)));if(d.exists()&&d.data().fid!==f.id){beep(true);if(scanning)flash('dup');fcDupBox(code,d.data());return false}return true}catch(e){toast(t('fcNeedNet'),'bad');return false}}
+async function fcSeen(f,code){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',fcKeyOf(f.cat,code,f.name)));if(d.exists()&&await fcBlocks(d.data(),f.id)){beep(true);if(scanning)flash('dup');fcDupBox(code,d.data());return false}return true}catch(e){toast(t('fcNeedNet'),'bad');return false}}
 async function fcClaim(f,rec){const fail=r=>{if(!D.files.includes(f))return;f.records=f.records.filter(x=>x!==rec);save();render();updScan();if(r&&r.dup)fcDupBox(rec.code,r.dup);else toast(t('fcNeedNet'),'bad')};
   try{const fx=await fbUser(),r=await fcTake(fx,fcKeyOf(f.cat,rec.code,f.name),fcMeta(f,f.cat,f.name,rec.code));if(!r.ok)fail(r)}catch(e){fail(null)}}
 function fcFreeKey(key,fid){(async()=>{try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_fcodes',key);const d=await fx.fs.getDoc(ref);if(d.exists()&&d.data().fid===fid){await fx.fs.deleteDoc(ref);await fcHand(fx,key,fid)}}catch(e){const q=LS.get('rasd_fcfree')||[];if(!q.some(p=>p.key===key&&p.fid===fid))LS.set('rasd_fcfree',[...q,{key,fid}])}})()}
@@ -1280,7 +1290,7 @@ async function fcMove(f,cid,name){const was=fcOn(f.cat),now=fcOn(cid),cs=fcCodes
   const oldK=was?cs.map(c=>fcKeyOf(f.cat,c,f.name)):[],newK=now?cs.map(c=>fcKeyOf(cid,c,name)):[];
   if(!oldK.length&&!newK.length)return null;
   if(oldK.length===newK.length&&oldK.every((k,i)=>k===newK[i]))return null;
-  let fx;try{fx=await fbUser();for(const k of newK){const d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',k));if(d.exists()&&d.data().fid!==f.id)return {dup:d.data()}}}catch(e){return {net:1}}
+  let fx;try{fx=await fbUser();for(const k of newK){const d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',k));if(d.exists()&&await fcBlocks(d.data(),f.id))return {dup:d.data()}}}catch(e){return {net:1}}
   for(const k of oldK)if(!newK.includes(k))fcFreeKey(k,f.id);
   if(was)for(const c of cs){const o=fcKeyOld(f.cat,c,f.name);if(!newK.includes(o))fcFreeKey(o,f.id)}
   for(let i=0;i<newK.length;i++){let r;try{r=await fcTake(fx,newK[i],fcMeta(f,cid,name,cs[i]))}catch(e){return {net:1}}if(!r.ok)return r}

@@ -5,7 +5,8 @@
     // files never clash.
     function rasdMe() { return request.auth.token.email.lower(); }
     function rasdVerified() { return request.auth != null && request.auth.token.email_verified == true; }
-    function rasdOwner() { return rasdVerified() && rasdMe() == 'maaaahmooood99@gmail.com'; }
+    function rasdOwnerEmail() { return 'maaaahmooood99@gmail.com'; }
+    function rasdOwner() { return rasdVerified() && rasdMe() == rasdOwnerEmail(); }
     function rasdOk() { return rasdVerified() && exists(/databases/$(database)/documents/rasd_users/$(rasdMe())); }
     function rasdViewer() { return rasdVerified() && exists(/databases/$(database)/documents/rasd_viewers/$(rasdMe())); }
     function rasdCols() { return ['CW1', 'HW1', 'CW2', 'HW2', 'CW3', 'HW3', 'CW4', 'HW4', 'CW5', 'HW5', 'CW6', 'HW6', 'CW7', 'HW7', 'CW8', 'HW8', 'CW9', 'HW9', 'CW10', 'HW10', 'CW11', 'HW11', 'CW12', 'HW12', 'CW13', 'HW13', 'CW14', 'HW14', 'CW15', 'HW15', 'CW16', 'HW16', 'CW17', 'HW17', 'CW18', 'HW18', 'CW19', 'HW19', 'CW20', 'HW20', 'CW21', 'HW21', 'CW22', 'HW22', 'CW23', 'HW23', 'CW24', 'HW24', 'CW25', 'HW25', 'CW26', 'HW26', 'CW27', 'HW27', 'CW28', 'HW28', 'CW29', 'HW29', 'CW30', 'HW30', 'CW31', 'HW31', 'CW32', 'HW32', 'CW33', 'HW33', 'CW34', 'HW34', 'CW35', 'HW35', 'CW36', 'HW36', 'CW37', 'HW37', 'CW38', 'HW38', 'CW39', 'HW39', 'CW40', 'HW40']; }
@@ -48,6 +49,11 @@
     // a shared category: only the owner and the people listed on it may read it or write its codes
     function rasdFcOk(cat) {
       return rasdOwner() || (rasdOk() && rasdMe() in get(/databases/$(database)/documents/rasd_fcats/$(cat)).data.who);
+    }
+    // the holder of a claim still counts: he is the admin or still on the category's list.
+    // A claim of someone taken off the list blocks nobody, so another member may take it over.
+    function rasdFcHeld(d) {
+      return d.by == rasdOwnerEmail() || d.by in get(/databases/$(database)/documents/rasd_fcats/$(d.cat)).data.who;
     }
 
     // access requests: anyone signed in with Google may ask, only for themselves, at most one per kind
@@ -112,12 +118,15 @@
         && request.resource.data.by == rasdMe() && request.resource.data.at == request.time;
       allow delete: if rasdOwner();
     }
-    // one file per code and shared category: the file that holds the key is the only one that may change or free it
+    // one file per code, shared category and name group: the file that holds the key is the only one that may change
+    // or free it, unless its holder was taken off the category's list (then any member on the list may take it over).
+    // The same person's other files need no write here: the app lets them record without touching the claim.
     match /rasd_fcodes/{id} {
       allow read: if rasdOwner() || (rasdOk() && (resource == null || rasdFcOk(resource.data.cat)));
       allow create: if rasdFcOk(request.resource.data.cat) && rasdFcodeOk(request.resource.data);
-      allow update: if rasdFcOk(request.resource.data.cat) && rasdFcodeOk(request.resource.data) && resource.data.by == rasdMe()
-        && resource.data.fid == request.resource.data.fid;
+      allow update: if rasdFcOk(request.resource.data.cat) && rasdFcodeOk(request.resource.data)
+        && request.resource.data.cat == resource.data.cat
+        && ((resource.data.by == rasdMe() && resource.data.fid == request.resource.data.fid) || !rasdFcHeld(resource.data));
       allow delete: if rasdOwner() || (rasdOk() && resource.data.by == rasdMe());
     }
     // ==================== END RASD ====================

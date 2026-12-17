@@ -15,7 +15,7 @@ function joined() {
 }
 // the admin's email is written in rasd.rules (rasdOwner); read it from there instead of repeating it
 function ownerEmail() {
-  const m = /rasdMe\(\)\s*==\s*'([^']+)'/.exec(fs.readFileSync(path.join(dir, 'rasd.rules'), 'utf8'));
+  const m = /rasdOwnerEmail\(\)\s*\{\s*return\s*'([^']+)'/.exec(fs.readFileSync(path.join(dir, 'rasd.rules'), 'utf8'));
   if (!m) throw new Error('owner email not found in rasd.rules');
   return m[1];
 }

@@ -1,7 +1,8 @@
 // Shared-category duplicate rule, server side: the Firestore rules for rasd_fcats and rasd_fcodes,
 // run in the Firestore emulator (npm run test:rules starts it). A claim document holds one code of
 // one shared category; only people on the category's list may read or take claims, nobody may take
-// over another person's claim, and only the claim's own file may change it.
+// over the claim of someone still on the list (or the admin's), and only the claim's own file may change it.
+// A claim of someone taken off the list may be taken over by a member who is on it.
 'use strict';
 const test = require('node:test');
 const { before, after, beforeEach } = test;
@@ -60,10 +61,9 @@ test('another member sees who holds the code but cannot take it over', async () 
   await assertFails(deleteDoc(doc(as(B), 'rasd_fcodes', KEY)));
 });
 
-test('the holder may re-save the claim from the same file only', async () => {
+test('the holder may re-save the claim from the same file and free it', async () => {
   await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
   await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA', { name: 'CW1 KNU Sec 3,4', sec: '3,4' })));
-  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA2')));
   await assertSucceeds(deleteDoc(doc(as(A), 'rasd_fcodes', KEY)));
 });
 
@@ -103,12 +103,28 @@ test('a removed member loses the category and cannot take codes; may still free 
   await assertSucceeds(deleteDoc(doc(as(R), 'rasd_fcodes', 'old_r')));
 });
 
-test('a removed member\'s old claim still blocks that code for the others (current behaviour)', async () => {
-  // The rules keep a claim until its holder or the admin deletes it. If R's files should stop
-  // counting once R is removed, the admin (or the app) has to delete R's claims.
-  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', 'old_r'), { ...claim(A, 'fileA'), code: '999' }));
-  await assertSucceeds(deleteDoc(doc(as(OWNER), 'rasd_fcodes', 'old_r')));
+test('a removed member\'s old claim blocks nobody: a member on the list may take it over', async () => {
   await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', 'old_r'), { ...claim(A, 'fileA'), code: '999' }));
+  const snap = await getDoc(doc(as(B), 'rasd_fcodes', 'old_r'));
+  assert.equal(snap.data().by, A);
+});
+
+test('taking over a removed member\'s claim needs being on the list, and keeps the category', async () => {
+  await assertFails(setDoc(doc(as(C), 'rasd_fcodes', 'old_r'), { ...claim(C, 'fileC'), code: '999' }));
+  await assertFails(setDoc(doc(as(R), 'rasd_fcodes', 'old_r'), { ...claim(R, 'fileR2'), code: '999' }));
+  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', 'old_r'), { ...claim(A, 'fileA'), code: '999', cat: 'cat2' }));
+});
+
+test('the admin\'s claim is never taken over, though the admin is not on the list', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'rasd_fcodes', 'adm'), { ...claim(OWNER, 'admFile'), at: Timestamp.now() });
+  });
+  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', 'adm'), claim(A, 'fileA')));
+});
+
+test('the same person\'s second file does not change the claim (the app records without a write)', async () => {
+  await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
+  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA2')));
 });
 
 test('the admin manages categories and can clear any claim', async () => {

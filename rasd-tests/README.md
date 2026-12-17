@@ -1,8 +1,9 @@
 # Rasd tests
 
-Tests for the shared-category duplicate rule: in a shared category, a code recorded in one
-file can't be recorded in another file whose name has the same first 3 parts (CW1, KNU,
-status word); the section and later parts don't count.
+Tests for the shared-category duplicate rule: in a shared category, a code one member recorded
+can't be recorded by another member in a file whose name has the same first 3 parts (CW1, KNU,
+status word); the section and later parts don't count. The same person may use the code in
+two of his own files, and a member taken off the category's list blocks nobody.
 
 - `client.test.js` runs the app's real functions, taken from
   `rasd-src/android-app/app/src/main/assets/www/index.html` (nothing is copied).

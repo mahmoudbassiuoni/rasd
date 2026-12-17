@@ -9,3 +9,11 @@ workflow refuses to publish if either app's rules are missing.
 
 Do not copy Rasd rules into `firestore.rules`, and do not define functions whose names
 start with `rasd` there.
+
+## Cloud Functions
+
+`functions/` holds Rasd's Cloud Function `rasdAccessAlert` (instant access-request
+alerts), with `firebase.json` and `.firebaserc` beside this file. It is deployed by hand
+(`firebase deploy --only functions:rasd`), never by a workflow, and needs the Blaze plan.
+See `functions/README.md`. `firebase.json` deploys functions only: Firestore rules are
+still published by `fs-rules.yml`.

@@ -1,5 +1,8 @@
 # Tells the Rasd admin (topic "rasd-admin") about new access requests.
 # Runs every 5 minutes; each request is announced once (marked "notified").
+# Once the Cloud Function rasdAccessAlert (firebase/functions) is deployed it sends
+# these alerts instantly, and this job is only the fallback: it leaves requests younger
+# than 2 minutes to the function, and catches any the function could not send.
 # Also copies the allowed-users list (Firestore rasd_users) to rasd-access.json,
 # so the admin's phone never needs a GitHub token.
 name: Rasd access-request alerts
@@ -51,7 +54,12 @@ jobs:
           r = requests.get(base + '/rasd_reqs?pageSize=200', headers=H, timeout=30)
           print('list', r.status_code); r.raise_for_status()
           docs = r.json().get('documents', [])
-          new = [d for d in docs if not d.get('fields', {}).get('notified', {}).get('booleanValue')]
+          import time
+          def fresh(d):   # under 2 minutes old: the Cloud Function is still sending it
+              a = d.get('fields', {}).get('at', {}); v = a.get('integerValue', a.get('doubleValue'))
+              try: return 0 <= time.time() * 1000 - float(v) < 120000   # a phone clock that runs ahead never hides a request
+              except (TypeError, ValueError): return False
+          new = [d for d in docs if not d.get('fields', {}).get('notified', {}).get('booleanValue') and not fresh(d)]
           print('requests:', len(docs), 'new:', len(new))
           for d in new:
               f = d.get('fields', {}); e = f.get('e', {}).get('stringValue', ''); k = f.get('k', {}).get('stringValue', 'app')

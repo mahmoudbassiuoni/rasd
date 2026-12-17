@@ -28,8 +28,8 @@ android {
         applicationId 'com.mahmoud.rasd'
         minSdk 24
         targetSdk 35
-        versionCode 89
-        versionName '1.4.12'
+        versionCode 90
+        versionName '1.4.13'
     }
 
     signingConfigs {
@@ -49,9 +49,15 @@ android {
             if (canSign) signingConfig signingConfigs.rasd
         }
         debug {
-            // same key in debug too, so Google sign-in works when you press Run in Android Studio
-            if (canSign) signingConfig signingConfigs.rasd
+            // Debug builds use Android's own debug key, so a debuggable APK never carries the release key.
+            // For Google sign-in in a debug build, add the debug key's SHA-1 to Firebase, or put
+            // debugWithReleaseKey=true in keystore.properties to sign debug with the release key on your PC.
+            if (canSign && ks['debugWithReleaseKey'] == 'true') signingConfig signingConfigs.rasd
         }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
     }
 
     compileOptions {
@@ -84,4 +90,6 @@ dependencies {
     // instant "new update" notifications (Firebase Cloud Messaging)
     implementation platform('com.google.firebase:firebase-bom:33.7.0')
     implementation 'com.google.firebase:firebase-messaging'
+
+    testImplementation 'junit:junit:4.13.2'
 }

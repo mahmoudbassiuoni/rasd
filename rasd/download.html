@@ -26,7 +26,7 @@ footer b{opacity:1}
 <img src="icon-512.png" alt="">
 <h1>رصد</h1>
 <p>ماسح باركود وجرد: امسح الأكواد بالكاميرا، اكتب الكمية والسعر، وصدّرها Excel وابعتها واتساب.</p>
-<a class="btn" id="dl" href="rasd.apk" download>⬇ حمّل التطبيق (أندرويد)</a>
+<a class="btn" id="dl" href="https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases" download>⬇ حمّل التطبيق (أندرويد)</a>
 <div class="v" id="ver"></div>
 <ul>
 <li>✓ قراية سريعة لكل أنواع الباركود و QR</li>
@@ -37,6 +37,6 @@ footer b{opacity:1}
 </ul>
 <div class="steps">بعد التحميل افتح الملف ودوس «تثبيت». لو الموبايل سأل، اسمح بالتثبيت من المتصفح.</div>
 <footer dir="ltr">Rasd · Powered by <b>Mahmoud Nassar</b></footer>
-<script>fetch('version.json?t='+Date.now()).then(r=>r.json()).then(j=>{document.getElementById('ver').textContent='الإصدار '+j.name}).catch(()=>{})</script>
+<script>fetch('version.json?t='+Date.now()).then(r=>r.json()).then(j=>{document.getElementById('ver').textContent='الإصدار '+j.name;if(/^https:\/\/github\.com\/mahmoudbassiuoni\/mahmoudbassiuoni\.github\.io\/releases\/download\/|^https:\/\/mahmoudbassiuoni\.github\.io\//.test(j.apk||''))document.getElementById('dl').href=j.apk}).catch(()=>{})</script>
 </body>
 </html>

@@ -1,6 +1,9 @@
 # Builds, signs and publishes Rasd whenever rasd-src/ changes, then sends the
 # instant "new update" push. Secrets: RASD_KEYSTORE (base64 of android.keystore),
 # RASD_KS_PASS, RASD_GSERVICES (google-services.json text), FCM_SA (already set for Daftari).
+# The APK is attached to a GitHub release (tag rasd-v<version>), not committed to the
+# repository, so the repository stops growing by one APK per build. version.json points
+# the app's updater at the release file; the web app and version.json stay on GitHub Pages.
 name: Build and publish Rasd
 on:
   push:
@@ -17,12 +20,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.11.1'
       - name: Secrets → files
@@ -46,8 +49,10 @@ jobs:
           export RASD_KS_PASS="$(printf '%s' "$KS_PASS_RAW" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
           echo "password length: ${#RASD_KS_PASS}"
           gradle --no-daemon assembleRelease
-      - name: Publish APK, web app and version.json
+      - name: Publish APK (release file), web app and version.json
         if: steps.sec.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           G=rasd-src/android-app/app/build.gradle
@@ -55,7 +60,19 @@ jobs:
           NAME=$(grep -oP "versionName\s+'\K[^']+" $G)
           APK=rasd-src/android-app/app/build/outputs/apk/release/app-release.apk
           test -f "$APK"
-          cp "$APK" rasd/rasd.apk
+          # the APK goes to a release; a rebuild of the same version replaces its file
+          TAG="rasd-v$NAME"
+          mkdir -p "$RUNNER_TEMP/rel" && cp "$APK" "$RUNNER_TEMP/rel/rasd.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/rel/rasd.apk" --clobber
+          else
+            python3 -c "import json;print(json.load(open('rasd-src/notes.json',encoding='utf-8')).get('notes',''))" > "$RUNNER_TEMP/rel/notes.txt"
+            gh release create "$TAG" "$RUNNER_TEMP/rel/rasd.apk" --target "$GITHUB_SHA" --title "Rasd $NAME" --notes-file "$RUNNER_TEMP/rel/notes.txt" --latest=false
+          fi
+          export APK_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/rasd.apk"
+          export APK_FILE="$RUNNER_TEMP/rel/rasd.apk"
+          # the old copy in the repository is no longer updated; remove it so nobody downloads a stale APK
+          git rm -q --ignore-unmatch rasd/rasd.apk
           WWW=rasd-src/android-app/app/src/main/assets/www
           rm -rf rasd/lib rasd/fonts && cp -r $WWW/lib $WWW/fonts rasd/
           python3 - "$CODE" "$NAME" <<'PY'
@@ -65,8 +82,9 @@ jobs:
           s = s.replace('<meta name="theme-color" content="#ffffff">', '<meta name="theme-color" content="#ffffff">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">', 1)
           open('rasd/index.html', 'w', encoding='utf-8').write(s)
           n = json.load(open('rasd-src/notes.json', encoding='utf-8'))
-          v = {"code": code, "name": name, "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
-               "size": os.path.getsize('rasd/rasd.apk'), "sha256": hashlib.sha256(open('rasd/rasd.apk', 'rb').read()).hexdigest(),
+          apk = os.environ['APK_FILE']
+          v = {"code": code, "name": name, "apk": os.environ['APK_URL'],
+               "size": os.path.getsize(apk), "sha256": hashlib.sha256(open(apk, 'rb').read()).hexdigest(),
                "notes": n.get('notes', ''), "notes_en": n.get('notes_en', '')}
           json.dump(v, open('rasd/version.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
           print(v)
@@ -96,7 +114,7 @@ jobs:
           for i in range(120):
               try:
                   live = requests.get('https://mahmoudbassiuoni.github.io/rasd/version.json?t=%d' % time.time(), timeout=15).json()
-                  h = requests.head('https://mahmoudbassiuoni.github.io/rasd/rasd.apk?t=%d' % time.time(), timeout=15, allow_redirects=True)
+                  h = requests.head(v['apk'] + '?t=%d' % time.time(), timeout=15, allow_redirects=True)
                   if live.get('code') == v['code'] and int(h.headers.get('Content-Length', 0)) == v['size']:
                       print('live after %.0f s' % (time.time() - t0)); break
               except Exception as e:

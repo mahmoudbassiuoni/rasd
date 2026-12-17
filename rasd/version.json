@@ -1,9 +1,9 @@
 {
- "code": 90,
- "name": "1.4.13",
- "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.13/rasd.apk",
- "size": 4551185,
- "sha256": "c5e413dbab281bde7db539d064acddd4636329fa3f0069f30bac1e45cdf18b29",
- "notes": "• تحسينات في الأمان والتحديثات، وأسماء التصنيفات الطويلة بقت بتتحفظ صح.",
- "notes_en": "• Security and update improvements, and long category names now save correctly."
+ "code": 91,
+ "name": "1.4.14",
+ "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.14/rasd.apk",
+ "size": 4556165,
+ "sha256": "4049d4ec9580b961682bc719bf313af661992b47bc208f6de86005b204ff6729",
+ "notes": "• التحديث بينزل في الخلفية وتقدر تكمّل شغلك، ولو التطبيق اتقفل بيكمّل من مكان ما وقف، ولو كان نزل خلاص بيثبّت على طول.\n• زرار + جوه الكاتيجوري الفاضي عشان تعمل ملف فيه على طول.\n• منع تكرار الكود في الكاتيجوري المشتركة بقى بيقارن أول 3 أجزاء من اسم الملف بالظبط.",
+ "notes_en": "• Updates download in the background while you work, continue where they stopped if the app closes, and install at once if already downloaded.\n• A + button in an empty category to create a file there.\n• Duplicate-code blocking in shared categories now compares exactly the first 3 parts of the file name."
 }

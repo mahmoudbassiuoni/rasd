@@ -1,9 +1,9 @@
 {
- "code": 91,
- "name": "1.4.14",
- "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.14/rasd.apk",
- "size": 4556165,
- "sha256": "4049d4ec9580b961682bc719bf313af661992b47bc208f6de86005b204ff6729",
- "notes": "• التحديث بينزل في الخلفية وتقدر تكمّل شغلك، ولو التطبيق اتقفل بيكمّل من مكان ما وقف، ولو كان نزل خلاص بيثبّت على طول.\n• زرار + جوه الكاتيجوري الفاضي عشان تعمل ملف فيه على طول.\n• منع تكرار الكود في الكاتيجوري المشتركة بقى بيقارن أول 3 أجزاء من اسم الملف بالظبط.",
- "notes_en": "• Updates download in the background while you work, continue where they stopped if the app closes, and install at once if already downloaded.\n• A + button in an empty category to create a file there.\n• Duplicate-code blocking in shared categories now compares exactly the first 3 parts of the file name."
+ "code": 92,
+ "name": "1.4.15",
+ "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.15/rasd.apk",
+ "size": 4556553,
+ "sha256": "fc77cc80a4f2fcf5d7f6fd4b0cb002fd92bc3c148e0619d4e5459b00b0f4f6ba",
+ "notes": "• في الكاتيجوري المشتركة: تقدر ترصد نفس الكود في ملفين عندك حتى لو أول 3 أجزاء من الاسم زي بعض. المنع بقى بين الأعضاء المختلفين بس.\n• العضو اللي اتشال من الكاتيجوري، أكواده بقت ما بتمنعش حد يرصدها.",
+ "notes_en": "• Shared categories: you can record the same code in two of your own files even when the first 3 name parts match. Blocking is now only between different members.\n• Codes of a member who was taken off a category no longer block anyone."
 }

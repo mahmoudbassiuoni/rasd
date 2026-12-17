@@ -1,9 +1,9 @@
 {
- "code": 92,
- "name": "1.4.15",
- "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.15/rasd.apk",
- "size": 4556553,
- "sha256": "fc77cc80a4f2fcf5d7f6fd4b0cb002fd92bc3c148e0619d4e5459b00b0f4f6ba",
- "notes": "• في الكاتيجوري المشتركة: تقدر ترصد نفس الكود في ملفين عندك حتى لو أول 3 أجزاء من الاسم زي بعض. المنع بقى بين الأعضاء المختلفين بس.\n• العضو اللي اتشال من الكاتيجوري، أكواده بقت ما بتمنعش حد يرصدها.",
- "notes_en": "• Shared categories: you can record the same code in two of your own files even when the first 3 name parts match. Blocking is now only between different members.\n• Codes of a member who was taken off a category no longer block anyone."
+ "code": 93,
+ "name": "1.4.16",
+ "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.16/rasd.apk",
+ "size": 4556937,
+ "sha256": "72a587f61ed6a9c375baeb950d34a157dba337dc5c4662c7dae93c1beb2d570a",
+ "notes": "• طلبات الدخول بتظهرلك في نفس اللحظة وإنت فاتح التطبيق، وكمان كإشعار لو التطبيق لسه مفتوح في الخلفية.\n• الطلب اللي ظهرلك خلاص مش هيوصلك عنه إشعار تاني متأخر.",
+ "notes_en": "• Access requests show up the moment they arrive while the app is open, and as a notification while it is still open in the background.\n• A request you have already seen no longer sends you a late second notification."
 }

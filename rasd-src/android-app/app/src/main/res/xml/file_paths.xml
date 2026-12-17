@@ -3,4 +3,6 @@
     <cache-path name="share" path="share/" />
     <cache-path name="cam" path="cam/" />
     <cache-path name="upd" path="upd/" />
+    <!-- update downloads that survive the app being closed (Updater) -->
+    <files-path name="updf" path="upd/" />
 </paths>

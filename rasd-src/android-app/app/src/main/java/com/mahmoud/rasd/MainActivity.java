@@ -239,9 +239,25 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         if (pendingApk != null && canInstall()) { install(pendingApk); return; }
         if (!updShowing && System.currentTimeMillis() - lastCheck > 20 * 60 * 1000) checkUpdate();
     }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        resumed = false;
+    }
+
+    @Override
+    protected void onDestroy() {
+        /* the download goes on without this screen; the background job tells the user when it is ready */
+        Updater.unlisten(dlL);
+        super.onDestroy();
+    }
+
+    boolean resumed = false;
 
     /* ---------- in-app update (like Daftari) ---------- */
     boolean ar() { return "ar".equals(Locale.getDefault().getLanguage()); }
@@ -304,6 +320,8 @@ public class MainActivity extends Activity {
                 final String apk = j.optString("apk", "");
                 final String sha = j.optString("sha256", "");
                 final String notes = j.optString(ar() ? "notes" : "notes_en", j.optString("notes", ""));
+                /* update files of other releases (or of a version already installed) are not needed any more */
+                Updater.clean(this, code > myCode() ? sha : null);
                 if (code > myCode() && apk.startsWith("https://") && apkReady(apk, j.optLong("size", 0))) {
                     if (manual) updShowing = false;
                     runOnUiThread(() -> showUpdate(name, apk, notes, sha));
@@ -345,27 +363,33 @@ public class MainActivity extends Activity {
     boolean webProgress = false;
 
     /* the downloaded APK must match the SHA-256 from version.json; an empty expected value never matches */
-    static boolean sha256Ok(File f, String want) {
-        if (want == null || want.trim().isEmpty()) return false;
-        try (InputStream in = new java.io.FileInputStream(f)) {
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
-            StringBuilder hex = new StringBuilder();
-            for (byte b : md.digest()) hex.append(String.format("%02x", b));
-            return hex.toString().equalsIgnoreCase(want.trim());
-        } catch (Exception e) { return false; }
-    }
+    static boolean sha256Ok(File f, String want) { return Updater.sha256Ok(f, want); }
 
+    Updater.L dlL;
+    /* the user sent the download to the background: its result comes as a toast or the installer, not in the sheet */
+    boolean dlHidden = false;
+
+    /* The download runs on its own (Updater): the user can keep using the app, and if the app is closed
+       a background job goes on from where it stopped. An APK that is already down is installed at once. */
     void download(final String apk) {
         final String want = pendingApkSha;
+        dlHidden = false;
+        File have = Updater.ready(this, want);
+        if (have != null) {
+            js("window.__updProg&&window.__updProg(100)");
+            updShowing = false;
+            pendingApk = have;
+            install(have);
+            return;
+        }
+        getSharedPreferences("rasd", MODE_PRIVATE).edit().putString("dl_url", apk).putString("dl_sha", want).apply();
+        UpdJob.scheduleDl(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (22 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 2, pad, 0);
         final TextView tv = new TextView(this);
-        tv.setText(ar() ? "بينزّل التحديث… 0%" : "Downloading… 0%");
+        tv.setText(ar() ? "بينزّل التحديث…" : "Downloading…");
         final ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         pb.setMax(100);
         box.addView(tv);
@@ -374,60 +398,56 @@ public class MainActivity extends Activity {
                 .setTitle(ar() ? "تحديث رصد" : "Updating Rasd")
                 .setView(box)
                 .setCancelable(false)
+                .setNegativeButton(ar() ? "كمّل في الخلفية" : "Continue in background", (d, w) -> {
+                    dlHidden = true;
+                    Toast.makeText(this, ar() ? "التحديث بينزل في الخلفية، ولو التطبيق اتقفل هيكمّل من مكان ما وقف" : "The update keeps downloading; if the app closes it goes on from where it stopped", Toast.LENGTH_LONG).show();
+                })
                 .create();
         if (!webProgress) dlg.show();
-        new Thread(() -> {
-            try {
-                HttpURLConnection c = (HttpURLConnection) new URL(apk + "?t=" + System.currentTimeMillis()).openConnection();
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(30000);
-                c.setUseCaches(false);
-                if (c.getResponseCode() != 200) throw new java.io.IOException("http " + c.getResponseCode());
-                final long len = c.getContentLengthLong();
-                File dir = new File(getCacheDir(), "upd");
-                dir.mkdirs();
-                final File f = new File(dir, "rasd.apk");
-                try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(f)) {
-                    byte[] buf = new byte[16384];
-                    long got = 0;
-                    int n, last = -1;
-                    while ((n = in.read(buf)) > 0) {
-                        os.write(buf, 0, n);
-                        got += n;
-                        if (len > 0) {
-                            final int pc = (int) (got * 100 / len);
-                            if (pc != last) {
-                                last = pc;
-                                runOnUiThread(() -> { pb.setProgress(pc); tv.setText((ar() ? "بينزّل التحديث… " : "Downloading… ") + pc + "%"); });
-                                js("window.__updProg&&window.__updProg(" + pc + ")");
-                            }
-                        }
-                    }
-                }
-                if (!sha256Ok(f, want)) {
-                    /* not the file the release published: throw it away and never install it */
-                    f.delete();
-                    js("window.__updFail&&window.__updFail()");
-                    runOnUiThread(() -> {
-                        if (dlg.isShowing()) dlg.dismiss();
-                        Toast.makeText(this, ar() ? "الملف اللي نزل مش سليم، فمتثبتش. جرّب تاني بعد شوية" : "The download is not complete or not safe, so it was not installed. Try again later", Toast.LENGTH_LONG).show();
-                        lastCheck = 0;
-                        if (!webProgress) updShowing = false;
-                    });
-                    return;
-                }
+        Updater.L l = new Updater.L() {
+            int last = -1;
+
+            @Override
+            public void prog(int pc) {
+                if (pc == last) return;
+                last = pc;
+                runOnUiThread(() -> { pb.setProgress(pc); tv.setText((ar() ? "بينزّل التحديث… " : "Downloading… ") + pc + "%"); });
+                js("window.__updProg&&window.__updProg(" + pc + ")");
+            }
+
+            @Override
+            public void done(File f) {
                 js("window.__updProg&&window.__updProg(100)");
-                runOnUiThread(() -> { if (dlg.isShowing()) dlg.dismiss(); updShowing = false; pendingApk = f; install(f); });
-            } catch (Exception e) {
-                js("window.__updFail&&window.__updFail()");
                 runOnUiThread(() -> {
                     if (dlg.isShowing()) dlg.dismiss();
-                    Toast.makeText(this, ar() ? "التحميل فشل، اتأكد من النت وجرّب تاني" : "Download failed — check the internet", Toast.LENGTH_LONG).show();
-                    lastCheck = 0;
-                    if (!webProgress) updShowing = false;
+                    UpdJob.cancelDl(MainActivity.this);
+                    updShowing = false;
+                    pendingApk = f;
+                    /* the installer can only open over the app itself; otherwise it opens when the user comes back */
+                    if (resumed) install(f);
+                    else UpdJob.showReady(MainActivity.this);
                 });
             }
-        }).start();
+
+            @Override
+            public void fail(boolean bad) {
+                if (bad) UpdJob.cancelDl(MainActivity.this);
+                runOnUiThread(() -> {
+                    if (dlg.isShowing()) dlg.dismiss();
+                    Toast.makeText(MainActivity.this, bad
+                            ? (ar() ? "الملف اللي نزل مش سليم، فمتثبتش. جرّب تاني بعد شوية" : "The download is not complete or not safe, so it was not installed. Try again later")
+                            : (ar() ? "التحميل وقف، اتأكد من النت. اللي نزل محفوظ، والمرة الجاية هيكمّل من مكانه" : "The download stopped, check the internet. What came down is kept and the next try goes on from there"),
+                            Toast.LENGTH_LONG).show();
+                    lastCheck = 0;
+                    if (!webProgress || dlHidden) { updShowing = false; return; }
+                    /* the styled sheet shows the failure with a retry button; if the user had hidden it, the next check offers the update again */
+                    wv.evaluateJavascript("(window.__updFail&&window.__updFail())?'1':'0'", v -> { if (!"\"1\"".equals(v)) updShowing = false; });
+                });
+            }
+        };
+        Updater.unlisten(dlL);
+        dlL = l;
+        if (!Updater.start(this, apk, want, l)) js("window.__updProg&&window.__updProg(0)");
     }
 
     boolean canInstall() {
@@ -859,6 +879,12 @@ public class MainActivity extends Activity {
                 try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), RC_DIR); }
                 catch (Exception e) { js("window.__folderFiles&&window.__folderFiles([])"); }
             });
+        }
+
+        /* the user hid the update sheet and keeps working; the download goes on */
+        @JavascriptInterface
+        public void updHidden() {
+            runOnUiThread(() -> dlHidden = true);
         }
 
         @JavascriptInterface

@@ -9,7 +9,7 @@ status word); the section and later parts don't count. The same person may use t
 two of his own files, and a member taken off the category's list blocks nobody.
 
 - `client.test.js` runs the app's real functions, taken from
-  `rasd-src/android-app/app/src/main/assets/www/index.html` (nothing is copied).
+  `rasd-src/android-app/app/src/main/assets/www/` (index.html with css/app.css and js/*.js, put back together by lib/source.js; nothing is copied).
 - `rules.test.js` runs `firebase/rasd.rules`, joined into `firestore.rules` the same way the
   deploy workflow does, in the Firestore emulator.
 

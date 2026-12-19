@@ -15,6 +15,8 @@
 ملفات المشروع:
   app/src/main/java/com/mahmoud/rasd/MainActivity.java   كود الأندرويد
   app/src/main/assets/www/index.html                    التطبيق نفسه (نفس اللي على GitHub)
+  app/src/main/assets/www/css/app.css                   شكل التطبيق (الألوان والمقاسات)
+  app/src/main/assets/www/js/*.js                       كود التطبيق، متقسم ملفات حسب الجزء (بتتحمل بالترتيب من index.html)
 
 التحديثات (زي دفتري):
   التطبيق بيشيك على https://mahmoudbassiuoni.github.io/rasd/version.json

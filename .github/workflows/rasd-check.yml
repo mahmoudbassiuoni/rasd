@@ -66,6 +66,11 @@ jobs:
                   r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
                   if r.returncode:
                       sys.exit('%s script %d: %s' % (p, i, r.stderr))
+          import glob
+          for f in sorted(glob.glob('rasd-src/android-app/app/src/main/assets/www/js/*.js')):
+              r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+              if r.returncode:
+                  sys.exit('%s: %s' % (f, r.stderr))
           print('scripts parse')
           PY
       - name: Build debug APK and run unit tests

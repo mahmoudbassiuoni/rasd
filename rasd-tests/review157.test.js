@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'rasd-src', 'android-app', 'app', 'src', 'main', 'assets', 'www', 'index.html'), 'utf8');
+const src = require('./lib/source').appSource();
 
 function grab(name) {
   const at = src.indexOf(name);

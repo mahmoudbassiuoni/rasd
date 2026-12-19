@@ -18,20 +18,19 @@ function sizes() {
   return [[360, 640], [360, 700], [360, 730], [384, 760], [393, 780], [412, 840], [412, 900]];
 }
 
-// the main script is one { ... } block; expose a hook right at its start (function
-// declarations in the block are hoisted, so the hook can call render() later)
 function testPage() {
   let s = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
-  const at = s.indexOf('function render(');
-  assert.ok(at > 0, 'render() not found in index.html');
-  const open = s.lastIndexOf('<script>', at);
-  const brace = s.indexOf('{', open);
+  // the app's code is in js/*.js files that share one global scope: the hook goes in its own
+  // script right after the last of them, where D, render() and the rest are already declared
+  const last = s.lastIndexOf('<script src="js/');
+  assert.ok(last > 0, 'app scripts not found in index.html');
+  const end = s.indexOf('</script>', last) + '</script>'.length;
   const hook = `window.__rasdT={home(o){try{const b=document.getElementById('boot');b&&b.remove();const g=document.getElementById('gate');g&&g.remove()}catch(e){}
 localStorage.setItem('rasd_cfg',JSON.stringify({shared:!!o.shared}));
 D.files=D.files.filter(f=>f.id!=='lt');if(o.last){D.files.push({id:'lt',name:'CW3 KNU Late Sec 1,2 - Level 1 long file name for testing',records:[],created:Date.now(),updated:Date.now()});D.last='lt'}else D.last=null;
 view='home';render();const ts=document.querySelector('#app .tiles');
 return {sh:document.scrollingElement.scrollHeight,ih:innerHeight,fit:!!document.querySelector('#app .hm.hfit'),ti:ts?ts.style.getPropertyValue('--ti'):'',row:!!document.querySelector('#app .shrow')}}};\n`;
-  s = s.slice(0, brace + 1) + '\n' + hook + s.slice(brace + 1);
+  s = s.slice(0, end) + '\n<script>' + hook + '</script>' + s.slice(end);
   fs.writeFileSync(TMP, s);
 }
 

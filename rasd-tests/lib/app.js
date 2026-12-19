@@ -8,10 +8,10 @@ const path = require('path');
 const vm = require('vm');
 const acorn = require('acorn');
 
-const HTML = path.join(__dirname, '../../rasd-src/android-app/app/src/main/assets/www/index.html');
+const { appSource } = require('./source');
 
 function decls() {
-  const s = fs.readFileSync(HTML, 'utf8');
+  const s = appSource();
   const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g;
   const out = new Map();
   let m;

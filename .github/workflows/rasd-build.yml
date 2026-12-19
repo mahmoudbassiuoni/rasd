@@ -75,7 +75,7 @@ jobs:
           # the old copy in the repository is no longer updated; remove it so nobody downloads a stale APK
           git rm -q --ignore-unmatch rasd/rasd.apk
           WWW=rasd-src/android-app/app/src/main/assets/www
-          rm -rf rasd/lib rasd/fonts && cp -r $WWW/lib $WWW/fonts rasd/
+          rm -rf rasd/lib rasd/fonts rasd/css rasd/js && cp -r $WWW/lib $WWW/fonts $WWW/css $WWW/js rasd/
           python3 - "$CODE" "$NAME" <<'PY'
           import hashlib, json, os, sys
           code, name = int(sys.argv[1]), sys.argv[2]

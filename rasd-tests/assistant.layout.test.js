@@ -28,10 +28,11 @@ const ICON = { hist: 'M3.5 12a8.5 8.5 0 1 0 2.6-6.1', newc: 'M12 4.5H6.5a2 2 0 0
 
 function testPage() {
   let s = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
-  const at = s.indexOf('function render(');
-  assert.ok(at > 0, 'render() not found in index.html');
-  const open = s.lastIndexOf('<script>', at);
-  const brace = s.indexOf('{', open);
+  // the app's code is in js/*.js files that share one global scope: the hook goes in its own
+  // script right after the last of them, where D, render() and the rest are already declared
+  const last = s.lastIndexOf('<script src="js/');
+  assert.ok(last > 0, 'app scripts not found in index.html');
+  const end = s.indexOf('</script>', last) + '</script>'.length;
   const hook = `window.__rasdT={ai(lang){try{const b=document.getElementById('boot');b&&b.remove();const g=document.getElementById('gate');g&&g.remove()}catch(e){}
 D.set.lang=lang;applyLang();view='home';render();aiNewChat();aiOpen();return true},
 ask(q){aiAsk(q);return true},
@@ -47,7 +48,7 @@ pend(){return aiPend.map(a=>a.k+':'+(a.fid||''))},
 qty(code){const f=D.files.find(x=>x.id==='tf1');const r=f&&f.records.find(x=>x.code===code);return r?r.qty:null},
 reacts(){return [...document.querySelectorAll('#aiP .aire')].map(e=>e.textContent)},
 kb(h){window.__kb(h);return new Promise(res=>setTimeout(()=>{const box=document.querySelector('#aiP .aibox').getBoundingClientRect(),lg=document.querySelector('#aiP .ailog'),lr=lg.getBoundingClientRect(),ms=[...lg.querySelectorAll('.aim')].pop(),mr=ms?ms.getBoundingClientRect():null;res({boxBottom:box.bottom,ih:innerHeight,logBottom:lr.bottom,lastBottom:mr?mr.bottom:0,atEnd:lg.scrollHeight-lg.scrollTop-lg.clientHeight<4})},250))}};\n`;
-  s = s.slice(0, brace + 1) + '\n' + hook + s.slice(brace + 1);
+  s = s.slice(0, end) + '\n<script>' + hook + '</script>' + s.slice(end);
   fs.writeFileSync(TMP, s);
 }
 

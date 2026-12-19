@@ -4,7 +4,7 @@
 name: Test Rasd duplicate rule
 on:
   pull_request:
-    paths: ['rasd-src/android-app/app/src/main/assets/www/index.html', 'firebase/**', 'rasd-tests/**', '.github/workflows/rasd-tests.yml']
+    paths: ['rasd-src/android-app/app/src/main/assets/www/index.html', 'rasd-src/android-app/app/src/main/assets/www/js/**', 'rasd-src/android-app/app/src/main/assets/www/css/**', 'firebase/**', 'rasd-tests/**', '.github/workflows/rasd-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read

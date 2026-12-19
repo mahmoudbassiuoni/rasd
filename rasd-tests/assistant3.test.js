@@ -52,3 +52,16 @@ test('each message follows its own language, and the assistant icons exist befor
   assert.equal(B.aiLangOf('ازاي أعمل ملف؟'), 'ar'); assert.equal(B.aiLangOf('how do I make a file?'), 'en');
   assert.equal(B.aiLangOf('ازاي أعمل Excel؟'), 'ar'); assert.equal(B.aiLangOf('123'), 'en');
 });
+
+test('voice: words deleted while the mic is on are not added back', () => {
+  const B = load(['aiWords', 'aiMicCut', 'aiJoin'], {});
+  assert.equal(B.aiMicCut({ dropN: 2 }, 'hello world again'), 'again');
+  assert.equal(B.aiMicCut({}, 'hello world'), 'hello world');
+  assert.equal(B.aiMicCut({ dropN: 5 }, 'too short'), '');
+});
+
+test('the assistant is kept to Rasd: other topics are declined', () => {
+  const { appSource } = require('./lib/source');
+  const s = appSource();
+  assert.ok(s.includes('You ONLY help with Rasd'), 'the system prompt keeps the assistant to Rasd');
+});

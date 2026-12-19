@@ -756,6 +756,12 @@ public class MainActivity extends Activity {
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L);
+            // Android 14+: let the recognizer notice Arabic or English by itself and switch (ignored where not supported)
+            java.util.ArrayList<String> both = new java.util.ArrayList<>(java.util.Arrays.asList("ar-EG", "en-US"));
+            i.putExtra("android.speech.extra.ENABLE_LANGUAGE_DETECTION", true);
+            i.putStringArrayListExtra("android.speech.extra.LANGUAGE_DETECTION_ALLOWED_LANGUAGES", both);
+            i.putExtra("android.speech.extra.ENABLE_LANGUAGE_SWITCH", "balanced");
+            i.putStringArrayListExtra("android.speech.extra.LANGUAGE_SWITCH_ALLOWED_LANGUAGES", both);
             mic.startListening(i);
         } catch (Exception e) { micKill(); micEv("err", "0"); }
     }

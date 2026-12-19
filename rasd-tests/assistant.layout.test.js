@@ -188,6 +188,24 @@ test('assistant: sides follow the language, Daftari icons, fast streamed reply',
       assert.deepEqual(await page.evaluate(() => window.__rasdT.reacts()), ['👍']);
       // mic button is there
       assert.ok(await page.evaluate(() => !!document.querySelector('#aiMicB')), 'mic button');
+      // voice: the language chip switches Arabic / English, and words deleted while recording stay deleted
+      const chip0 = await page.evaluate(() => document.querySelector('#aiMicL').textContent);
+      await page.evaluate(() => window.__rasdT.click('#aiMicL'));
+      const chip1 = await page.evaluate(() => document.querySelector('#aiMicL').textContent);
+      assert.notEqual(chip0, chip1, 'the voice language chip switches');
+      const typed = await page.evaluate(() => {
+        const Q = document.querySelector('#aiQ'); Q.value = '';
+        aiMic = { t0: Date.now(), base: '', live: '', tick: 0, to: 0 };
+        window.__mic('part', 'hello world');
+        Q.value = 'hello'; Q.dispatchEvent(new Event('input'));
+        window.__mic('part', 'hello world again');
+        const a = Q.value;
+        window.__mic('seg', 'hello world again please');
+        const b = Q.value; aiMicEnd(); Q.value = '';
+        return [a, b];
+      });
+      console.log('voice edit', JSON.stringify(typed));
+      assert.deepEqual(typed, ['hello again', 'hello again please']);
       // the keyboard: the box sits above it and the last message stays in view
       const k = await page.evaluate(() => window.__rasdT.kb(300));
       console.log('keyboard', JSON.stringify(k));

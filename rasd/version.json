@@ -1,9 +1,9 @@
 {
- "code": 97,
- "name": "1.5.3",
- "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.5.3/rasd.apk",
- "size": 4596165,
- "sha256": "0212416fbd843ab22783a4a99b40faa383d422339719dba28493b082e5b03289",
- "notes": "• التطبيق بقى أخف: بيفتح أسرع، والتنقل بين الصفحات أسرع، وأنيميشن الرئيسية بقت ناعمة.\n• الشيت المشترك: عمود «المجموع» لكل طالب، و«غياب متكرر» للي فاتهم تكليفين ورا بعض، و«مين رصد كام»، ورسم لتوزيع الدرجات.\n• الأدمن يقدر يقفل تكليف (زي HW1) فمحدش يرصد فيه.\n• «نسخة لترم جديد»: شيت جديد بنفس الأكواد والأسماء من غير درجات.\n• PDF بأسماء الناقصين تبعته في الجروب، والإكسيل فيه صفحة إحصائيات.",
- "notes_en": "• The app is lighter: it opens faster, screens switch faster and the home animation is smooth.\n• Shared sheet: a Total column per student, “Repeated absence” for students who missed two in a row, “Who scanned how many” and a chart of how the grades spread.\n• The admin can lock an assignment (like HW1) so nobody scans into it.\n• “Copy for a new term”: a new sheet with the same codes and names, without grades.\n• A PDF of who is missing to send to the group, and a statistics page in the Excel file."
+ "code": 98,
+ "name": "1.5.4",
+ "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.5.4/rasd.apk",
+ "size": 4606825,
+ "sha256": "9cd7bf7624f7e4ff29dd51328a43b503d9a12556e54415e1e0ac39a1765f9f50",
+ "notes": "• مساعد رصد بقى زي مساعد دفتري: الرد بيظهر وهو بيتكتب وتقدر توقفه، وبقى أسرع بكتير.\n• الأسئلة البسيطة بيرد عليها فورًا من شرح رصد من غير نت.\n• محادثات كتير محفوظة، ونسخ ورد تاني وأسئلة مقترحة بعد كل رد، ووقت الرد ظاهر.\n• تقدر تبعتله صورة أو PDF أو Excel أو Word أو ملف نص أو صوت من زرار «+».\n• لو جوجل مشغولة بيحاول تاني لوحده وبيجرّب موديل تاني، والرد بيكمل حتى لو قفلت المحادثة.\n• اسحب المحادثة لتحت عشان تقفلها.",
+ "notes_en": "• The Rasd assistant now works like Daftari’s: replies appear as they are written, you can stop them, and they are much faster.\n• Simple questions get an instant answer from Rasd’s help, offline.\n• Several saved chats, copy, answer again and suggested questions after each reply, with the reply time shown.\n• Send it a photo, PDF, Excel, Word, text or audio file from the “+” button.\n• When Google is busy it retries by itself and tries another model, and the reply goes on even if you close the chat.\n• Swipe the chat down to close it."
 }

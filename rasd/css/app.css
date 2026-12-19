@@ -253,9 +253,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .qrw{position:relative;display:block;flex:none;line-height:0}
 .qscl{position:absolute;left:-4%;right:-4%;top:0;height:100%;pointer-events:none;will-change:transform;transform:translateY(43%);
  background:linear-gradient(to bottom,#e6394600 0,#e6394638 5%,#e63946 7.2%,#e63946 10.2%,#e6394638 12.4%,#e6394600 17.5%)}
-.banner .qscl{animation:qrScan 2.6s ease-in-out infinite alternate}
+.banner .qscl{animation:qrScan 2.6s ease-in-out 6 alternate}
 @keyframes qrScan{from{transform:translateY(-6%)}to{transform:translateY(88%)}}
-.banner .wm .ln::after{animation:lnDot 2.6s ease-in-out infinite alternate}
+.banner .wm .ln::after{animation:lnDot 2.6s ease-in-out 6 alternate}
 @keyframes lnDot{from{transform:translateX(calc(-100% + 20px))}to{transform:none}}
 [dir=rtl] .banner .wm .ln::after{animation-name:lnDotR}
 @keyframes lnDotR{from{transform:translateX(calc(100% - 20px))}to{transform:none}}
@@ -442,7 +442,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 /* 1.5.1: assistant, settings sections, undo, file summary, tour */
 .aihome{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border-radius:14px;color:var(--acc);font:700 11.5px Outfit,"IBM Plex Sans Arabic",sans-serif;white-space:nowrap}
 .aihome .aiav{width:42px;height:42px;box-shadow:0 6px 16px -6px #6a3df0aa;position:relative}
-.aihome .aiav::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #a98bff;opacity:0;animation:aiRing 2.8s ease-out infinite}
+.aihome .aiav::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #a98bff;opacity:0;animation:aiRing 2.8s ease-out 4}
 @keyframes aiRing{0%{opacity:.7;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.25)}}
 .hfit2 .aihome .aiav{width:34px;height:34px}.hfit2 .aihome .aiav svg.i{width:18px;height:18px}
 .aiav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7c5cff,#2f6bff 60%,#0f9488)}
@@ -583,3 +583,10 @@ html[dir=rtl] .pvarr.open svg{transform:rotate(180deg)}html[dir=ltr] .pvarr.open
 .sh small{font-weight:500;font-size:12.5px;opacity:.8;margin-inline-start:6px}
 .hfit2 .mini{gap:4px;padding-top:4px;padding-bottom:4px}.hfit2 .minirow{padding-bottom:6px}.hfit2 .bksub{margin-top:-4px}
 .shtw{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overscroll-behavior-y:auto}
+
+/* 1.6.0 lighter: the home animations play a few times and stop (they kept the screen redrawing all the time),
+   messages far above the view are not laid out until scrolled to, the chat panel gets its own layer */
+.ailog>.aim{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.aipc{contain:layout paint}.ailog{will-change:scroll-position}
+.aip:not(.on) .aipc{animation:none}
+.aiml{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 13px Outfit,"IBM Plex Sans Arabic",sans-serif;color:var(--acc);background:var(--acc2)}

@@ -521,9 +521,18 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .aigrab{display:flex;justify-content:center;padding:7px 0 0;flex:none}.aigrab i{width:40px;height:4px;border-radius:4px;background:var(--line)}
 .aihd{touch-action:none}.aihd .ib{flex:none}
 .aim{direction:ltr}.aim.a{justify-content:flex-start;align-items:flex-start}.aim.u{justify-content:flex-end}
+/* 1.5.5: Arabic = your messages on the right, replies on the left; English = your messages on the left, replies on the right */
+[dir=ltr] .aim.u{justify-content:flex-start}[dir=ltr] .aim.a{flex-direction:row-reverse;justify-content:flex-start}
 [dir=rtl] .aib,[dir=rtl] .aiwrap{direction:rtl}
 .aib.u{border-end-end-radius:20px;border-end-start-radius:20px;border-bottom-right-radius:6px}.aib.a{border-end-start-radius:20px;border-end-end-radius:20px;border-bottom-left-radius:6px}
-.aiwrap{max-width:86%;min-width:0;display:flex;flex-direction:column;gap:4px}.aiwrap .aib{max-width:100%}
+.aiwrap{max-width:86%;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.aiwrap .aib{max-width:100%}
+[dir=ltr] .aib.u{border-bottom-right-radius:20px;border-bottom-left-radius:6px}[dir=ltr] .aib.a{border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+.aisug.in{flex-direction:column;align-items:flex-end;flex-wrap:nowrap;gap:6px}.aisug.in button{border-radius:16px;background:transparent}
+.aistart{display:grid;gap:8px;justify-content:stretch;text-align:start}.aistart button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;font-size:14.5px}.aistart .i{width:18px;height:18px;flex:none;color:var(--acc)}
+.aib.u>div{unicode-bidi:plaintext}.aims.fast{color:var(--ok)}.aims.slow{color:var(--warn,#d97706)}
+.aihb{width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.aihb .i{width:21px;height:21px}
+.aibox{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:5px;border:1px solid var(--line);border-radius:26px;background:var(--bg);box-shadow:0 2px 10px rgb(0 0 0/.06)}.aibox:focus-within{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.aibox .f{flex:1;min-width:0;height:42px;border:0;background:transparent;box-shadow:none;padding:0 6px;outline:0}.aibox .aiplus{width:40px;height:40px;background:color-mix(in srgb,var(--ink) 7%,transparent)}.aiin .aibox .btn{width:40px;min-height:40px;height:40px}.aibox #aiSend .i{width:20px;height:20px}
 .aimd p{margin:0 0 6px}.aimd p:last-child{margin-bottom:0}.aimd ul,.aimd ol{margin:4px 0 6px;padding-inline-start:20px}.aimd li{margin:2px 0}.aimd h4{margin:8px 0 4px;font-size:15.5px;color:var(--ink)}.aimd code{font-family:"IBM Plex Mono",monospace;background:var(--bg);border-radius:6px;padding:1px 5px;font-size:13.5px}.aimd b{color:var(--ink)}
 .aitw{overflow-x:auto;margin:6px 0}.aitw table{border-collapse:collapse;font-size:13.5px;min-width:100%}.aitw th,.aitw td{border:1px solid var(--line);padding:5px 8px;text-align:start;white-space:nowrap}.aitw th{background:var(--acc2)}
 .aitools{display:flex;align-items:center;gap:2px;padding:0 4px}.aims{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:12px;margin-inline-end:6px}.aims .i{width:13px;height:13px}
@@ -2478,7 +2487,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if
 /* ---------- Rasd assistant: built-in help (offline), Gemini only with the user's own key ---------- */
 const AIK='rasd_aikey',AI_MODELS=['gemini-flash-latest','gemini-2.5-flash'];
 function aiKey(){try{return localStorage.getItem('rasd_aikey')||''}catch(e){return ''}}
-function aiAv(sz){return `<span class="aiav ${sz}">${ic('spark')}</span>`}
+function aiAv(sz){return `<span class="aiav ${sz}">${ic('aiSpark')}</span>`}
 /* w: words people use (Arabic + English), q: the question shown as a suggestion, a: the answer, go: where "take me there" goes */
 const AIKB=[
  {id:'new',w:'ملف جديد انشاء انشئ اعمل ابدا ابتدي افتح جديد بدايه اول مره new file create start begin',q:['إزاي أعمل ملف جديد؟','How do I make a new file?'],a:['دوس «ملف جديد» في الصفحة الرئيسية، اختار اسم الملف من الخانات (التكليف، الجامعة، النوع، السكاشن) أو اكتبه بإيدك، ودوس «إنشاء». الكاميرا هتفتح على طول وتبدأ ترصد.','Tap “Add file” on the home page, pick the file name from the slots (assignment, university, type, sections) or type it, and tap create. The camera opens right away so you can start scanning.'],go:'newFile'},
@@ -2535,9 +2544,9 @@ const aiLi=()=>L()==='en'?1:0;
    copy / answer again / retry / follow-up questions, auto-retry and a fallback model when Google is busy, and attachments.
    Only the help text, the user's own question and the files the user attaches go to Google — never student codes or grades
    from the app. ---------- */
-Object.assign(T.ar,{aiHist:'المحادثات',aiHistSub:'محفوظة على الموبايل ده',aiChatN:'محادثة جديدة',aiNoChats:'لسه مفيش محادثات. ابدأ واحدة جديدة.',aiMsgsN:'{n} رسالة',aiNowR:'بيرد دلوقتي…',aiRen:'غيّر الاسم',aiDelQ:'امسح؟',aiKeyB:'مفتاح Gemini',aiThink:'بيفكّر…',aiLong:'بياخد وقت أطول من العادي، لسه شغّال…',aiBusyR:'سيرفر جوجل مشغول، بحاول تاني…',aiOtherM:'بجرّب موديل تاني…',aiSec:'{s} ث',aiCopied:'اتنسخ',aiCopyNo:'مقدرتش أنسخ',aiCopyB:'نسخ',aiRegen:'رد تاني',aiRetry:'حاول تاني',aiStop:'وقّف',aiStopped:'وقفت الرد',aiReplied:'مساعد رصد رد عليك',aiAtt:'إرفاق',aiCamB:'الكاميرا',aiGalB:'الصور',aiFileB:'ملف (PDF، Excel، Word، نص، صوت)',aiBig:'الملف ده كبير (أقصى حاجة 8 ميجا)',aiType:'نوع الملف ده مش مدعوم',aiMaxAtt:'أقصى حاجة 6 مرفقات',aiReadErr:'مقدرتش أقرا الملف',aiNeedKey:'المرفقات محتاجة مفتاح Gemini. حطه من الإعدادات ← المساعد.',aiInstant:'من شرح رصد · فوري',aiEmpty:'المساعد مردّش المرة دي. جرّب تاني أو اسأل بطريقة تانية.',aiE_net:'مفيش نت دلوقتي، أو جوجل مش بيرد. جرّب تاني لما النت يرجع.',aiE_key:'جوجل رفضت المفتاح. حط مفتاح جديد من الإعدادات ← المساعد.',aiE_quota:'شكلك وصلت للحد المجاني بتاع جوجل للنهارده أو للدقيقة دي. استنى شوية وجرّب تاني.',aiE_busy:'سيرفر جوجل مشغول جدًا دلوقتي، حاولت كذا مرة وبكذا موديل. جرّب كمان دقيقة.',aiE_model:'مقدرتش ألاقي موديل Gemini شغّال بالمفتاح ده.',aiE_region:'جوجل بتقول إن Gemini مش متاح من مكانك دلوقتي.',aiE_http:'حصلت مشكلة وأنا بكلم جوجل.',aiAttQ:'اقرا المرفق ده',aiSwipe:'اسحب لتحت عشان تقفل'});
-Object.assign(T.en,{aiHist:'Chats',aiHistSub:'Saved on this phone',aiChatN:'New chat',aiNoChats:'No chats yet. Start a new one.',aiMsgsN:'{n} messages',aiNowR:'Replying now…',aiRen:'Rename',aiDelQ:'Delete?',aiKeyB:'Gemini key',aiThink:'Thinking…',aiLong:'Taking longer than usual, still working…',aiBusyR:'Google’s server is busy, trying again…',aiOtherM:'Trying another model…',aiSec:'{s} s',aiCopied:'Copied',aiCopyNo:'Couldn’t copy',aiCopyB:'Copy',aiRegen:'Answer again',aiRetry:'Try again',aiStop:'Stop',aiStopped:'Stopped',aiReplied:'The Rasd assistant replied',aiAtt:'Attach',aiCamB:'Camera',aiGalB:'Photos',aiFileB:'File (PDF, Excel, Word, text, audio)',aiBig:'That file is too big (8 MB at most)',aiType:'That file type isn’t supported',aiMaxAtt:'6 attachments at most',aiReadErr:'Couldn’t read the file',aiNeedKey:'Attachments need a Gemini key. Add it in Settings → Assistant.',aiInstant:'From Rasd’s help · instant',aiEmpty:'The assistant didn’t reply this time. Try again or ask another way.',aiE_net:'No internet right now, or Google isn’t answering. Try again when you’re back online.',aiE_key:'Google rejected the key. Add a new one in Settings → Assistant.',aiE_quota:'You seem to have reached Google’s free limit for today or this minute. Wait a bit and try again.',aiE_busy:'Google’s server is very busy; I tried several times and models. Try again in a minute.',aiE_model:'Couldn’t find a working Gemini model for this key.',aiE_region:'Google says Gemini isn’t available where you are right now.',aiE_http:'Something went wrong talking to Google.',aiAttQ:'Read this attachment',aiSwipe:'Swipe down to close'});
-Object.assign(P,{hist:'<path d="M4 6h16M4 12h16M4 18h10"/>',newc:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/>',retry:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',clip:'<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5.5-5.5L5 20"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h7M8.5 12h4"/>'});
+Object.assign(T.ar,{aiHist:'المحادثات',aiHistSub:'محفوظة على الموبايل ده',aiChatN:'محادثة جديدة',aiNoChats:'لسه مفيش محادثات. ابدأ واحدة جديدة.',aiMsgsN:'{n} رسالة',aiNowR:'بيرد دلوقتي…',aiRen:'غيّر الاسم',aiDelQ:'امسح؟',aiKeyB:'مفتاح Gemini',aiThink:'بيفكّر…',aiLong:'بياخد وقت أطول من العادي، لسه شغّال…',aiBusyR:'سيرفر جوجل مشغول، بحاول تاني…',aiOtherM:'بجرّب موديل تاني…',aiSec:'{s} ث',aiCopied:'اتنسخ',aiCopyNo:'مقدرتش أنسخ',aiCopyB:'نسخ',aiRegen:'رد تاني',aiRetry:'حاول تاني',aiStop:'وقّف',aiStopped:'وقفت الرد',aiReplied:'مساعد رصد رد عليك',aiAtt:'إرفاق',aiCamB:'الكاميرا',aiGalB:'الصور',aiFileB:'ملف (PDF، Excel، Word، نص، صوت)',aiBig:'الملف ده كبير (أقصى حاجة 8 ميجا)',aiType:'نوع الملف ده مش مدعوم',aiMaxAtt:'أقصى حاجة 6 مرفقات',aiReadErr:'مقدرتش أقرا الملف',aiNeedKey:'المرفقات محتاجة مفتاح Gemini. حطه من الإعدادات ← المساعد.',aiInstant:'من شرح رصد · فوري',aiEmpty:'المساعد مردّش المرة دي. جرّب تاني أو اسأل بطريقة تانية.',aiE_net:'مفيش نت دلوقتي، أو جوجل مش بيرد. جرّب تاني لما النت يرجع.',aiE_key:'جوجل رفضت المفتاح. حط مفتاح جديد من الإعدادات ← المساعد.',aiE_quota:'شكلك وصلت للحد المجاني بتاع جوجل للنهارده أو للدقيقة دي. استنى شوية وجرّب تاني.',aiE_busy:'سيرفر جوجل مشغول جدًا دلوقتي، حاولت كذا مرة وبكذا موديل. جرّب كمان دقيقة.',aiE_model:'مقدرتش ألاقي موديل Gemini شغّال بالمفتاح ده.',aiE_region:'جوجل بتقول إن Gemini مش متاح من مكانك دلوقتي.',aiE_http:'حصلت مشكلة وأنا بكلم جوجل.',aiAttQ:'اقرا المرفق ده',aiSlowM:'الموديل ده بطيء، بجرّب موديل أسرع…',aiE_slow:'جوجل بيرد ببطء شديد دلوقتي، فوقفت بدل ما تستنى كتير. جرّب تاني كمان شوية.',aiSwipe:'اسحب لتحت عشان تقفل'});
+Object.assign(T.en,{aiHist:'Chats',aiHistSub:'Saved on this phone',aiChatN:'New chat',aiNoChats:'No chats yet. Start a new one.',aiMsgsN:'{n} messages',aiNowR:'Replying now…',aiRen:'Rename',aiDelQ:'Delete?',aiKeyB:'Gemini key',aiThink:'Thinking…',aiLong:'Taking longer than usual, still working…',aiBusyR:'Google’s server is busy, trying again…',aiOtherM:'Trying another model…',aiSec:'{s} s',aiCopied:'Copied',aiCopyNo:'Couldn’t copy',aiCopyB:'Copy',aiRegen:'Answer again',aiRetry:'Try again',aiStop:'Stop',aiStopped:'Stopped',aiReplied:'The Rasd assistant replied',aiAtt:'Attach',aiCamB:'Camera',aiGalB:'Photos',aiFileB:'File (PDF, Excel, Word, text, audio)',aiBig:'That file is too big (8 MB at most)',aiType:'That file type isn’t supported',aiMaxAtt:'6 attachments at most',aiReadErr:'Couldn’t read the file',aiNeedKey:'Attachments need a Gemini key. Add it in Settings → Assistant.',aiInstant:'From Rasd’s help · instant',aiEmpty:'The assistant didn’t reply this time. Try again or ask another way.',aiE_net:'No internet right now, or Google isn’t answering. Try again when you’re back online.',aiE_key:'Google rejected the key. Add a new one in Settings → Assistant.',aiE_quota:'You seem to have reached Google’s free limit for today or this minute. Wait a bit and try again.',aiE_busy:'Google’s server is very busy; I tried several times and models. Try again in a minute.',aiE_model:'Couldn’t find a working Gemini model for this key.',aiE_region:'Google says Gemini isn’t available where you are right now.',aiE_http:'Something went wrong talking to Google.',aiAttQ:'Read this attachment',aiSlowM:'That model is slow, trying a faster one…',aiE_slow:'Google is answering very slowly right now, so I stopped instead of making you wait. Try again in a bit.',aiSwipe:'Swipe down to close'});
+Object.assign(P,{aiSpark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',aiHist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4.5"/><path d="M12 7.5V12l3 2"/>',aiNewc:'<path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12"/><path d="M18.2 3.8a1.9 1.9 0 0 1 2.7 2.7L12.6 14.8 9 15.6l.8-3.6z"/>',aiDn:'<path d="M6 9l6 6 6-6"/>',aiSend:'<path d="M21 3L3 10.5l7.2 2.3L12.5 20z"/><path d="M21 3L10.2 12.8"/>',aiStop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',aiCopy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',aiKey:'<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>',aiEdit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',aiTrash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',aiClock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',hist:'<path d="M4 6h16M4 12h16M4 18h10"/>',newc:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/>',retry:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',clip:'<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5.5-5.5L5 20"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h7M8.5 12h4"/>'});
 const AI_START=['new','scan','send','bk','comb','fs'];
 const aiTitle=m=>{const u=(m||[]).find(x=>x.r==='u');return u?String(u.t||(u.att&&u.att[0]&&u.att[0].n)||'').replace(/\s+/g,' ').slice(0,42)||t('aiChatN'):t('aiChatN')};
 var aiChats=(()=>{const c=LS.get('rasd_aichats');return Array.isArray(c)?c.filter(x=>x&&x.id&&Array.isArray(x.m)):[]})();
@@ -2567,41 +2576,76 @@ function aiHelpText(){const li=aiLi();return AIKB.map(e=>`[${e.id}] ${e.q[li]}\n
 function aiSys(){const ids=AIKB.map(e=>e.id).filter(aiGoOk).join(', '),en=L()==='en';
   return (en?'You are the “Rasd assistant” inside the Rasd app (TAs record students’ grades by scanning barcodes). Reply in short, friendly, plain English.':'إنت «مساعد رصد» جوه تطبيق رصد (المعيدين بيرصدوا بيه درجات الطلبة بمسح الباركود). رد بالعامية المصرية، ودود ومختصر.')+
   '\n- Explain how to use Rasd using ONLY the help below. Never invent buttons or features; if the help does not cover it, say you are not sure and suggest the closest feature.'+
+  '\n- Answer straight away: the steps first, short. Do not repeat the question.'+
   '\n- If the user attaches a file (a photo, PDF, Excel sheet, Word file, text or audio), read it and answer about it; that is fine even when it is not about the app itself.'+
   '\n- Politely decline topics unrelated to Rasd or to the attached files, in one line.'+
   '\n- Use simple Markdown: **bold** for key words, short lists with -, a small table only when comparing.'+
-  '\n- Optionally, on its own line near the end: GO:<id> with the one help topic the user should open, chosen from: '+ids+
   '\n- At the very end, on its own line: '+(en?'Suggestions: short question | short question | short question':'اقتراحات: سؤال قصير | سؤال قصير | سؤال قصير')+
-  '\n\nHELP:\n'+aiHelpText()}
+  '\n\nHELP:\n'+aiHelpText()+
+  '\n\n- Optionally, on its own line before the suggestions: GO:<id> with the one help topic the user should open, chosen from: '+ids}
 const aiE=(st,j)=>{const m=String((j&&j.error&&j.error.message)||'');const e=new Error(/location|region|country/i.test(m)?'region':st===429?(/quota|exceed|limit/i.test(m)?'quota':'busy'):(st===401||st===403||(st===400&&/api.?key/i.test(m)))?'key':st>=500?'busy':st===404?'model':'http');e.st=st;e.why=(st?'HTTP '+st+(m?': ':''):'')+m.slice(0,260);return e};
-const AI_BAD=/image|tts|audio|live|embed|robotics|computer|aqa|learnlm|gemma|veo|imagen|native/;
-// the newest Flash model this key can use, picked once from Google's model list and kept on the phone
-function aiRank(names){const L2=names.filter(n=>/^gemini/.test(n)&&!AI_BAD.test(n));
-  const sc=n=>{const v=parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);return (/flash/.test(n)?1000:0)+v*10-(/preview|exp/.test(n)?400:0)-(/lite/.test(n)?60:0)-(/pro/.test(n)?300:0)-(/latest/.test(n)?1:0)-(/-\d{3,}$/.test(n)?2:0)};
-  return L2.sort((a,b)=>sc(b)-sc(a))}
-async function aiModels(force){const c=LS.get('rasd_aimodels');if(!force&&Array.isArray(c)&&c.length)return c;let r;
-  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':aiKey()}})}catch(e){throw new Error('net')}
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw aiE(r.status,j);
-  const L2=aiRank((j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>String(x.name||'').replace(/^models\//,'')));
-  if(!L2.length){const e=new Error('model');throw e}const top=L2.slice(0,4);LS.set('rasd_aimodels',top);return top}
-// fast replies: no long thinking
-const aiThink=m=>/gemini-2\.5-flash/.test(m)?{thinkingBudget:0}:/gemini-[3-9]/.test(m)?{thinkingLevel:'low'}:null;
+const AI_BAD=/image|tts|audio|live|embed|robotics|computer|aqa|learnlm|gemma|veo|imagen|native|thinking|nano|banana/;
+/* 1.5.5 speed (like Daftari): the light Flash model ("Flash Lite") first, then the newest Flash, picked once and kept on
+   the phone; the model that last answered goes first; a model that is slow to start is skipped for 6 hours; no long
+   thinking; a request that hangs is cut and the next model is tried instead of waiting. */
+function aiRank(names){const L2=names.filter(n=>/^gemini/.test(n)&&/flash/.test(n)&&!AI_BAD.test(n));
+  const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0),pre=n=>/preview|exp/.test(n),lite=n=>/lite/.test(n);
+  const sc=n=>ver(n)*10-(pre(n)?400:0)-(/latest/.test(n)?1:0)-(/-\d{3,}$/.test(n)?2:0);
+  const main=L2.filter(n=>!lite(n)).sort((a,b)=>sc(b)-sc(a)),li=L2.filter(lite).sort((a,b)=>sc(b)-sc(a));
+  const top=[];if(li[0])top.push(li[0]);if(main[0])top.push(main[0]);for(const n of [...main.slice(1),...li.slice(1)])if(top.length<3&&!top.includes(n))top.push(n);
+  return top}
+const AIM='rasd_aimodels2';
+function aiLink(J){if(typeof AbortController==='undefined')return null;const c=new AbortController();if(J&&J.ctl){if(J.ctl.signal.aborted)c.abort();else J.ctl.signal.addEventListener('abort',()=>c.abort(),{once:true})}return c}
+async function aiFetchT(url,opt,ms,J){const c=aiLink(J);let tmo=false;const tm=setTimeout(()=>{tmo=true;try{c&&c.abort()}catch(x){}},ms);
+  try{return await fetch(url,{...opt,signal:c?c.signal:undefined})}catch(e){if(tmo){const x=new Error('slow');x.name='AbortError';x.tmo=1;throw x}throw e}finally{clearTimeout(tm)}}
+var aiModP=null;
+async function aiModels(force){const c=LS.get(AIM);if(!force&&Array.isArray(c)&&c.length)return c;if(aiModP&&!force)return aiModP;
+  aiModP=(async()=>{let r;
+    try{r=await aiFetchT('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':aiKey()}},12000)}catch(e){throw new Error('net')}
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw aiE(r.status,j);
+    const top=aiRank((j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>String(x.name||'').replace(/^models\//,'')));
+    if(!top.length)throw new Error('model');LS.set(AIM,top);LS.set('rasd_aimodel',top[0]);return top})();
+  try{return await aiModP}finally{aiModP=null}}
+function aiOrder(models){const good=LS.get('rasd_aimodel'),sl=LS.get('rasd_aislow')||{},now=Date.now(),isSlow=m=>sl[m]&&now-sl[m]<6*3600e3;
+  const L2=models.slice();L2.sort((a,b)=>(a===good?-2:0)+(isSlow(a)?3:0)-((b===good?-2:0)+(isSlow(b)?3:0)));return L2}
+const aiMarkSlow=m=>{const sl=LS.get('rasd_aislow')||{};sl[m]=Date.now();LS.set('rasd_aislow',sl)};
+const aiResetModels=()=>{LS.set(AIM,null);LS.set('rasd_aimodels',null);LS.set('rasd_aimodel',null);LS.set('rasd_aislow',null)};
+// fast replies: thinking off, or the lowest level the model takes (lv goes up only if Google refuses a level)
+const aiThink=(m,lv)=>/gemini-2\.5-flash/.test(m)?(lv?null:{thinkingBudget:0}):/gemini-[3-9]/.test(m)?(!lv?{thinkingLevel:'minimal'}:lv===1?{thinkingLevel:'low'}:null):null;
+const aiMName=m=>String(m||'').replace(/^gemini-/,'').replace(/-preview.*$/,'').replace(/-(\d{2,})$/,'').replace(/-/g,' ').replace(/\b(\w)/g,c=>c.toUpperCase());
+// warm up the line to Google while the user is still typing, so the first reply does not pay for it
+var aiWarmAt=0;
+function aiWarm(){if(!aiKey()||navigator.onLine===false||Date.now()-aiWarmAt<90000)return;aiWarmAt=Date.now();const c=LS.get(AIM);
+  if(Array.isArray(c)&&c.length)aiFetchT('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':aiKey()}},8000).catch(()=>{});else aiModels(false).catch(()=>{})}
 function aiSSE(raw,onPart){for(const line of String(raw).split('\n')){const l=line.trim();if(!l.startsWith('data:'))continue;let o;try{o=JSON.parse(l.slice(5))}catch(e){continue}
   if(o.error)throw aiE(o.error.code||500,{error:o.error});for(const p of ((o.candidates&&o.candidates[0]&&o.candidates[0].content&&o.candidates[0].content.parts)||[]))if(!p.thought)onPart(p)}}
 const aiWait=(ms,J)=>new Promise((res,rej)=>{const tm=setTimeout(res,ms);if(J&&J.ctl)J.ctl.signal.addEventListener('abort',()=>{clearTimeout(tm);const e=new Error('stop');e.name='AbortError';rej(e)},{once:true})});
-async function aiStream(body,onText,J){const key=aiKey();let text='',last=null,all429=true;const onPart=p=>{if(p.text){text+=p.text;onText(text)}};
-  let models=await aiModels(false),fresh=false;
-  for(let mi=0;mi<models.length;mi++){const mdl=models[mi];let noThink=false;
-    for(let tries=0;tries<3;tries++){const b={...body,generationConfig:{...body.generationConfig}};const th=!noThink&&aiThink(mdl);if(th)b.generationConfig.thinkingConfig=th;let r;
-      try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b),signal:J&&J.ctl?J.ctl.signal:undefined})}catch(e){if(e&&e.name==='AbortError')throw e;last=new Error('net');all429=false;if(tries<1){await aiWait(1200,J);continue}break}
-      if(r.status===404){if(!fresh){fresh=true;LS.set('rasd_aimodels',null);models=await aiModels(true);mi=-1;break}last=aiE(404,{});all429=false;break}
-      if(!r.ok){const j=await r.json().catch(()=>({}));const e=aiE(r.status,j);if(r.status===400&&th&&/think/i.test(e.why)){noThink=true;tries--;continue}
-        if(r.status===429||r.status>=500){last=e;if(r.status!==429)all429=false;if(J)J.note=tries<2?t('aiBusyR'):t('aiOtherM');if(tries<2){await aiWait(tries?2500:1200,J);continue}break}
+// head: time to get Google's answer started, first: time to the first words, gap: longest pause inside a reply
+const AI_T={head:7000,first:9000,head2:14000,first2:18000,gap:15000,all:45000};
+async function aiStream(body,onText,J){const key=aiKey(),T0=Date.now();let text='',last=null,all429=true;
+  const onPart=p=>{if(p.text){if(!text&&J)J.ttft=Date.now()-T0;text+=p.text;onText(text)}};
+  let models=aiOrder(await aiModels(false)),fresh=false;
+  for(let mi=0;mi<models.length;mi++){const mdl=models[mi],last1=mi===models.length-1;let lv=0;
+    for(let tries=0;tries<2;tries++){if(Date.now()-T0>AI_T.all){last=last||new Error('slow');break}
+      const b={...body,generationConfig:{...body.generationConfig}};const th=aiThink(mdl,lv);if(th)b.generationConfig.thinkingConfig=th;else delete b.generationConfig.thinkingConfig;
+      const c=aiLink(J);let tmo='',timer=null;const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>{tmo=1;try{c&&c.abort()}catch(x){}},ms)};
+      arm(last1?AI_T.head2:AI_T.head);let r;
+      try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b),signal:c?c.signal:undefined})}
+      catch(e){clearTimeout(timer);if(tmo){aiMarkSlow(mdl);last=new Error('slow');all429=false;if(J)J.note=t('aiSlowM');break}
+        if(e&&e.name==='AbortError')throw e;last=new Error('net');all429=false;if(tries<1){await aiWait(800,J);continue}break}
+      if(r.status===404){clearTimeout(timer);if(!fresh){fresh=true;LS.set(AIM,null);models=aiOrder(await aiModels(true));mi=-1;break}last=aiE(404,{});all429=false;break}
+      if(!r.ok){clearTimeout(timer);const j=await r.json().catch(()=>({}));const e=aiE(r.status,j);
+        if(r.status===400&&th&&/think/i.test(e.why)){lv++;tries--;continue}
+        if(r.status===429||r.status>=500){last=e;if(r.status!==429)all429=false;if(J)J.note=tries<1?t('aiBusyR'):t('aiOtherM');if(tries<1){await aiWait(r.status===429?1500:700,J);continue}break}
         throw e}
       if(J)J.note='';
-      if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const k=buf.lastIndexOf('\n');if(k>=0){aiSSE(buf.slice(0,k),onPart);buf=buf.slice(k+1)}}aiSSE(buf,onPart)}
-      else aiSSE(await r.text(),onPart);
-      LS.set('rasd_aimodel',mdl);return {text,model:mdl}}}
+      try{arm(last1?AI_T.first2:AI_T.first);
+        if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+          for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const k=buf.lastIndexOf('\n');if(k>=0){aiSSE(buf.slice(0,k),onPart);buf=buf.slice(k+1)}if(text)arm(AI_T.gap)}
+          aiSSE(buf,onPart)}
+        else aiSSE(await r.text(),onPart)}
+      catch(e){clearTimeout(timer);if(tmo){aiMarkSlow(mdl);if(text){LS.set('rasd_aimodel',mdl);return {text,model:mdl,cut:1}}last=new Error('slow');all429=false;if(J)J.note=t('aiSlowM');break}throw e}
+      clearTimeout(timer);LS.set('rasd_aimodel',mdl);return {text,model:mdl}}}
   if(last&&last.st===429&&all429)last.message='quota';throw last||new Error('model')}
 // splits the reply from its "Suggestions:" line and its GO:<id> line
 function aiClean(raw){let s=String(raw||'');let go=null;
@@ -2628,18 +2672,18 @@ function aiMsgHTML(m,i){const last=i===aiMsgs.length-1&&!aiJob();
   if(m.r==='u')return `<div class="aim u"><div class="aib u" dir="auto">${aiAttHTML(m.att)}${m.t?`<div>${esc(m.t)}</div>`:''}</div></div>`;
   if(m.err)return `<div class="aim a">${aiAv('sm')}<div class="aib a aierr" dir="auto"><div>${esc(m.t)}</div>${m.why?`<small dir="ltr">${esc(m.why)}</small>`:''}${last?`<button type="button" class="aigo" data-ai="retry">${ic('retry','style="width:17px;height:17px"')} ${t('aiRetry')}</button>`:''}</div></div>`;
   return `<div class="aim a">${aiAv('sm')}<div class="aiwrap"><div class="aib a aimd" dir="auto">${m.local?esc(m.t).replace(/\n/g,'<br>'):aiMd(m.t)}${m.note?`<small class="ainote">${esc(m.note)}</small>`:''}${m.go&&aiGoOk(m.go)?`<button type="button" class="aigo" data-ai="go" data-k="${esc(m.go)}">${t('aiGoB')} ${ic('chev','style="width:18px;height:18px"')}</button>`:''}</div>
-  <div class="aitools">${m.local&&m.ok?`<span class="aims">${ic('spark')}${t('aiInstant')}</span>`:m.ms?`<span class="aims">${ic('clock')}${t('aiSec',{s:aiSecF(m.ms)})}</span>`:''}<button type="button" class="aitb" data-ai="copy" data-i="${i}" aria-label="${t('aiCopyB')}">${ic('copy')}</button>${last&&!m.local?`<button type="button" class="aitb" data-ai="regen" aria-label="${t('aiRegen')}">${ic('retry')}</button>`:''}</div>
+  <div class="aitools">${m.local&&m.ok?`<span class="aims fast">${ic('aiSpark')}${t('aiInstant')}</span>`:m.ms?`<span class="aims${m.ms>15000?' slow':''}">${ic('aiClock')}<span dir="auto">${t('aiSec',{s:aiSecF(m.ms)})}${m.mdl?` · <bdi dir="ltr">${esc(aiMName(m.mdl))}</bdi>`:''}</span></span>`:''}<button type="button" class="aitb" data-ai="copy" data-i="${i}" aria-label="${t('aiCopyB')}">${ic('aiCopy')}</button>${last&&!m.local?`<button type="button" class="aitb" data-ai="regen" aria-label="${t('aiRegen')}">${ic('retry')}</button>`:''}</div>
   ${last&&(m.sug||[]).length?`<div class="aisug in">${m.sug.map(s=>`<button type="button" data-ai="q" data-q="${esc(s.q)}"${s.id?` data-id="${esc(s.id)}"`:''}>${esc(s.q)}</button>`).join('')}</div>`:''}</div></div>`}
 function aiLiveHTML(){const J=aiJob();if(!J)return '';const el=Date.now()-J.t0;
   if(J.live)return `${aiAv('sm')}<div class="aib a aimd" dir="auto">${aiMd(J.live)}<span class="aicaret"></span></div>`;
-  return `${aiAv('sm')}<div class="aib a aithink"><span class="aiorb">${ic('spark')}</span><div><b class="aishim">${esc(J.note||(el>9000?t('aiLong'):t('aiThink')))}</b><small>${t('aiSec',{s:aiSecF(el)})}</small></div></div>`}
-function aiLogHTML(){const li=aiLi();if(!aiMsgs.length)return `<div class="aiwel">${aiAv('lg')}<b>${t('aiHi')}</b><p>${t('aiHiSub')}</p><div class="aisug">${AI_START.map(id=>{const e=AIKB.find(x=>x.id===id);return `<button type="button" data-ai="q" data-id="${e.id}" data-q="${esc(e.q[li])}">${esc(e.q[li])}</button>`}).join('')}</div></div>`;
+  return `${aiAv('sm')}<div class="aib a aithink"><span class="aiorb">${ic('aiSpark')}</span><div><b class="aishim">${esc(J.note||(el>9000?t('aiLong'):t('aiThink')))}</b><small>${t('aiSec',{s:aiSecF(el)})}</small></div></div>`}
+function aiLogHTML(){const li=aiLi();if(!aiMsgs.length)return `<div class="aiwel">${aiAv('lg')}<b>${t('aiHi')}</b><p>${t('aiHiSub')}</p><div class="aisug aistart">${AI_START.map(id=>{const e=AIKB.find(x=>x.id===id);return `<button type="button" data-ai="q" data-id="${e.id}" data-q="${esc(e.q[li])}">${ic('aiSpark')}<span>${esc(e.q[li])}</span></button>`}).join('')}</div></div>`;
   return aiMsgs.map(aiMsgHTML).join('')+(aiJob()?`<div class="aim a" id="aiLive">${aiLiveHTML()}</div>`:'')}
 function aiHistHTML(){const fe=n=>{const d=new Date(n);return d.toDateString()===new Date().toDateString()?ifm('hm',l=>new Intl.DateTimeFormat(l,{hour:'numeric',minute:'2-digit'})).format(d):ifm('dm',l=>new Intl.DateTimeFormat(l,{day:'numeric',month:'short'})).format(d)};
-  return `<div class="aihl">${aiChats.length?aiChats.map(x=>aiRenId===x.id?`<form class="aici on" id="aiRenF"><input class="f" id="aiRenN" dir="auto" maxlength="60" value="${esc(x.t)}"><button class="btn pri">${t('save')}</button></form>`:`<div class="aici${x.id===aiCur?' on':''}"><button type="button" class="aicio" data-ai="openc" data-id="${esc(x.id)}"><b dir="auto">${aiJobs[x.id]?'<i class="ailivedot"></i>':''}${esc(x.t||t('aiChatN'))}</b><small>${aiJobs[x.id]?t('aiNowR'):fe(x.at)+' · '+t('aiMsgsN',{n:fmt(x.m.length)})}</small></button><button type="button" class="ib" data-ai="ren" data-id="${esc(x.id)}" aria-label="${t('aiRen')}">${ic('edit')}</button><button type="button" class="ib${aiDelId===x.id?' aisure':''}" data-ai="del" data-id="${esc(x.id)}" aria-label="${t('del')}">${aiDelId===x.id?t('aiDelQ'):ic('trash')}</button></div>`).join(''):`<div class="empty">${t('aiNoChats')}</div>`}</div>
-  <div class="aihf"><button type="button" class="btn" data-ai="key">${ic('key')} ${t('aiKeyB')}</button></div>`}
+  return `<div class="aihl">${aiChats.length?aiChats.map(x=>aiRenId===x.id?`<form class="aici on" id="aiRenF"><input class="f" id="aiRenN" dir="auto" maxlength="60" value="${esc(x.t)}"><button class="btn pri">${t('save')}</button></form>`:`<div class="aici${x.id===aiCur?' on':''}"><button type="button" class="aicio" data-ai="openc" data-id="${esc(x.id)}"><b dir="auto">${aiJobs[x.id]?'<i class="ailivedot"></i>':''}${esc(x.t||t('aiChatN'))}</b><small>${aiJobs[x.id]?t('aiNowR'):fe(x.at)+' · '+t('aiMsgsN',{n:fmt(x.m.length)})}</small></button><button type="button" class="ib" data-ai="ren" data-id="${esc(x.id)}" aria-label="${t('aiRen')}">${ic('aiEdit')}</button><button type="button" class="ib${aiDelId===x.id?' aisure':''}" data-ai="del" data-id="${esc(x.id)}" aria-label="${t('del')}">${aiDelId===x.id?t('aiDelQ'):ic('aiTrash')}</button></div>`).join(''):`<div class="empty">${t('aiNoChats')}</div>`}</div>
+  <div class="aihf"><button type="button" class="btn" data-ai="key">${ic('aiKey')} ${t('aiKeyB')}</button></div>`}
 function aiFab(){document.querySelectorAll('.aihome').forEach(f=>{f.classList.toggle('busy',Object.keys(aiJobs).length>0);f.classList.toggle('has',aiUnread)})}
-function aiSendBtn(){const b=$('#aiSend');if(!b)return;const busy=!!aiJob();b.innerHTML=ic(busy?'stop':'send');b.setAttribute('aria-label',busy?t('aiStop'):t('aiSend'));b.classList.toggle('aistop',busy)}
+function aiSendBtn(){const b=$('#aiSend');if(!b)return;const busy=!!aiJob();b.innerHTML=ic(busy?'aiStop':'aiSend');b.setAttribute('aria-label',busy?t('aiStop'):t('aiSend'));b.classList.toggle('aistop',busy)}
 function aiPendDraw(){const P=$('#aiPend');if(!P)return;P.hidden=!aiPend.length;P.innerHTML=aiPend.map((a,k)=>`<span class="aipc2">${a.th?`<img src="${esc(a.th)}" alt="">`:`<span class="aipi">${aiAttIc(a.k)}</span>`}<span class="aipn" dir="auto">${esc(a.n)}</span><button type="button" data-ai="rmatt" data-k="${k}" aria-label="${t('del')}">×</button></span>`).join('')}
 function aiDraw(){aiFab();const p=$('#aiP');if(!p||!p.classList.contains('on'))return;const lg=p.querySelector('.ailog');
   p.classList.toggle('hist',aiHistOn);p.querySelector('.aihd b').textContent=aiHistOn?t('aiHist'):t('aiT');p.querySelector('.aihd small').textContent=aiHistOn?t('aiHistSub'):aiKey()?t('aiSubOn'):t('aiSubOff');
@@ -2654,14 +2698,14 @@ function aiDrag(card){if(card.dataset.dg)return;card.dataset.dg=1;let y0=null,dy
   card.addEventListener('touchend',end);card.addEventListener('touchcancel',end)}
 function aiOpen(){if(scanning)stopScan();if($('#veil').classList.contains('on'))closeSheet();undoHide();let p=$('#aiP');
   if(!p){p=document.createElement('div');p.id='aiP';p.className='aip';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');document.body.appendChild(p)}
-  p.innerHTML=`<div class="aipc"><div class="aigrab" aria-hidden="true"><i></i></div><div class="aihd"><button type="button" class="ib" data-ai="hist" aria-label="${t('aiHist')}">${ic('hist')}</button>${aiAv('')}<div class="g"><b></b><small></small></div><button type="button" class="ib" data-ai="new" aria-label="${t('aiNew')}" title="${t('aiNew')}">${ic('newc')}</button><button type="button" class="ib" data-ai="close" aria-label="${t('cancel')}">${ic('x')}</button></div>
+  p.innerHTML=`<div class="aipc"><div class="aigrab" aria-hidden="true"><i></i></div><div class="aihd"><button type="button" class="ib aihb" data-ai="hist" aria-label="${t('aiHist')}">${ic('aiHist')}</button>${aiAv('')}<div class="g"><b></b><small></small></div><button type="button" class="ib aihb" data-ai="new" aria-label="${t('aiNew')}" title="${t('aiNew')}">${ic('aiNewc')}</button><button type="button" class="ib aihb" data-ai="close" aria-label="${t('cancel')}">${ic('aiDn')}</button></div>
   <div class="ailog"></div><div class="aipend" id="aiPend" hidden></div><div class="aimenu" id="aiMenu" hidden><button type="button" data-ai="att" data-k="cam">${ic('cam')} ${t('aiCamB')}</button><button type="button" data-ai="att" data-k="gal">${ic('img')} ${t('aiGalB')}</button><button type="button" data-ai="att" data-k="doc">${ic('file')} ${t('aiFileB')}</button></div>
-  <form class="aiin" autocomplete="off"><button type="button" class="aiplus" data-ai="plus" aria-label="${t('aiAtt')}">${ic('plus')}</button><input class="f" id="aiQ" dir="auto" maxlength="2000" placeholder="${t('aiPh')}" enterkeyhint="send"><button type="submit" class="btn pri" id="aiSend" aria-label="${t('aiSend')}">${ic('send')}</button></form>
+  <form class="aiin" autocomplete="off"><div class="aibox"><button type="button" class="aiplus" data-ai="plus" aria-label="${t('aiAtt')}">${ic('plus')}</button><input class="f" id="aiQ" dir="auto" maxlength="2000" placeholder="${t('aiPh')}" enterkeyhint="send"><button type="submit" class="btn pri" id="aiSend" aria-label="${t('aiSend')}">${ic('aiSend')}</button></div></form>
   <input type="file" id="aiCam" accept="image/*" capture="environment" hidden><input type="file" id="aiGal" accept="image/*" multiple hidden><input type="file" id="aiDoc" accept=".pdf,.txt,.csv,.md,.json,.xlsx,.xls,.docx,audio/*,text/*,application/pdf" multiple hidden></div>`;
   p.querySelector('form').onsubmit=e=>{e.preventDefault();if(aiJob()){const J=aiJob();if(J.ctl)J.ctl.abort();return}const i=$('#aiQ'),v=i.value.trim();if(!v&&!aiPend.length)return;i.value='';aiAsk(v)};
   for(const id of ['aiCam','aiGal','aiDoc'])$('#'+id).onchange=e=>{const fs=[...e.target.files];e.target.value='';aiAddFiles(fs)};
   p.onclick=e=>{if(e.target===p)aiClose();if(!e.target.closest('#aiMenu,[data-ai="plus"]'))$('#aiMenu').hidden=true};
-  aiDrag(p.querySelector('.aipc'));aiHistOn=false;aiRenId=null;aiDelId=null;aiUnread=false;p.classList.add('on');aiDraw()}
+  aiDrag(p.querySelector('.aipc'));aiHistOn=false;aiRenId=null;aiDelId=null;aiUnread=false;p.classList.add('on');aiDraw();aiWarm()}
 function aiClose(){const p=$('#aiP');if(p)p.classList.remove('on');try{document.activeElement&&document.activeElement.blur()}catch(e){}}
 function aiBack(){if(aiHistOn){aiHistOn=false;aiRenId=null;aiDelId=null;return aiDraw()}aiClose()}
 // attachments: photos are made smaller first; Excel becomes CSV text and Word its plain text, so Gemini can read them
@@ -2692,10 +2736,10 @@ async function aiRunGemini(){const chat=aiEnsure(),msgs=chat.m,J={t0:Date.now(),
   const body={systemInstruction:{parts:[{text:aiSys()}]},contents:C.slice(-12),generationConfig:{temperature:.35,maxOutputTokens:1500}};
   const here=()=>aiOpenNow()&&!aiHistOn&&aiCur===chat.id;
   try{const R=await aiStream(body,tx=>{J.live=aiClean(tx).text;if(here())aiDrawLive()},J);const c=aiClean(R.text);if(!c.text)throw new Error('empty');
-    msgs.push({r:'a',t:c.text,go:c.go,sug:c.sug,ms:Date.now()-J.t0})}
+    msgs.push({r:'a',t:c.text,go:c.go,sug:c.sug,ms:Date.now()-J.t0,mdl:R.model})}
   catch(e){if(e&&e.name==='AbortError'){if(J.live)msgs.push({r:'a',t:J.live+'\n\n_'+t('aiStopped')+'_',ms:Date.now()-J.t0})}
-    else{const why=e&&e.message,last=msgs.filter(m=>m.r==='u').pop(),loc=last&&!(last.att||[]).length?aiAnswerLocal(last.t||'',why==='net'||why==='busy'||why==='quota'?t('aiE_'+why):''):null;
-      if(loc&&loc.ok)msgs.push(loc);else msgs.push({r:'a',t:why==='empty'?t('aiEmpty'):t('aiE_'+(['net','key','quota','busy','model','region'].includes(why)?why:'http')),why:(e&&e.why)||'',err:1})}}
+    else{const why=e&&e.message,last=msgs.filter(m=>m.r==='u').pop(),loc=last&&!(last.att||[]).length?aiAnswerLocal(last.t||'',why==='net'||why==='busy'||why==='quota'||why==='slow'?t('aiE_'+why):''):null;
+      if(loc&&loc.ok)msgs.push(loc);else msgs.push({r:'a',t:why==='empty'?t('aiEmpty'):t('aiE_'+(['net','key','quota','busy','model','region','slow'].includes(why)?why:'http')),why:(e&&e.why)||'',err:1})}}
   for(const m of msgs)if(m.att)for(const a of m.att){delete a._d;delete a._t}
   delete aiJobs[chat.id];if(!here()){aiUnread=true;try{toast(t('aiReplied'))}catch(x){}}aiSave(chat);aiDraw()}
 // instant answers from the help when the question clearly matches a topic, or when there is no key / no internet
@@ -2727,12 +2771,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!
   if(k==='plus'){const m=$('#aiMenu');if(m)m.hidden=!m.hidden;return}
   if(k==='att'){$('#aiMenu').hidden=true;if(!aiKey())return toast(t('aiNeedKey'),'bad');const i=$({cam:'#aiCam',gal:'#aiGal',doc:'#aiDoc'}[b.dataset.k]);if(i)i.click();return}
   if(k==='rmatt'){aiPend.splice(+b.dataset.k,1);return aiPendDraw()}
-  if(k==='keyDel'){try{localStorage.removeItem(AIK)}catch(x){}LS.set('rasd_aimodels',null);toast(t('aiKeyGone'),'ok');return render()}
+  if(k==='keyDel'){try{localStorage.removeItem(AIK)}catch(x){}aiResetModels();toast(t('aiKeyGone'),'ok');return render()}
   if(k==='keySave')return aiKeySave(b)});
 async function aiKeySave(b){const i=$('#aiKIn'),v=(i&&i.value||'').replace(/\s+/g,'');const er=$('#aiKErr');if(er)er.classList.add('hide');if(!v)return i&&i.focus();
   b.disabled=true;let ok=null;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':v}});ok=r.ok?true:(r.status===400||r.status===401||r.status===403)?false:null}catch(x){ok=null}
   b.disabled=false;if(ok===false){if(er){er.textContent=t('aiKeyBad');er.classList.remove('hide')}return}
-  try{localStorage.setItem(AIK,v)}catch(x){}LS.set('rasd_aimodels',null);toast(ok?t('aiKeyOk'):t('aiKeyNet'),ok?'ok':'');render()}
+  try{localStorage.setItem(AIK,v)}catch(x){}aiResetModels();toast(ok?t('aiKeyOk'):t('aiKeyNet'),ok?'ok':'');render()}
 
 /* ---------- home-screen shortcuts (long-press the app icon) ---------- */
 var scPend=null;
@@ -2752,7 +2796,7 @@ function help(){
   const H=[['add','addFile','h_add'],['cont','contFile','h_cont'],['prev','preview','h_prev'],['browse','browse','h_browse'],['send','send','h_send'],['set','settings','h_set']];
   const rIc=(k,g)=>`<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="url(#${g})"/><svg x="13" y="13" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg></svg>`;
   const X=[['tag','gViolet','hCatT','h_cat',1],['checks','gBlue','hSelT','h_sel',1],['grid','gGreen','hCombT','h_comb',1],['search','gTeal','hFindT','h_find',1],['upl','gBlue','upT','h_up',1],['box','gSlate','arT','h_arch',1],['cloud','gViolet','bk','h_bk',1],['users','gTeal','shT','h_shT',shOn()],['warn','gAmber','dupH','h_dup',1]];
-  return bar(t('help'),`<button class="ib" data-ai="open" aria-label="${t('aiT')}">${ic('spark')}</button>`)+`<main class="wrap help"><div class="hask"><button type="button" class="hab" data-ai="open">${aiAv('')}<span class="g"><b>${t('aiT')}</b><small>${t('hAsk')}</small></span>${ic('chev','style="width:24px;height:24px"')}</button><button type="button" class="btn htour" data-tour="again">${ic('play')} ${t('tourAgain')}</button></div>
+  return bar(t('help'),`<button class="ib" data-ai="open" aria-label="${t('aiT')}">${ic('aiSpark')}</button>`)+`<main class="wrap help"><div class="hask"><button type="button" class="hab" data-ai="open">${aiAv('')}<span class="g"><b>${t('aiT')}</b><small>${t('hAsk')}</small></span>${ic('chev','style="width:24px;height:24px"')}</button><button type="button" class="btn htour" data-tour="again">${ic('play')} ${t('tourAgain')}</button></div>
   ${H.map(([k,a,b])=>`<div class="it">${ART[k]}<div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join('')}${X.filter(x=>x[4]).map(([k,g,a,b])=>`<div class="it">${rIc(k,g)}<div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join('')}${window.RasdNative&&RasdNative.version?`<div style="padding:18px 16px 40px;text-align:center"><div class="meta">${t('ver',{v:esc(RasdNative.version())})}</div><button class="btn" style="margin-top:10px" data-act="chkUpd">${t('chkUpd')}</button></div>`:''}<div class="pwr" dir="ltr" style="padding-top:20px">Rasd · Powered by <b>Mahmoud Nassar</b></div></main>`;
 }
 

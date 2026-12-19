@@ -503,17 +503,17 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .aihd{touch-action:none}.aihd .ib{flex:none}
 .aim{direction:ltr}.aim.a{justify-content:flex-start;align-items:flex-start}.aim.u{justify-content:flex-end}
 /* 1.5.5: Arabic = your messages on the right, replies on the left; English = your messages on the left, replies on the right */
-[dir=ltr] .aim.u{justify-content:flex-start}[dir=ltr] .aim.a{flex-direction:row-reverse;justify-content:flex-start}
-[dir=rtl] .aib,[dir=rtl] .aiwrap{direction:rtl}
+.aim.en.u{justify-content:flex-start}.aim.en.a{flex-direction:row-reverse;justify-content:flex-start}
+[dir=rtl] .aib,[dir=rtl] .aiwrap{direction:rtl}.aim.ar .aib,.aim.ar .aiwrap{direction:rtl}.aim.en .aib,.aim.en .aiwrap{direction:ltr}
 .aib.u{border-end-end-radius:20px;border-end-start-radius:20px;border-bottom-right-radius:6px}.aib.a{border-end-start-radius:20px;border-end-end-radius:20px;border-bottom-left-radius:6px}
 .aiwrap{max-width:86%;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.aiwrap .aib{max-width:100%}
-[dir=ltr] .aib.u{border-bottom-right-radius:20px;border-bottom-left-radius:6px}[dir=ltr] .aib.a{border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+.aim.en .aib.u{border-bottom-right-radius:20px;border-bottom-left-radius:6px}.aim.en .aib.a{border-bottom-left-radius:20px;border-bottom-right-radius:6px}
 .aisug.in{flex-direction:column;align-items:flex-end;flex-wrap:nowrap;gap:6px}.aisug.in button{border-radius:16px;background:transparent}
 .aistart{display:grid;gap:8px;justify-content:stretch;text-align:start}.aistart button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;font-size:14.5px}.aistart .i{width:18px;height:18px;flex:none;color:var(--acc)}
 .aib.u>div{unicode-bidi:plaintext}
 /* 1.5.6 keyboard: the panel sits right above the keyboard */
 .aip{padding-bottom:var(--kb,0px)}.aipc{height:min(88vh,720px,calc(100vh - var(--kb,0px) - 10px))}
-.aim.u .aiwrap{align-items:flex-start}[dir=rtl] .aim.u .aiwrap{align-items:flex-end}.aim.u .aiwrap .aib{max-width:100%}
+.aim.u .aiwrap{align-items:flex-start}.aim.ar.u .aiwrap{align-items:flex-end}.aim.u .aiwrap .aib{max-width:100%}
 .aire{align-self:flex-start;margin:-10px 10px 0;z-index:1;padding:1px 7px;min-width:30px;height:26px;border-radius:13px;border:2px solid var(--bg);background:var(--card);font-size:15px;line-height:20px;box-shadow:0 1px 3px rgb(0 0 0/.2)}
 .aireo{position:fixed;inset:0;z-index:90;background:rgb(0 0 0/.12)}
 .airebar{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:6px 8px;border-radius:30px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgb(0 0 0/.3);animation:pop .16s ease-out;direction:ltr}

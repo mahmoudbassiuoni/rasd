@@ -43,3 +43,12 @@ test('nothing changes until Apply; then grades, notes and deletes go to the file
   const d = A.aiFromCall({ name: 'delete_codes', args: { file_id: 'f1', codes: ['1002'] } });
   A.aiApply(d); assert.deepEqual(D.files[0].records.map((r) => r.code), ['1001', 'Ali']); assert.deepEqual(freed, ['1002']);
 });
+
+test('each message follows its own language, and the assistant icons exist before the first draw', () => {
+  const { appSource } = require('./lib/source');
+  const html = appSource();
+  assert.ok(html.indexOf('aiSpark:') < html.indexOf('function render('), 'aiSpark is defined before the app draws (home "Ask Rasd" button)');
+  const B = load(['aiLangOf'], { L: () => 'en' });
+  assert.equal(B.aiLangOf('ازاي أعمل ملف؟'), 'ar'); assert.equal(B.aiLangOf('how do I make a file?'), 'en');
+  assert.equal(B.aiLangOf('ازاي أعمل Excel؟'), 'ar'); assert.equal(B.aiLangOf('123'), 'en');
+});

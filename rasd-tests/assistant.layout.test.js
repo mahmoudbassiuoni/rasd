@@ -84,7 +84,7 @@ async function phone(b, { lang, hang }) {
         const fc = 'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: 'رفعت درجة الكود 1001.' }, { functionCall: { name: 'set_grades', args: { file_id: 'tf1', changes: [{ code: '1001', grade: 10 }, { code: '7777', grade: 5 }] } } }] } }] }) + '\n\n';
         return r.fulfill({ status: 200, contentType: 'text/event-stream', body: fc });
       }
-      const body = lang === 'en'
+      const body = !sent.includes('رد بالعامية المصرية')
         ? 'Open **Settings → Scanning** and pick the scanning type.\n- Tap Save.\nSuggestions: How do I share a file? | How do I back up?'
         : 'افتح **الإعدادات ← الرصد** واختار نوع الرصد.\n- دوس حفظ.\nاقتراحات: إزاي أبعت الملف؟ | إزاي أعمل نسخة احتياطية؟';
       return r.fulfill({ status: 200, contentType: 'text/event-stream', body: sse(body) });
@@ -115,7 +115,7 @@ test('assistant: sides follow the language, Daftari icons, fast streamed reply',
       const { ctx, page, calls, errs } = await phone(b, { lang });
       await shot(page, `ai-${lang}-welcome`);
       const t0 = Date.now();
-      await page.evaluate(() => window.__rasdT.ask('zqxw?'));
+      await page.evaluate((q) => window.__rasdT.ask(q), lang === 'en' ? 'zqxw?' : 'ققق ظظظ؟');
       await page.waitForFunction(() => window.__rasdT.done(), null, { timeout: 10000 });
       const took = Date.now() - t0;
       const last = await page.evaluate(() => window.__rasdT.last());
@@ -139,6 +139,26 @@ test('assistant: sides follow the language, Daftari icons, fast streamed reply',
       assert.ok(ic.send.includes(ICON.send), `${lang}: send icon`);
       assert.ok(ic.tools.includes(ICON.copy) && ic.tools.includes(ICON.clock), `${lang}: reply tools icons`);
       assert.deepEqual(errs.filter((e) => !/fetch|network|Failed to load|import|firebase/i.test(e)), [], `${lang}: page errors`);
+      await ctx.close();
+    }
+    // each message follows its own language: Arabic typed in the English app, English typed in the Arabic app
+    for (const [app, q, ml] of [['en', 'ققق ظظظ؟', 'ar'], ['ar', 'zqxw?', 'en']]) {
+      const { ctx, page } = await phone(b, { lang: app });
+      await page.evaluate((x) => window.__rasdT.ask(x), q);
+      await page.waitForFunction(() => window.__rasdT.done(), null, { timeout: 10000 });
+      const s = await page.evaluate(() => window.__rasdT.sides());
+      const last = await page.evaluate(() => window.__rasdT.last());
+      const home = await page.evaluate(() => { const e = document.querySelector('.aihome svg'); return e ? e.innerHTML : ''; });
+      console.log('app', app, 'message', ml, JSON.stringify(s), JSON.stringify(last.t));
+      await shot(page, `ai-${app}-app-${ml}-message`);
+      assert.ok(home.includes('M12 3l1.9 5.1'), 'the home "Ask Rasd" button shows the assistant logo');
+      if (ml === 'ar') {
+        assert.ok(s.u.r > s.mid + 100 && s.a.l < s.mid - 100, `${app} app, Arabic message: his right, reply left (${JSON.stringify(s)})`);
+        assert.ok(/[\u0600-\u06FF]/.test(last.t), 'Arabic message gets an Arabic reply');
+      } else {
+        assert.ok(s.u.l < s.mid - 100 && s.a.r > s.mid + 100, `${app} app, English message: his left, reply right (${JSON.stringify(s)})`);
+        assert.ok(/^[^\u0600-\u06FF]*$/.test(last.t), 'English message gets an English reply');
+      }
       await ctx.close();
     }
     // + menu, a Rasd grades file, a prepared change applied only on "Apply", reactions, the keyboard

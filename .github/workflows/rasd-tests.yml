@@ -33,7 +33,17 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: App code (3-part name match)
         run: npm run test:client
-      - name: Home page fits the screen (Chrome)
+      - name: Home page fits the screen, assistant sides and speed (Chrome)
         run: npm run test:layout
+        env:
+          SHOTS: shots
+      - name: Keep the assistant screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rasd-assistant-shots
+          path: rasd-tests/shots
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Firestore rules (emulator)
         run: npm run test:rules

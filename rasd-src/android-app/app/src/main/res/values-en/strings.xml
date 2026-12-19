@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Rasd</string>
+    <string name="sc_new">New file</string>
+    <string name="sc_cont">Continue last file</string>
+    <string name="sc_find">Find a code</string>
+    <string name="sc_find_long">Scan a code to see where it is</string>
+    <string name="sc_ask">Ask Rasd</string>
 </resources>

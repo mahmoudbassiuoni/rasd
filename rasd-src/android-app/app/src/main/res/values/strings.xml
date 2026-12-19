@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">رصد</string>
+    <string name="sc_new">ملف جديد</string>
+    <string name="sc_cont">كمّل آخر ملف</string>
+    <string name="sc_find">دوّر على كود</string>
+    <string name="sc_find_long">امسح كود وشوف هو فين</string>
+    <string name="sc_ask">اسأل رصد</string>
 </resources>

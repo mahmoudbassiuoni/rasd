@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- long-press the app icon: the page opens the matching screen (MainActivity.takeShortcut) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="new" android:enabled="true" android:icon="@drawable/sc_new" android:shortcutShortLabel="@string/sc_new" android:shortcutLongLabel="@string/sc_new">
+        <intent android:action="com.mahmoud.rasd.SHORTCUT" android:targetPackage="com.mahmoud.rasd" android:targetClass="com.mahmoud.rasd.MainActivity">
+            <extra android:name="kind" android:value="new" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="cont" android:enabled="true" android:icon="@drawable/sc_cont" android:shortcutShortLabel="@string/sc_cont" android:shortcutLongLabel="@string/sc_cont">
+        <intent android:action="com.mahmoud.rasd.SHORTCUT" android:targetPackage="com.mahmoud.rasd" android:targetClass="com.mahmoud.rasd.MainActivity">
+            <extra android:name="kind" android:value="cont" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="find" android:enabled="true" android:icon="@drawable/sc_find" android:shortcutShortLabel="@string/sc_find" android:shortcutLongLabel="@string/sc_find_long">
+        <intent android:action="com.mahmoud.rasd.SHORTCUT" android:targetPackage="com.mahmoud.rasd" android:targetClass="com.mahmoud.rasd.MainActivity">
+            <extra android:name="kind" android:value="find" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="ask" android:enabled="true" android:icon="@drawable/sc_ask" android:shortcutShortLabel="@string/sc_ask" android:shortcutLongLabel="@string/sc_ask">
+        <intent android:action="com.mahmoud.rasd.SHORTCUT" android:targetPackage="com.mahmoud.rasd" android:targetClass="com.mahmoud.rasd.MainActivity">
+            <extra android:name="kind" android:value="ask" />
+        </intent>
+    </shortcut>
+</shortcuts>

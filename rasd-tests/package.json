@@ -2,7 +2,7 @@
   "name": "rasd-tests",
   "description": "Tests for Rasd: shared-category duplicate rule, access-request alerts (app code + Firestore rules) and the home page fitting the screen",
   "scripts": {
-    "test:client": "node --test client.test.js reqs.client.test.js",
+    "test:client": "node --test client.test.js reqs.client.test.js assistant.test.js",
     "test:rules": "firebase emulators:exec --only firestore --project rasd-rules-test \"node --test --test-concurrency=1 rules.test.js reqs.rules.test.js\"",
     "test": "npm run test:client && npm run test:layout && npm run test:rules",
     "test:layout": "node --test home.layout.test.js"

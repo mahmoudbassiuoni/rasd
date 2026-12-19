@@ -185,6 +185,7 @@ public class MainActivity extends Activity {
         subscribe();
         askNotif();
         if (getIntent() != null && getIntent().getBooleanExtra("upd", false)) lastCheck = 0;
+        takeShortcut(getIntent());
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -199,6 +200,18 @@ public class MainActivity extends Activity {
         setIntent(i);
         if (i != null && i.getBooleanExtra("upd", false) && !updShowing) { lastCheck = 0; checkUpdate(); }
         if (i != null && (i.getBooleanExtra("reqs", false) || "1".equals(i.getStringExtra("req")))) js("window.__openReqs&&window.__openReqs()");
+        takeShortcut(i);
+        if (pendShortcut != null) { String k = pendShortcut; pendShortcut = null; js("window.__shortcut&&window.__shortcut('" + k + "')"); }
+    }
+
+    /* home-screen shortcuts (long-press the app icon): the page takes the kind when it is ready */
+    volatile String pendShortcut;
+
+    void takeShortcut(Intent i) {
+        if (i == null || !"com.mahmoud.rasd.SHORTCUT".equals(i.getAction())) return;
+        String k = i.getStringExtra("kind");
+        if ("new".equals(k) || "cont".equals(k) || "find".equals(k) || "ask".equals(k)) pendShortcut = k;
+        i.setAction(Intent.ACTION_MAIN);
     }
 
     /* instant update pushes (Firebase topic) — only when google-services.json was built in */
@@ -898,6 +911,16 @@ public class MainActivity extends Activity {
                 webProgress = true;
                 download(pendingApkUrl);
             });
+        }
+
+        @JavascriptInterface
+        public String takeShortcut() { String k = pendShortcut; pendShortcut = null; return k; }
+
+        /* text size chosen in the app's settings (the page asks for 90, 100, 115 or 130 %) */
+        @JavascriptInterface
+        public void textZoom(final int pc) {
+            final int z = Math.max(80, Math.min(150, pc));
+            runOnUiThread(() -> { if (wv != null) wv.getSettings().setTextZoom(z); });
         }
 
         @JavascriptInterface

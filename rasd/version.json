@@ -1,9 +1,9 @@
 {
- "code": 94,
- "name": "1.5.0",
- "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.5.0/rasd.apk",
- "size": 4557561,
- "sha256": "e727d6e47fb6a8b41468bda5025582f4e967b1d6e2c861c7eb261bd753caaaff",
- "notes": "• الصفحة الرئيسية بقت على قد الشاشة من غير سكرول، حتى والشيت المشترك ظاهر.",
- "notes_en": "• The home page now fits the screen with no scrolling, also when the shared sheet is on."
+ "code": 95,
+ "name": "1.5.1",
+ "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.5.1/rasd.apk",
+ "size": 4586825,
+ "sha256": "d84c67e118e73f2700dfacc4472629282c27142263bcedf5862053278b477340",
+ "notes": "• مساعد رصد ✨: اسأله بالعامية إزاي تعمل أي حاجة، ويوديك للمكان على طول. شغّال من غير نت، ولو حابب تحط مفتاح Gemini مجاني من الإعدادات.\n• الإعدادات بقت أقسام، وأي تعديل بيتحفظ لوحده.\n• حجم الخط: تكبّر أو تصغّر الكلام في التطبيق كله.\n• بعد مسح كود يظهر «تراجع» لثواني.\n• ملخص فوق بيانات الملف: المتوسط وأعلى وأقل درجة وتوزيع الدرجات.\n• صفحة المساعدة بقت تشرح كل حاجة، وجولة سريعة لأول مرة.\n• ضغطة طويلة على أيقونة رصد: ملف جديد، كمّل آخر ملف، دوّر على كود، اسأل رصد.",
+ "notes_en": "• Rasd assistant ✨: ask in your own words how to do anything and it takes you there. Works offline; add a free Gemini key in Settings if you like.\n• Settings are now in sections and every change saves by itself.\n• Text size: make the text in the whole app bigger or smaller.\n• After deleting a code, “Undo” shows for a few seconds.\n• File summary above the data: average, highest, lowest and how the grades spread.\n• The help page now covers everything, plus a quick first-run tour.\n• Long-press the Rasd icon: new file, continue last file, find a code, ask Rasd."
 }

@@ -14,7 +14,7 @@
 try{var d0=JSON.parse(localStorage.getItem('rasd_v2')||'null');if(!d0&&window.RasdNative&&RasdNative.restore){var b0=RasdNative.restore();if(b0)d0=JSON.parse(b0)}
 var s0=(d0&&d0.set)||{},h0=document.documentElement;window.__en=s0.lang==='en';
 if(window.__en){h0.lang='en';h0.dir='ltr';document.title='Rasd — Barcode Scanner'}else{document.title='رصد — ماسح الباركود'}
-if(s0.look&&s0.look!=='classic')h0.dataset.c=s0.look;if(s0.md==='light'||s0.md==='dark')h0.dataset.theme=s0.md}catch(e){}</script>
+if(s0.look&&s0.look!=='classic')h0.dataset.c=s0.look;if(s0.md==='light'||s0.md==='dark')h0.dataset.theme=s0.md;if(s0.fs&&s0.fs!==100){if(window.RasdNative&&RasdNative.textZoom)RasdNative.textZoom(s0.fs);else h0.style.zoom=String(s0.fs/100)}}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE: the LoMag layout people already know, redrawn clean and modern
@@ -411,6 +411,66 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .hfit .tiles{padding-top:10px}.hfit .minirow{margin-top:10px;padding-top:12px;padding-bottom:12px}.hfit .mini .c{width:48px;height:48px}.hfit .pwr{padding-bottom:12px}
 /* still too tall with the smallest tiles (short phones): a smaller banner too */
 .hfit2 .banner{padding-top:8px;padding-bottom:10px}.hfit2 .qr{width:56px;height:56px}.hfit2 .wm b{font-size:38px}.hfit2 .wm .ln{margin:6px 0 4px}.hfit2 .tiles{padding-top:6px}.hfit2 .mini .c{width:44px;height:44px}.hfit2 .minirow{padding-top:8px}.hfit2 .pwr{padding-bottom:6px}
+/* 1.5.1: assistant, settings sections, undo, file summary, tour */
+.aihome{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border-radius:14px;color:var(--acc);font:700 11.5px Outfit,"IBM Plex Sans Arabic",sans-serif;white-space:nowrap}
+.aihome .aiav{width:42px;height:42px;box-shadow:0 6px 16px -6px #6a3df0aa;position:relative}
+.aihome .aiav::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #a98bff;opacity:0;animation:aiRing 2.8s ease-out infinite}
+@keyframes aiRing{0%{opacity:.7;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.25)}}
+.hfit2 .aihome .aiav{width:34px;height:34px}.hfit2 .aihome .aiav svg.i{width:18px;height:18px}
+.aiav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7c5cff,#2f6bff 60%,#0f9488)}
+.aiav svg.i{width:22px;height:22px;fill:#fff;stroke:#fff}
+.aiav.sm{width:28px;height:28px}.aiav.sm svg.i{width:15px;height:15px}
+.aiav.lg{width:68px;height:68px;margin:0 auto 10px}.aiav.lg svg.i{width:34px;height:34px}
+.aip{position:fixed;inset:0;z-index:60;background:#0b1020a0;display:none;align-items:flex-end;justify-content:center}
+.aip.on{display:flex}
+.aipc{background:var(--card);width:100%;max-width:560px;height:min(88vh,720px);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:aiUp .22s ease-out;box-shadow:0 -20px 50px -20px #000a}
+@keyframes aiUp{from{transform:translateY(40px);opacity:.4}}
+.aihd{display:flex;align-items:center;gap:10px;padding:12px 10px 12px 14px;border-bottom:1px solid var(--line);flex:none}
+.aihd .g{flex:1;min-width:0}.aihd b{display:block;color:var(--ink);font-size:17px}.aihd small{display:block;color:var(--mute);font-size:12.5px}
+.ailog{flex:1;min-height:0;overflow:auto;padding:14px 12px 10px;display:flex;flex-direction:column;gap:10px;background:var(--bg);overscroll-behavior:contain}
+.aim{display:flex;align-items:flex-end;gap:7px}.aim.u{justify-content:flex-end}
+.aib{max-width:84%;padding:10px 14px;border-radius:20px;line-height:1.75;word-break:break-word;font-size:15px}
+.aib.u{background:var(--acc);color:#fff;border-end-end-radius:6px}
+.aib.a{background:var(--card);color:var(--txt);border:1px solid var(--line);border-end-start-radius:6px}
+.ainote{display:block;margin-top:6px;color:var(--mute);font-size:12px}
+.aigo{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:7px 12px;border-radius:99px;background:var(--acc2);color:var(--acc);font-weight:700;font-size:14px}
+.aidots{display:flex;gap:5px;padding:14px 16px}.aidots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:aiDot 1s infinite}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.aiwel{margin:auto 0;text-align:center;padding:10px 6px;color:var(--txt)}.aiwel b{display:block;font-size:18px;color:var(--ink)}.aiwel p{color:var(--mute);margin:6px 8px 14px;font-size:14.5px;line-height:1.7}
+.aisug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.aisug.in{justify-content:flex-start;margin-top:10px}
+.aisug button{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.4;text-align:start}
+.aisug button:active{background:var(--acc2)}
+.aiin{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);flex:none;margin:0}
+.aiin .f{height:48px;border-radius:99px}.aiin .btn{flex:none;width:48px;min-height:48px;padding:0;border-radius:50%}
+.aiset .rowi{background:none}
+.aisteps{margin:0 0 10px;padding-inline-start:20px;line-height:1.9;font-size:14px}.aisteps a{color:var(--acc)}
+.aihave{display:flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;font-size:14px;margin:4px 0 8px}.aihave .i{width:18px;height:18px}
+.aikerr{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--warnbg);color:var(--txt);font-size:14px}
+.btns2{display:flex;gap:8px;margin-top:10px}.btns2 .btn{flex:1}
+.autos{display:flex;align-items:center;justify-content:center;gap:6px;padding:16px 16px 40px;color:var(--mute);font-size:13px}.autos .i{width:16px;height:16px;color:var(--ok)}
+.undob{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:45;display:flex;align-items:center;gap:12px;max-width:92vw;padding:8px 8px 8px 16px;border-radius:16px;background:#13235b;color:#fff;box-shadow:0 12px 30px -10px #000a;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+[dir=rtl] .undob{padding:8px 16px 8px 8px}
+.undob.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.undob span{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undob button{display:inline-flex;align-items:center;gap:5px;flex:none;padding:8px 14px;border-radius:12px;background:#ffffff22;color:#ffd23f;font-weight:700;font-size:15px}.undob .i{width:18px;height:18px}
+.fst{padding:10px 18px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.fsr{display:flex;gap:10px}.fsr span{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:12px;background:var(--bg)}
+.fsr small{color:var(--mute);font-size:12px}.fsr b{color:var(--ink);font:700 19px Outfit,sans-serif}
+.fsb{display:flex;height:9px;border-radius:9px;overflow:hidden;margin-top:10px;gap:2px}.fsb i{min-width:6px}
+.fsl{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--mute)}.fsl span{display:inline-flex;align-items:center;gap:5px}.fsl i{width:9px;height:9px;border-radius:50%}.fsl b{color:var(--ink)}
+.tour{position:fixed;inset:0;z-index:70;background:#0b1020c0;display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}}
+.tc{position:relative;width:100%;max-width:400px;background:var(--card);border-radius:26px;padding:26px 22px 20px;text-align:center;animation:pop .2s ease-out;box-shadow:0 30px 60px -20px #000c}
+.tart{height:120px;display:grid;place-items:center;margin-bottom:6px}.tart>svg{width:110px;height:110px}.tav .aiav.lg{width:96px;height:96px}.tav .aiav.lg svg.i{width:46px;height:46px}
+.tc h2{margin:6px 0 8px;color:var(--ink);font-size:22px}.tc p{margin:0 0 16px;color:var(--mute);font-size:15.5px;line-height:1.75}
+.tskip{position:absolute;top:12px;inset-inline-end:14px;color:var(--mute);font-size:14px;padding:6px 8px}
+.tdots{display:flex;gap:6px;justify-content:center;margin-bottom:16px}.tdots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:width .2s}.tdots i.on{width:22px;background:var(--acc)}
+.tc .btn.full{width:100%}
+.hask{display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.hab{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#7c5cff 14%,var(--card)),color-mix(in srgb,#0f9488 12%,var(--card)));border:1px solid var(--line);text-align:start;color:var(--txt)}
+.hab .g{flex:1;min-width:0}.hab b{display:block;color:var(--ink);font-size:17px}.hab small{color:var(--mute);font-size:13.5px}
+.htour{min-height:46px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.aihome .aiav::after,.aidots i{animation:none}.aipc,.tc,.tour{animation:none}}
 </style>
 </head>
 <body>
@@ -489,6 +549,53 @@ const QR=(()=>{const m=['1111111010111','1000001001001','1011101011101','1011101
 try{if(window.RasdNative&&RasdNative.restore&&!localStorage.getItem(KEY)){const b=RasdNative.restore();if(b)localStorage.setItem(KEY,b)}}catch(e){}
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{files:[],last:null,set:{}};D.cats=Array.isArray(D.cats)?D.cats:[];D.set={...DEF,...D.set};
+
+/* ================= 1.5.1: assistant, settings sections + autosave, undo, file summary, first-run tour, home-screen shortcuts, text size ================= */
+Object.assign(P,{
+ spark:'<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/>',
+ pal:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.2" r="1.2"/><circle cx="14.5" cy="7.2" r="1.2"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>',
+ txt:'<path d="M4 7V5h10v2M9 5v14M7 19h4"/><path d="M14 12v-1.5h6V12M17 10.5V19M15.5 19h3"/>',
+ play:'<path d="M8 5l11 7-11 7z"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>'
+});
+Object.assign(T.ar,{
+ sLook:'الشكل والخط',sLookSub:'الألوان والوضع الليلي وحجم الخط',sScan:'الرصد',sScanSub:'نوع الرصد والكمية والملاحظة والاحتفال بالدرجات',sCam:'الكاميرا والأكواد',sCamSub:'أنواع الأكواد والوقت بين كل مسح والصوت والبطارية',sFiles:'الملفات واللغة',sFilesSub:'امتداد الملف واللغة وعناوين الأيام',sAi:'المساعد الذكي',sAiSub:'مساعد رصد، ومفتاح Gemini لو حابب',
+ autoSave:'أي تعديل هنا بيتحفظ لوحده',fsL:'حجم الخط',fsSub:'بيكبّر أو يصغّر الكلام في التطبيق كله',fs90:'صغير',fs100:'عادي',fs115:'كبير',fs130:'أكبر',
+ undo:'تراجع',undoDel:'اتمسح الكود {c}',undone:'الكود رجع تاني ✓',
+ stAvg:'المتوسط',stMax:'أعلى درجة',stMin:'أقل درجة',stN:'درجة',stLt5:'أقل من ٥',
+ tourSkip:'تخطّي',tourNext:'التالي',tourGo:'يلا نبدأ',tourAgain:'شوف الجولة تاني',
+ tour1T:'أهلًا بيك في رصد',tour1:'رصد بيخليك ترصد درجات الطلبة بالباركود: تمسح كود الطالب بالكاميرا، تكتب درجته، وتكمّل على اللي بعده.',
+ tour2T:'ابدأ بملف جديد',tour2:'دوس «ملف جديد» واختار اسم الملف من الخانات (التكليف والجامعة والسكاشن)، والكاميرا هتفتح على طول. وتقدر تكمّل على أي ملف بعدين من «كمّل على ملف».',
+ tour3T:'ابعت واحفظ ومتخافش',tour3:'من «إرسال ملف» تحفظ الملف Excel أو تبعته واتساب أو إيميل. وشغّل النسخ الاحتياطي على Google Drive عشان بياناتك ما تضيعش.',
+ tour4T:'محتار في حاجة؟',tour4:'دوس على «اسأل رصد» ✨ فوق في الصفحة الرئيسية، واسأل بالعامية زي ما إنت عاوز، وهيقولك الخطوات ويوديك للمكان على طول.',
+ aiT:'مساعد رصد',aiAskS:'اسأل رصد',aiSubOff:'بيشرحلك التطبيق، شغّال من غير نت',aiSubOn:'بيشرحلك التطبيق · Gemini شغّال',aiHi:'أهلًا، أنا مساعد رصد',aiHiSub:'اسألني إزاي تعمل أي حاجة في التطبيق، وهقولك الخطوات وأوديك للمكان على طول.',aiPh:'اكتب سؤالك هنا…',aiSend:'ابعت',aiGoB:'ودّيني هناك',aiNo:'مش متأكد إني فهمت سؤالك. جرّب تكتبه بكلام تاني، أو اختار من دول:',aiRel:'أسئلة قريبة:',aiNew:'محادثة جديدة',aiFb:'Gemini مش متاح دلوقتي، فرديت من شرح التطبيق.',aiOff:'السؤال ده بعيد عن رصد، أنا بشرح استخدام التطبيق بس. جرّب تسألني عن حاجة فيه.',
+ aiOpenB:'افتح المساعد',aiKeyT:'مفتاح Gemini (اختياري)',aiKeyWhy:'من غير مفتاح، المساعد بيرد من شرح رصد المكتوب جواه ومن غير نت. لو حطيت مفتاح مجاني من جوجل، يقدر يفهم أي سؤال عن استخدام التطبيق مهما كان مكتوب إزاي.',
+ aiKeyS1:'افتح {l} وادخل بحساب جوجل بتاعك.',aiKeyS2:'دوس «Create API key» وانسخ المفتاح.',aiKeyS3:'الصقه هنا ودوس «احفظ».',aiKeyLink:'صفحة مفاتيح Google AI Studio',aiKeyPh:'الصق المفتاح هنا',aiKeySave:'احفظ',aiKeyDel:'امسح المفتاح',aiKeyHave:'فيه مفتاح محفوظ على الموبايل ده ✓',aiKeyOk:'اتحفظ المفتاح',aiKeyBad:'جوجل رفضت المفتاح ده. اتأكد إنك نسخت المفتاح كله.',aiKeyNet:'اتحفظ المفتاح، بس مقدرتش أتأكد منه دلوقتي عشان النت',aiKeyGone:'اتمسح المفتاح',
+ aiKeyPriv:'المفتاح بيتحفظ على الموبايل ده بس، ومش بيدخل في النسخة الاحتياطية. لما تسأل، رصد بيبعت لجوجل سؤالك وشرح التطبيق بس، ومش بيبعت أي ملفات ولا أكواد ولا درجات. وجوجل ممكن تستخدم اللي بيتبعت للنسخة المجانية في تحسين خدماتها.',
+ hAsk:'محتار في حاجة؟ اسأل مساعد رصد بالعامية',h_shT:'لو مفعّل، فيه ملف واحد على السيرفر لكل ليفل، وكل المعيدين بيرصدوا فيه ويشوفوه، وتقدر تنزّله Excel.',h_cat:'في «تصفح» و«كمّل على ملف» فيه شريط تصنيفات: + تعمل تصنيف، ودوسة طويلة عليه تعدّله. والتصنيف المشترك بيمنع إن نفس الكود يترصد عند معيدين مختلفين في ملفات بنفس الاسم.',
+ h_sel:'دوسة طويلة على أي ملف تحدد أكتر من ملف، وبعدها ترفعهم أو تبعتهم أو تدمجهم أو تعمل منهم شيت مجمّع أو تنقلهم لتصنيف أو تأرشفهم.',h_comb:'حدد ملفات التكليفات ودوس «شيت مجمّع»: جدول فيه كل طالب وكل تكليف والمجموع. ومن أيقونة الشخص ترفع «كشف الأسماء» فيظهر اسم كل طالب جنب رقمه.',
+ h_find:'في «تصفح الملفات» دوس «امسح كود وشوف هو موجود فين»، وهيقولك الكود ده في أنهي ملفات ودرجته فيها.',h_arch:'لما الترم يخلص، حدد ملفاته ودوس «أرشفة». بتتشال من القايمة وتفضل محفوظة في «الأرشيف».',h_up:'من «عرض البيانات» دوس «ارفع» عشان الملف يتبعت على السيرفر باسمك والسكشن. اسمك والسكاشن بتظبطهم من الإعدادات ← «بياناتي للرفع».',h_bk:'شغّل النسخ التلقائي على Google Drive، أو احفظ نسخة واسترجعها في أي وقت، من زرار «النسخ الاحتياطي» في الصفحة الرئيسية.',h_tour:'الجولة السريعة',hCatT:'التصنيفات',hSelT:'تحديد أكتر من ملف',hCombT:'الشيت المجمّع وكشف الأسماء',hFindT:'الكود ده موجود فين؟'
+});
+Object.assign(T.en,{
+ sLook:'Look and text',sLookSub:'Colours, dark mode and text size',sScan:'Scanning',sScanSub:'Scanning type, amount, note and grade celebration',sCam:'Camera and codes',sCamSub:'Code types, time between scans, sound and battery',sFiles:'Files and language',sFilesSub:'File extension, language and day headers',sAi:'Smart assistant',sAiSub:'Rasd assistant, and a Gemini key if you like',
+ autoSave:'Every change here is saved by itself',fsL:'Text size',fsSub:'Makes the text in the whole app bigger or smaller',fs90:'Small',fs100:'Normal',fs115:'Large',fs130:'Larger',
+ undo:'Undo',undoDel:'Code {c} deleted',undone:'The code is back ✓',
+ stAvg:'Average',stMax:'Highest',stMin:'Lowest',stN:'grades',stLt5:'Under 5',
+ tourSkip:'Skip',tourNext:'Next',tourGo:'Let’s start',tourAgain:'See the tour again',
+ tour1T:'Welcome to Rasd',tour1:'Rasd records students’ grades by barcode: scan the student’s code with the camera, type the grade, and move on to the next one.',
+ tour2T:'Start with a new file',tour2:'Tap “Add file”, pick the file name from the slots (assignment, university, sections) and the camera opens right away. You can keep scanning into any file later from “Continue file”.',
+ tour3T:'Send, save, relax',tour3:'From “Send file” you save the file as Excel or send it by WhatsApp or e-mail. Turn on Google Drive backup so your data is never lost.',
+ tour4T:'Not sure about something?',tour4:'Tap “Ask Rasd” ✨ at the top of the home page and ask in your own words. It tells you the steps and takes you there.',
+ aiT:'Rasd assistant',aiAskS:'Ask Rasd',aiSubOff:'Explains the app, works offline',aiSubOn:'Explains the app · Gemini on',aiHi:'Hi, I’m the Rasd assistant',aiHiSub:'Ask me how to do anything in the app. I’ll tell you the steps and take you there.',aiPh:'Type your question…',aiSend:'Send',aiGoB:'Take me there',aiNo:'I’m not sure I understood. Try other words, or pick one of these:',aiRel:'Related questions:',aiNew:'New chat',aiFb:'Gemini isn’t available right now, so I answered from the app’s help.',aiOff:'That’s outside Rasd — I only explain how to use the app. Ask me about something in it.',
+ aiOpenB:'Open the assistant',aiKeyT:'Gemini key (optional)',aiKeyWhy:'Without a key, the assistant answers from Rasd’s built-in help, offline. With a free Google key it understands any question about using the app, however it’s worded.',
+ aiKeyS1:'Open the {l} and sign in with your Google account.',aiKeyS2:'Tap “Create API key” and copy the key.',aiKeyS3:'Paste it here and tap “Save”.',aiKeyLink:'Google AI Studio keys page',aiKeyPh:'Paste the key here',aiKeySave:'Save',aiKeyDel:'Delete the key',aiKeyHave:'A key is saved on this phone ✓',aiKeyOk:'Key saved',aiKeyBad:'Google refused this key. Make sure you copied all of it.',aiKeyNet:'Key saved, but it couldn’t be checked now (no internet)',aiKeyGone:'Key deleted',
+ aiKeyPriv:'The key stays on this phone only and is not in backups. When you ask, Rasd sends Google your question and the app’s help text only — never files, codes or grades. Google may use what is sent to the free version to improve its services.',
+ hAsk:'Not sure about something? Ask the Rasd assistant',h_shT:'When on, there is one server file per level that every TA scans into and sees, and you can download it as Excel.',h_cat:'“Browse” and “Continue file” have a category bar: + makes a category, a long press edits it. A shared category stops the same code being recorded by different TAs in files with the same name.',
+ h_sel:'A long press on a file selects several files; then you can upload, send, merge, make a combined sheet, move them to a category or archive them.',h_comb:'Select the assignment files and tap “Combined sheet”: a table with every student, every assignment and the total. From the person icon you load a “Names list” so each student’s name shows next to the number.',
+ h_find:'In “Browse files” tap “Scan a code to see where it is” to see which files hold that code and its grade in each.',h_arch:'When the term ends, select its files and tap “Archive”. They leave the list and stay saved in “Archive”.',h_up:'In “Data preview” tap “Upload” to send the file to the server with your name and section. Set your name and sections in Settings → “My upload details”.',h_bk:'Turn on automatic Google Drive backup, or save a backup and restore it any time, from the “Backup” button on the home page.',h_tour:'Quick tour',hCatT:'Categories',hSelT:'Selecting several files',hCombT:'Combined sheet and names list',hFindT:'Where is this code?'
+});
+
 const L=()=>D.set.lang==='en'?'en':'ar';
 const t=(k,v={})=>(T[L()][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const loc=()=>L()==='en'?'en-GB':'ar-EG';
@@ -518,7 +625,7 @@ const byDate=()=>D.files.filter(f=>archView?f.arch===archView:!f.arch).sort((a,b
 const fields=()=>[...MF[D.set.mode],...(D.set.note?['note']:[])];
 const total=f=>f.records.reduce((s,r)=>s+(r.qty||0),0);
 const LOOKS=[['classic','#2f6bff'],['ocean','#0f9488'],['royal','#6a3df0'],['sunset','#e8590c'],['rose','#d6336c'],['graphite','#334155']];
-let probe;function applyLook(){const s=(view==='settings'&&draft)?draft:D.set,h=document.documentElement;
+let probe;function applyLook(){applyFs();const s=(view==='settings'&&draft)?draft:D.set,h=document.documentElement;
   if(s.look&&s.look!=='classic')h.dataset.c=s.look;else delete h.dataset.c;
   if(s.md==='light'||s.md==='dark')h.dataset.theme=s.md;else delete h.dataset.theme;
   try{if(!probe){probe=document.createElement('i');probe.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;background:var(--card)';document.body.appendChild(probe)}
@@ -611,7 +718,7 @@ const bar=(title,extra='',cls='')=>`<div class="bar ${cls}"><div class="in wrap"
 const TILES=[['add','addFile','newFile'],['cont','contFile','go:cont'],['prev','preview','go:preview'],['browse','browse','go:browse'],['send','send','send'],['set','settings','go:settings']];
 let navStack=[],navCur='home',navBk=false,navY=null;
 function navNote(){if(view===navCur)return;if(navBk)navBk=false;else navStack.push({v:navCur,y:scrollY});if(view==='home')navStack=[];navCur=view;if(navStack.length>40)navStack.shift()}
-function navBack(){let e=navStack.pop();while(e&&e.v===view)e=navStack.pop();if(view==='browse')archView=null;navBk=true;navY=e?e.y:0;go(e?e.v:'home')}
+function navBack(){if(view==='settings'&&setSec){setCommit();setSec=null;render();scrollTo(0,0);return}let e=navStack.pop();while(e&&e.v===view)e=navStack.pop();if(view==='browse')archView=null;navBk=true;navY=e?e.y:0;go(e?e.v:'home')}
 function render(){navNote();applyLang();const oldW=document.querySelector('#app .shtw'),keepSl=oldW?oldW.scrollLeft:null;$('#app').innerHTML=({home,cont,preview,browse,settings,help,users,uploads,archives,shared,shsheet,xlview}[view]||home)();if(view==='shsheet')shKeepCol(keepSl);if($('#fpager'))requestAnimationFrame(()=>pgFit(false));if(view==='home')homeFit();if(navY!=null){const y=navY;navY=null;requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo(0,y)))}}
 async function codeReport(code,list){const hits=[];if(list)for(const [n,q] of list)hits.push({f:{name:n},r:{qty:q}});else for(const f of D.files)for(const r of f.records)if(!r.nm&&r.code===code)hits.push({f,r});if(!hits.length)return toast(t('notFound'),'bad');
   const ord=f=>{const p=pName(f.name);return p?[p.n,p.k==='CW'?0:1,p.late?1:0]:[999,9,9]};hits.sort((a,b)=>{const x=ord(a.f),y=ord(b.f);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||a.f.name.localeCompare(b.f.name)});
@@ -821,7 +928,7 @@ function arSheet(){const ids=[...sel];if(!ids.length)return;const as=D.arch||[];
   $('#sheet').onclick=e=>{const b=e.target.closest('[data-arto]');if(b)return put(b.dataset.arto);if(e.target.closest('#arOk')){const n=$('#arN').value.trim();if(!n)return toast(t('nameEmpty'),'bad');D.arch=D.arch||[];let a=D.arch.find(x=>x.name===n);if(!a){a={id:uid(),name:n,at:Date.now()};D.arch.push(a)}put(a.id)}}}
 function home(){
   const lf=LF();
-  return `<div class="banner"><div class="in wrap">${QR}<div class="wm"><b>${t('app')}</b><div class="ln"></div><span>${t('tag')}</span></div></div></div>
+  return `<div class="banner"><div class="in wrap">${QR}<div class="wm"><b>${t('app')}</b><div class="ln"></div><span>${t('tag')}</span></div><button type="button" class="aihome" data-ai="open" aria-label="${t('aiT')}">${aiAv('')}<small>${t('aiAskS')}</small></button></div></div>
   <div class="wrap hm"><div class="tiles">${TILES.map(([k,lb,a])=>`<button class="tile" ${a.startsWith('go:')?`data-go="${a.slice(3)}"`:`data-act="${a}"`}>${ART[k]}<b>${t(lb)}</b></button>`).join('')}</div>
   ${shOn()?`<button class="shrow" data-go="shared"><span class="aic ua" style="background:linear-gradient(#3fd6c3,#0f9488)">${ic('users')}</span><span class="g"><b>${t('shT')}</b></span><em>${t('shBeta')}</em>${ic('chev')}</button>`:''}
   ${lf?`<div class="lastbar"><div class="g"><div class="meta">${t('lastFile')}</div><b>${esc(lf.name)}</b><div class="meta">${fmt(lf.records.length)} ${t('codes')} · ${t('qtyTot')} ${fmt(total(lf))}</div></div><button class="btn pri" style="flex:none;padding:0 14px" data-act="contLast">${ic('scan')} ${t('contScan')}</button></div>`:`<div class="lastbar"><div class="g meta" style="padding:6px 0">${t('welcome')}</div></div>`}
@@ -996,42 +1103,10 @@ function preview(){
   const rs=f.records.filter(r=>!qq||[r.code,r.serial,r.note].some(x=>String(x||'').toLowerCase().includes(qq))).sort((a,b)=>b.t-a.t);
   const tb=(act,k,g,lb)=>`<button class="ib tint" ${act} aria-label="${lb}"><span style="background:linear-gradient(${g})">${ic(k)}</span></button>`;
   return bar(esc(f.name),tb('data-act="scan"','scan','#3ddc84,#139a4b',t('contScan'))+tb(`data-ren="${esc(f.id)}"`,'edit','#ffc145,#ef8a00',t('rename'))+tb('data-act="xlView"','grid','#2fbf71,#17864a',t('xlView'))+tb('data-act="send"','send','#a98bff,#6a3df0',t('send'))+tb('data-act="upl"',f.up?'check':'upl',f.up?'#3ddc84,#139a4b':'#6aa8ff,#2459e8',t('upBtn')))+
-  `<div class="sum wrap"><span><b>${fmt(f.records.length)}</b> ${t('codes')}</span><span>${t('qtyTot')} <b>${fmt(total(f))}</b></span>${hasP?`<span>${t('valTot')} <b>${fmt(tv)}</b></span>`:''}</div>
+  `<div class="sum wrap"><span><b>${fmt(f.records.length)}</b> ${t('codes')}</span><span>${t('qtyTot')} <b>${fmt(total(f))}</b></span>${hasP?`<span>${t('valTot')} <b>${fmt(tv)}</b></span>`:''}</div>${fStatsHTML(f)}
   <main class="wrap">${f.records.length?`<input class="search" id="q" placeholder="${t('search')}" value="${esc(q)}" inputmode="search">`:''}
   ${rs.length?rs.map(r=>`<div class="rowi rec"><button class="g" data-rec="${esc(r.id)}"><div class="kv2">${r.nm?`<span>${t('nmName')}:</span><b dir="auto">${esc(r.code)}</b>`:`<span>${t('code')}:</span><b class="mono">${esc(r.code)}</b>`}<span>${t('qty')}:</span><b class="num">${fmt(r.qty)}</b>${r.price!=null?`<span>${t('price')}:</span><b class="num">${fmt(r.price)}</b>`:''}${r.serial?`<span>${t('serial')}:</span><b class="mono">${esc(r.serial)}</b>`:''}${r.note?`<span>${t('note')}:</span><b style="font-size:16px">${esc(r.note)}</b>`:''}</div><div class="meta" style="margin-top:2px">${when(r.t)}</div></button><button class="ib xb" data-delr="${esc(r.id)}" aria-label="${t('del')}">${ic('x','style="width:30px;height:30px"')}</button></div>`).join(''):f.records.length?`<div class="empty">${t('noRes')}</div>`:`<div class="empty">${ART.prev.replace('<svg','<svg style="width:110px"')}<h3>${t('emptyFile')}</h3><div>${t('emptyFileSub')}</div></div>`}</main>
   <div class="dock"><div class="in"><button class="btn" data-act="manual" aria-label="${t('manual')}">${ic('kb')}</button><button class="btn pri" data-act="scan">${ic('scan')} ${t('contScan')}</button></div></div>`;
-}
-function settings(){
-  draft=draft||JSON.parse(JSON.stringify(D.set));const s=draft;
-  return bar(t('settings'))+`<main class="wrap">
-  <h2 class="sh">${t('look')}</h2><div class="grp"><div class="swatches">${LOOKS.map(([k,c])=>`<button class="sw ${s.look===k?'on':''}" data-look="${k}"><span style="background:${c}">${s.look===k?ic('check'):''}</span>${t('c_'+k)}</button>`).join('')}</div>
-  <div class="step col"><b>${t('modeL')}</b><div class="seg full">${['auto','light','dark'].map(m=>`<button data-md="${m}" class="${s.md===m?'on':''}">${t('md_'+m)}</button>`).join('')}</div></div></div>
-  ${isAdm()?`<h2 class="sh">${t('shT')}</h2><div class="grp" style="padding:0"><label class="swrow" style="margin:0;border-radius:0"><span class="g"><b>${t('shOnL')}</b><small>${t('shAll')}</small></span><input type="checkbox" class="sw2" id="shT" ${shOn()?'checked':''}></label></div>`:''}
-  <h2 class="sh">${t('scanType')}</h2><div class="grp">${MODES.map(k=>`<button class="opt ${s.mode===k?'on':''}" data-mode="${k}"><i></i>${t('m_'+k)}</button>`).join('')}
-  <label class="ck" style="color:var(--txt);margin:4px 0 0"><input type="checkbox" id="sNote" ${s.note?'checked':''}> ${t('addNote')}</label>
-  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>📅 ${t('dgT')}</b><small>${t('dgSub')}</small></span><input type="checkbox" class="sw2" id="sDayG" ${s.dayGroups!==false?'checked':''}></label>
-  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>🎉 ${t('chT')}</b><small>${t('chSub')}</small></span><input type="checkbox" class="sw2" id="sCheer" ${s.cheer!==false?'checked':''}></label>
-  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>🔋 ${t('ecoT')}</b><small>${t('ecoSub')}</small></span><input type="checkbox" class="sw2" id="sEco" ${s.eco?'checked':''}></label>
-  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>😴 ${t('slpSet')}</b><small>${t('slpSetSub')}</small></span><input type="checkbox" class="sw2" id="sSleep" ${s.sleep?'checked':''}></label>
-  <div class="slpmin ${s.sleep?'':'off'}" id="sSleepRow"><span>${t('slpAfter')}</span><input class="f" id="sSleepMin" inputmode="decimal" value="${esc(s.sleepMin??1)}"><span>${t('slpMinU')}</span></div>
-  <div class="step col" style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px"><b>${t('defQ')}</b><small class="meta">${t('defQSub')}</small><input class="f" id="sDefQ" inputmode="decimal" value="${esc(s.defQty??'1')}" style="max-width:160px"></div></div>
-  <h2 class="sh">${t('scanOnly')}</h2><div class="grp"><div class="fmts">${FMTS.map(([k,lb])=>`<label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" data-fmt="${k}" ${s.formats.includes(k)?'checked':''}><span class="mono">${lb}</span></label>`).join('')}</div></div>
-  <h2 class="sh">${t('delay')}</h2><div class="grp"><div class="step"><span class="meta">${t('secs')}</span><div class="ctl"><button data-dl="-0.5" aria-label="-">−</button><output id="dlv">${fmt(s.delay)}</output><button data-dl="0.5" aria-label="+">+</button></div></div>
-  <label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sSound" ${s.sound?'checked':''}> ${t('sound')}</label><label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sVib" ${s.vib?'checked':''}> ${t('vib')}</label></div>
-  <h2 class="sh">${t('ext')} · ${t('language')}</h2><div class="grp"><div class="step"><b>${t('ext')}</b>${dd('sExt',['xls','xlsx','csv'].map(x=>[x,'.'+x]),s.ext,'sm mono')}</div>
-  <div class="step"><b>${t('language')}</b><div class="seg"><button data-lg="ar" class="${s.lang==='ar'?'on':''}">عربي</button><button data-lg="en" class="${s.lang==='en'?'on':''}">English</button></div></div></div>
-  <h2 class="sh">${t('backup')}</h2><div class="grp" style="padding:0"><button class="rowi" data-act="bk" style="border:0">${bkBadge()}<div class="g"><h3>${t('bk')}</h3><div class="meta" id="bkLine">${bkStatus().t} · ${bkStatus().s}</div></div>${ic('chev','style="width:26px;height:26px"')}</button></div>
-  ${accMe()?`<h2 class="sh">${t('acc')}</h2><div class="grp" style="padding:0"><div class="rowi" style="border:0"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#6aa8ff,#2459e8);flex:none">${ic('user')}</span><div class="g"><h3 dir="ltr" style="text-align:start">${esc(accMe().e)}</h3><div class="meta">${isAdm()?t('accAdm'):t('accUser')}</div></div></div>
-  <button class="rowi" data-act="preSheet" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#ffc145,#ef8a00);flex:none">${ic('cal')}</span><div class="g"><h3>${t('prT')}</h3><div class="meta">${t('prSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>
-  ${isAdm()?`  <button class="rowi" data-act="tplEd" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#7c8cff,#4f5fe0);flex:none">${ic('edit')}</span><div class="g"><h3>${t('tpT')}</h3><div class="meta">${t('tpSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
-  ${isAdm()?`<button class="rowi" data-act="goUpl" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#3fd6c3,#0f9488);flex:none">${ic('cloud')}</span><div class="g"><h3>${t('upls')}</h3><div class="meta">${t('uplsSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
-  ${isAdm()?`<button class="rowi" data-act="goUsers" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#a98bff,#6a3df0);flex:none">${ic('users')}</span><div class="g"><h3>${t('users')}${reqN?` <span class="rqn">${fmt(reqN)}</span>`:''}</h3><div class="meta">${reqN?t('rqNew',{n:fmt(reqN)}):t('usersSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
-  <button class="rowi" data-act="accOut" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#94a3b8,#475569);flex:none">${ic('logout')}</span><div class="g"><h3>${t('accOut')}</h3></div></button></div>`:''}
-  </main><div class="dock"><div class="in"><button class="btn pri" data-act="saveSet">${t('confirm')}</button></div></div>`;
-}
-function help(){
-  const H=[['add','addFile','h_add'],['cont','contFile','h_cont'],['prev','preview','h_prev'],['browse','browse','h_browse'],['send','send','h_send'],['set','settings','h_set']];
-  return bar(t('help'))+`<main class="wrap help">${H.map(([k,a,b])=>`<div class="it">${ART[k]}<div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join('')}<div class="it"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="url(#gAmber)"/><svg x="13" y="12" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round">${P.warn}</svg></svg><div><h3>${t('dupH')}</h3><p>${t('h_dup')}</p></div></div>${window.RasdNative&&RasdNative.version?`<div style="padding:18px 16px 40px;text-align:center"><div class="meta">${t('ver',{v:esc(RasdNative.version())})}</div><button class="btn" style="margin-top:10px" data-act="chkUpd">${t('chkUpd')}</button></div>`:''}<div class="pwr" dir="ltr" style="padding-top:20px">Rasd · Powered by <b>Mahmoud Nassar</b></div></main>`;
 }
 
 /* files */
@@ -1358,7 +1433,8 @@ function wireQ(go){qGo=go}
 document.addEventListener('click',e=>{const b=e.target.closest('#sheet [data-qv],#sheet #qDef');if(!b)return;const q=$('#e_qty')||$('#mq');if(!q)return;e.stopPropagation();
   if(b.dataset.qv){q.value=b.dataset.qv;const g=qGo;if(g)g();return}
   const v=q.value.trim(),n=num(v);if(v===''||n==null||isNaN(n))return toast(t('mustNum',{f:t('qty')}),'bad');D.set.defQty=v;save();toast(t('qDefOk',{q:fmt(n)}),'ok')},true);
-function delRec(rec){const f=F();confirmBox(t('delRecQ',{c:`<b class="mono">${esc(rec.code)}</b>`,q:fmt(rec.qty)}),t('del'),()=>{f.records=f.records.filter(r=>r!==rec);f.updated=Date.now();save();if(!rec.nm&&fcOn(f.cat)&&!f.records.some(r=>!r.nm&&r.code===rec.code))fcFree(f,rec.code);render();updScan();toast(t('deleted'))})}
+function delRec(rec){const f=F();confirmBox(t('delRecQ',{c:`<b class="mono">${esc(rec.code)}</b>`,q:fmt(rec.qty)}),t('del'),()=>{const ix=f.records.indexOf(rec);f.records=f.records.filter(r=>r!==rec);f.updated=Date.now();save();const freed=!rec.nm&&fcOn(f.cat)&&!f.records.some(r=>!r.nm&&r.code===rec.code);if(freed)fcFree(f,rec.code);render();updScan();
+  undoShow(t('undoDel',{c:rec.code}),()=>{if(!D.files.includes(f)||f.records.includes(rec))return;f.records.splice(Math.max(0,Math.min(ix,f.records.length)),0,rec);f.updated=Date.now();save();if(freed&&D.set.mode!=='sn')fcClaim(f,rec);if(view==='preview'||scanning)render();updScan();toast(t('undone'),'ok')})})}
 function dupBox(ex){
   sheet(`<h2 class="w">${ic('warn')} ${ex.nm?t('nameDupT'):t('dupTitle')}</h2><div class="sb">
   <div class="dup"><div class="code ${ex.nm?'':'mono'}" dir="auto">${esc(ex.code)}</div><dl class="kv"><dt>${t('dupVal')}</dt><dd class="big">${fmt(ex.qty)}</dd>${ex.price!=null?`<dt>${t('price')}</dt><dd>${fmt(ex.price)}</dd>`:''}${ex.serial?`<dt>${t('serial')}</dt><dd class="mono">${esc(ex.serial)}</dd>`:''}${ex.note?`<dt>${t('note')}</dt><dd>${esc(ex.note)}</dd>`:''}<dt>${t('scannedAt')}</dt><dd>${when(ex.t)}</dd></dl></div>
@@ -1606,7 +1682,7 @@ function gStartup(){if(!gAuto()||!LS.get('rasd_gdirty'))return;if(gtok())return 
   const now=Date.now();if(navigator.onLine!==false&&now-(+LS.get('rasd_gsilfail')||0)>6*36e5&&now-(+LS.get('rasd_gsil')||0)>12*36e5){LS.set('rasd_gsil',now);gAuth(true)}}
 
 /* events */
-function syncDraft(){if(!draft||!$('#sNote'))return;draft.eco=$('#sEco').checked;if($('#sCheer'))draft.cheer=$('#sCheer').checked;if($('#sDayG'))draft.dayGroups=$('#sDayG').checked;draft.sleep=$('#sSleep').checked;{const n=num($('#sSleepMin').value);draft.sleepMin=n&&n>0?n:1}{const v=$('#sDefQ').value.trim(),n=num(v);draft.defQty=v===''||n==null||isNaN(n)?'1':v}draft.note=$('#sNote').checked;draft.sound=$('#sSound').checked;draft.vib=$('#sVib').checked;draft.ext=$('#sExt').dataset.val;draft.formats=[...document.querySelectorAll('[data-fmt]')].filter(c=>c.checked).map(c=>c.dataset.fmt)}
+function syncDraft(){if(!draft)return;const g=id=>document.getElementById(id);if(g('sEco'))draft.eco=g('sEco').checked;if(g('sCheer'))draft.cheer=g('sCheer').checked;if(g('sDayG'))draft.dayGroups=g('sDayG').checked;if(g('sSleep'))draft.sleep=g('sSleep').checked;if(g('sSleepMin')){const n=num(g('sSleepMin').value);draft.sleepMin=n&&n>0?n:1}if(g('sDefQ')){const v=g('sDefQ').value.trim(),n=num(v);draft.defQty=v===''||n==null||isNaN(n)?'1':v}if(g('sNote'))draft.note=g('sNote').checked;if(g('sSound'))draft.sound=g('sSound').checked;if(g('sVib'))draft.vib=g('sVib').checked;if(g('sExt'))draft.ext=g('sExt').dataset.val;if(document.querySelector('#app [data-fmt]'))draft.formats=[...document.querySelectorAll('#app [data-fmt]')].filter(c=>c.checked).map(c=>c.dataset.fmt)}
 let pvFrom=null,swX=null;
 /* category pager: all category lists side by side; the finger drags them, then they glide into place */
 const catIds=()=>{const ids=['all',...D.cats.map(c=>c.id)];if(inCat(byDate(),'none').length)ids.push('none');return ids};
@@ -1658,7 +1734,7 @@ function homeFit(){if(view!=='home')return;const w=document.querySelector('#app 
   const shrink=mn=>{ts.style.removeProperty('--ti');for(let i=0;i<4&&over()>0;i++){const s=ts.querySelector('.tile svg');if(!s)break;const cur=s.getBoundingClientRect().width,nx=Math.max(mn,Math.floor(cur-over()/rows)-1);if(nx>=cur)break;ts.style.setProperty('--ti',nx+'px')}};
   if(over()<=0)return;w.classList.add('hfit');shrink(56);if(over()<=0)return;w.classList.add('hfit2');shrink(52)}
 catLongPress(document.getElementById('app'),'.cchip[data-cf]:not([data-cf="all"]):not([data-cf="none"])');
-function go(v){if(v!=='shsheet'){shMode=false;if(shUnsub){shUnsub();shUnsub=null}}if(v==='home'||v==='cont')archView=null;if(v==='browse'||v==='cont')setTimeout(upSync,300);if(v!=='preview')pvFrom=v==='browse'||v==='cont'?pvFrom:null;view=v;q='';gq='';selMode=false;sel.clear();if(v==='preview')cur=D.last;if(v!=='settings')draft=null;render();scrollTo(0,0)}
+function go(v){if(view==='settings'&&draft)setCommit();setSec=null;if(v!=='shsheet'){shMode=false;if(shUnsub){shUnsub();shUnsub=null}}if(v==='home'||v==='cont')archView=null;if(v==='browse'||v==='cont')setTimeout(upSync,300);if(v!=='preview')pvFrom=v==='browse'||v==='cont'?pvFrom:null;view=v;q='';gq='';selMode=false;sel.clear();if(v==='preview')cur=D.last;if(v!=='settings')draft=null;render();scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
   if(d.back)return navBack();if(d.go)return go(d.go);
@@ -1809,7 +1885,7 @@ async function accList(){
   for(const [u,h] of [[api,{Accept:'application/vnd.github.raw+json'}],[raw,{}]]){try{const r=await fetch(u,{cache:'no-store',headers:h});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.u)){const me=accMe(),fo=LS.get('rasd_fsok');if(me&&fo&&fo.h===me.h&&Date.now()-fo.t<1800000&&!j.u.some(x=>x.h===me.h))j.u.push({h:me.h,r:fo.r});LS.set('rasd_acl',j);return j}}}catch(e){}}
   return null}
 let appOn=false;
-function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500)}
+function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500);appStarted()}
 function gateShow(st,email){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
   const logo=GLOGO,busy=st==='wait';
   const msg={wait:[t('gTitle'),t('gWait')],in:[t('gTitle'),t('gSub')],no:[t('gNo'),t('gNoSub')],kick:[t('gKick'),t('gKickSub')],net:[t('gTitle'),t('gNet')],err:[t('gTitle'),t('gErr')]}[st]||[t('gTitle'),t('gSub')];
@@ -2098,6 +2174,234 @@ function rvHtml(){if(!rList&&!rvBusy)rvLoad();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rqy],[data-rqn],[data-vdel]');if(!b)return;e.stopPropagation();const d=b.dataset;if(b.closest('#sheet'))closeSheet();if(d.rqy)return reqDecide(d.rqy,true);if(d.rqn)return reqDecide(d.rqn,false);if(d.vdel)return vDel(d.vdel)},true);
 gate();
 {const bt=$('#boot');$('#bootName').textContent=t('app');$('#bootSub').textContent=t('bootSub');setTimeout(()=>{bt.classList.add('gone');setTimeout(()=>{bt.remove();setTimeout(()=>{needZ().then(()=>{try{worker()}catch(e){}initDec()}).catch(()=>{});setTimeout(()=>needX().catch(()=>{}),900)},400)},450)},900)}
+
+/* ---------- text size (native WebView text zoom; CSS zoom on the web version) ---------- */
+var fsNow=null;
+function applyFs(){const n=+((view==='settings'&&draft&&draft.fs)||D.set.fs)||100;if(n===fsNow)return;fsNow=n;
+  try{if(window.RasdNative&&RasdNative.textZoom){RasdNative.textZoom(n);document.documentElement.style.zoom=''}else document.documentElement.style.zoom=n===100?'':String(n/100)}catch(e){}}
+
+/* ---------- settings: sections, every change saved at once ---------- */
+var setSec=null;
+const SETK=['look','md','fs','mode','note','dayGroups','cheer','eco','sleep','sleepMin','defQty','formats','delay','sound','vib','ext','lang'];
+const SECS=[['look','pal','#6aa8ff,#2459e8'],['scan','scan','#3ddc84,#139a4b'],['cam','cam','#ffc145,#ef8a00'],['files','file','#3fd6c3,#0f9488'],['ai','spark','#a98bff,#6a3df0']];
+const secT={look:'sLook',scan:'sScan',cam:'sCam',files:'sFiles',ai:'sAi'};
+function setCommit(){if(view!=='settings'||!draft)return;syncDraft();
+  if(!draft.formats||!draft.formats.length){draft.formats=[...D.set.formats];toast(t('pickFmt'),'bad');const y=scrollY;render();scrollTo(0,y);return}
+  const old=D.set,nw={...old};SETK.forEach(k=>{if(draft[k]!==undefined)nw[k]=JSON.parse(JSON.stringify(draft[k]))});
+  if(JSON.stringify(old)===JSON.stringify(nw))return;
+  const fm=JSON.stringify(old.formats)!==JSON.stringify(nw.formats),lg=old.lang!==nw.lang;
+  D.set=nw;if(fm)decInit=false;save();applyFs();if(lg){const y=scrollY;render();scrollTo(0,y)}}
+const icBox=(k,g)=>`<span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(${g});flex:none">${ic(k)}</span>`;
+function setSecBody(k,s){
+  if(k==='look')return `<div class="grp"><div class="swatches">${LOOKS.map(([lk,c])=>`<button class="sw ${s.look===lk?'on':''}" data-look="${lk}"><span style="background:${c}">${s.look===lk?ic('check'):''}</span>${t('c_'+lk)}</button>`).join('')}</div>
+  <div class="step col"><b>${t('modeL')}</b><div class="seg full">${['auto','light','dark'].map(m=>`<button data-md="${m}" class="${s.md===m?'on':''}">${t('md_'+m)}</button>`).join('')}</div></div>
+  <div class="step col"><b>${t('fsL')}</b><small class="meta">${t('fsSub')}</small><div class="seg full">${[90,100,115,130].map(n=>`<button data-fs="${n}" class="${(+s.fs||100)===n?'on':''}" style="font-size:${Math.round(13*n/100)}px">${t('fs'+n)}</button>`).join('')}</div></div></div>`;
+  if(k==='scan')return `<div class="grp">${MODES.map(m=>`<button class="opt ${s.mode===m?'on':''}" data-mode="${m}"><i></i>${t('m_'+m)}</button>`).join('')}
+  <label class="ck" style="color:var(--txt);margin:4px 0 0"><input type="checkbox" id="sNote" ${s.note?'checked':''}> ${t('addNote')}</label>
+  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>🎉 ${t('chT')}</b><small>${t('chSub')}</small></span><input type="checkbox" class="sw2" id="sCheer" ${s.cheer!==false?'checked':''}></label>
+  <div class="step col" style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px"><b>${t('defQ')}</b><small class="meta">${t('defQSub')}</small><input class="f" id="sDefQ" inputmode="decimal" value="${esc(s.defQty??'1')}" style="max-width:160px"></div></div>`;
+  if(k==='cam')return `<h2 class="sh">${t('scanOnly')}</h2><div class="grp"><div class="fmts">${FMTS.map(([fk,lb])=>`<label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" data-fmt="${fk}" ${s.formats.includes(fk)?'checked':''}><span class="mono">${lb}</span></label>`).join('')}</div></div>
+  <h2 class="sh">${t('delay')}</h2><div class="grp"><div class="step"><span class="meta">${t('secs')}</span><div class="ctl"><button data-dl="-0.5" aria-label="-">−</button><output id="dlv">${fmt(s.delay)}</output><button data-dl="0.5" aria-label="+">+</button></div></div>
+  <label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sSound" ${s.sound?'checked':''}> ${t('sound')}</label><label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sVib" ${s.vib?'checked':''}> ${t('vib')}</label>
+  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>🔋 ${t('ecoT')}</b><small>${t('ecoSub')}</small></span><input type="checkbox" class="sw2" id="sEco" ${s.eco?'checked':''}></label>
+  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>😴 ${t('slpSet')}</b><small>${t('slpSetSub')}</small></span><input type="checkbox" class="sw2" id="sSleep" ${s.sleep?'checked':''}></label>
+  <div class="slpmin ${s.sleep?'':'off'}" id="sSleepRow"><span>${t('slpAfter')}</span><input class="f" id="sSleepMin" inputmode="decimal" value="${esc(s.sleepMin??1)}"><span>${t('slpMinU')}</span></div></div>`;
+  if(k==='files')return `<div class="grp"><div class="step"><b>${t('ext')}</b>${dd('sExt',['xls','xlsx','csv'].map(x=>[x,'.'+x]),s.ext,'sm mono')}</div>
+  <div class="step"><b>${t('language')}</b><div class="seg"><button data-lg="ar" class="${s.lang==='ar'?'on':''}">عربي</button><button data-lg="en" class="${s.lang==='en'?'on':''}">English</button></div></div>
+  <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>📅 ${t('dgT')}</b><small>${t('dgSub')}</small></span><input type="checkbox" class="sw2" id="sDayG" ${s.dayGroups!==false?'checked':''}></label></div>
+  ${isAdm()?`<h2 class="sh">${t('shT')}</h2><div class="grp" style="padding:0"><label class="swrow" style="margin:0;border-radius:0"><span class="g"><b>${t('shOnL')}</b><small>${t('shAll')}</small></span><input type="checkbox" class="sw2" id="shT" ${shOn()?'checked':''}></label></div>`:''}`;
+  if(k==='ai'){const has=!!aiKey();return `<div class="grp aiset"><button class="rowi" data-ai="open" style="border:0;padding-inline:0">${aiAv('')}<div class="g"><h3>${t('aiT')}</h3><div class="meta">${has?t('aiSubOn'):t('aiSubOff')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button></div>
+  <h2 class="sh">${t('aiKeyT')}</h2><div class="grp"><p class="meta" style="margin:10px 0 6px;font-size:14px">${t('aiKeyWhy')}</p>
+  <ol class="meta aisteps"><li>${t('aiKeyS1',{l:`<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>${t('aiKeyLink')}</b></a>`})}</li><li>${t('aiKeyS2')}</li><li>${t('aiKeyS3')}</li></ol>
+  ${has?`<div class="aihave">${ic('check')} ${t('aiKeyHave')}</div>`:''}
+  <input class="f" id="aiKIn" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="${t('aiKeyPh')}">
+  <div class="aikerr hide" id="aiKErr"></div>
+  <div class="btns2"><button class="btn pri" data-ai="keySave">${t('aiKeySave')}</button>${has?`<button class="btn bad" data-ai="keyDel">${ic('trash')} ${t('aiKeyDel')}</button>`:''}</div>
+  <p class="meta" style="margin:12px 0 4px;font-size:13px">${t('aiKeyPriv')}</p></div>`}
+  return ''}
+function settings(){
+  draft=draft||JSON.parse(JSON.stringify(D.set));const s=draft;
+  if(setSec&&secT[setSec])return bar(t(secT[setSec]))+`<main class="wrap setw">${setSecBody(setSec,s)}<div class="autos">${ic('check')} ${t('autoSave')}</div></main>`;
+  return bar(t('settings'))+`<main class="wrap setw"><div class="grp" style="padding:0">${SECS.map(([k,i,g],n)=>`<button class="rowi" data-sec="${k}" style="border:0;${n?'border-top:1px solid var(--line)':''}">${icBox(i,g)}<div class="g"><h3>${t(secT[k])}</h3><div class="meta">${t(secT[k]+'Sub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`).join('')}</div>
+  <h2 class="sh">${t('backup')}</h2><div class="grp" style="padding:0"><button class="rowi" data-act="bk" style="border:0">${bkBadge()}<div class="g"><h3>${t('bk')}</h3><div class="meta" id="bkLine">${bkStatus().t} · ${bkStatus().s}</div></div>${ic('chev','style="width:26px;height:26px"')}</button></div>
+  ${accMe()?`<h2 class="sh">${t('acc')}</h2><div class="grp" style="padding:0"><div class="rowi" style="border:0"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#6aa8ff,#2459e8);flex:none">${ic('user')}</span><div class="g"><h3 dir="ltr" style="text-align:start">${esc(accMe().e)}</h3><div class="meta">${isAdm()?t('accAdm'):t('accUser')}</div></div></div>
+  <button class="rowi" data-act="preSheet" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#ffc145,#ef8a00);flex:none">${ic('cal')}</span><div class="g"><h3>${t('prT')}</h3><div class="meta">${t('prSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>
+  ${isAdm()?`<button class="rowi" data-act="tplEd" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#7c8cff,#4f5fe0);flex:none">${ic('edit')}</span><div class="g"><h3>${t('tpT')}</h3><div class="meta">${t('tpSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
+  ${isAdm()?`<button class="rowi" data-act="goUpl" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#3fd6c3,#0f9488);flex:none">${ic('cloud')}</span><div class="g"><h3>${t('upls')}</h3><div class="meta">${t('uplsSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
+  ${isAdm()?`<button class="rowi" data-act="goUsers" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#a98bff,#6a3df0);flex:none">${ic('users')}</span><div class="g"><h3>${t('users')}${reqN?` <span class="rqn">${fmt(reqN)}</span>`:''}</h3><div class="meta">${reqN?t('rqNew',{n:fmt(reqN)}):t('usersSub')}</div></div>${ic('chev','style="width:26px;height:26px"')}</button>`:''}
+  <button class="rowi" data-act="accOut" style="border:0;border-top:1px solid var(--line)"><span class="aic" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(#94a3b8,#475569);flex:none">${ic('logout')}</span><div class="g"><h3>${t('accOut')}</h3></div></button></div>`:''}
+  <div class="autos">${ic('check')} ${t('autoSave')}</div></main>`;
+}
+/* the page's own controls save the moment they change */
+document.addEventListener('click',e=>{if(view!=='settings')return;const sc=e.target.closest('[data-sec]');if(sc){setCommit();setSec=sc.dataset.sec;render();scrollTo(0,0);return}
+  const fz=e.target.closest('[data-fs]');if(fz&&draft){draft.fs=+fz.dataset.fs;setCommit();const y=scrollY;render();scrollTo(0,y);return}
+  if(draft&&e.target.closest('#app'))setTimeout(setCommit,0)});
+document.addEventListener('change',e=>{if(view==='settings'&&draft&&e.target.closest('#app')&&e.target.id!=='shT'&&e.target.id!=='aiKIn')setCommit()});
+
+/* ---------- undo after deleting a code ---------- */
+var undoT=null;
+function undoShow(msg,fn){let u=$('#undoBar');if(!u){u=document.createElement('div');u.id='undoBar';u.className='undob';u.setAttribute('role','status');document.body.appendChild(u)}
+  u.innerHTML=`<span></span><button type="button">${ic('restore')} ${t('undo')}</button>`;u.firstChild.textContent=msg;u.classList.add('on');clearTimeout(undoT);
+  u.querySelector('button').onclick=()=>{clearTimeout(undoT);u.classList.remove('on');fn()};undoT=setTimeout(()=>u.classList.remove('on'),6000)}
+function undoHide(){clearTimeout(undoT);const u=$('#undoBar');if(u)u.classList.remove('on')}
+
+/* ---------- file summary: average, highest, lowest and how the grades spread ---------- */
+function fStats(f){if(!f||D.set.mode==='sn'||D.set.mode==='q1')return null;const qs=f.records.map(r=>r.qty).filter(v=>v!==''&&v!=null&&!isNaN(+v)).map(Number);if(qs.length<2||Math.max(...qs)===Math.min(...qs))return null;
+  const sum=qs.reduce((a,b)=>a+b,0),mx=Math.max(...qs),mn=Math.min(...qs),res={n:qs.length,avg:sum/qs.length,max:mx,min:mn,bins:null};
+  if(mx<=10&&mn>=0){const b=[0,0,0,0,0];qs.forEach(q=>{b[q>=10?0:q>=9?1:q>=8?2:q>=5?3:4]++});res.bins=b}return res}
+function fStatsHTML(f){const s=fStats(f);if(!s)return '';const r2=n=>fmt(Math.round(n*100)/100);
+  const cols=['#16a34a','#22c55e','#84cc16','#f5a524','#e5484d'],lbs=[fmt(10),fmt(9)+' – '+fmt(9.5),fmt(8)+' – '+fmt(8.5),fmt(5)+' – '+fmt(7.5),t('stLt5')];
+  return `<div class="fst wrap"><div class="fsr"><span><small>${t('stAvg')}</small><b>${r2(s.avg)}</b></span><span><small>${t('stMax')}</small><b>${fmt(s.max)}</b></span><span><small>${t('stMin')}</small><b>${fmt(s.min)}</b></span></div>
+  ${s.bins?`<div class="fsb" aria-hidden="true">${s.bins.map((n,i)=>n?`<i style="flex:${n};background:${cols[i]}"></i>`:'').join('')}</div><div class="fsl">${s.bins.map((n,i)=>n?`<span><i style="background:${cols[i]}"></i>${lbs[i]} <b>${fmt(n)}</b></span>`:'').join('')}</div>`:''}</div>`}
+
+/* ---------- first-run tour ---------- */
+var tourI=0;
+const TOUR=[['logo','tour1T','tour1'],['add','tour2T','tour2'],['send','tour3T','tour3'],['ai','tour4T','tour4']];
+function tourOpen(){return !!$('#tourOv')}
+function tourShow(i){tourI=i;let o=$('#tourOv');if(!o){o=document.createElement('div');o.id='tourOv';o.className='tour';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
+  const [a,h,p]=TOUR[i],last=i===TOUR.length-1,art=a==='ai'?`<div class="tav">${aiAv('lg')}</div>`:a==='logo'?appIcon.replace('width="84" height="84"','width="104" height="104"'):ART[a];
+  o.innerHTML=`<div class="tc"><button type="button" class="tskip" data-tour="skip">${t('tourSkip')}</button><div class="tart">${art}</div><h2>${t(h)}</h2><p>${t(p)}</p>
+  <div class="tdots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><button type="button" class="btn pri full" data-tour="${last?'done':'next'}">${last?t('tourGo'):t('tourNext')}</button></div>`}
+function tourClose(){LS.set('rasd_tour',1);const o=$('#tourOv');if(o)o.remove()}
+function tourMaybe(){if(LS.get('rasd_tour'))return;if(D.files.length){LS.set('rasd_tour',1);return}if($('#gate')||$('#veil').classList.contains('on')||view!=='home')return;tourShow(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;const k=b.dataset.tour;if(k==='next')return tourShow(Math.min(TOUR.length-1,tourI+1));tourClose();if(k==='again')tourShow(0)});
+
+/* ---------- Rasd assistant: built-in help (offline), Gemini only with the user's own key ---------- */
+const AIK='rasd_aikey',AI_MODELS=['gemini-flash-latest','gemini-2.5-flash'];
+function aiKey(){try{return localStorage.getItem('rasd_aikey')||''}catch(e){return ''}}
+function aiAv(sz){return `<span class="aiav ${sz}">${ic('spark')}</span>`}
+/* w: words people use (Arabic + English), q: the question shown as a suggestion, a: the answer, go: where "take me there" goes */
+const AIKB=[
+ {id:'new',w:'ملف جديد انشاء انشئ اعمل ابدا ابتدي افتح جديد بدايه اول مره new file create start begin',q:['إزاي أعمل ملف جديد؟','How do I make a new file?'],a:['دوس «ملف جديد» في الصفحة الرئيسية، اختار اسم الملف من الخانات (التكليف، الجامعة، النوع، السكاشن) أو اكتبه بإيدك، ودوس «إنشاء». الكاميرا هتفتح على طول وتبدأ ترصد.','Tap “Add file” on the home page, pick the file name from the slots (assignment, university, type, sections) or type it, and tap create. The camera opens right away so you can start scanning.'],go:'newFile'},
+ {id:'scan',w:'امسح مسح اسكان كود باركود الكاميرا كاميرا ارصد رصد درجه درجات طالب طلبه اسجل تسجيل scan barcode camera grade record student',q:['إزاي أرصد درجة طالب؟','How do I record a student’s grade?'],a:['افتح الملف (جديد أو من «كمّل على ملف»)، ووجّه الكاميرا على باركود الطالب. أول ما يتقري هيظهرلك مربع تكتب فيه الدرجة وتحفظ، وبعدها الكاميرا ترجع للطالب اللي بعده. لو التطبيق بيقول «تمام» على 10 و9 و8 دي احتفالات تقدر تقفلها من الإعدادات.','Open the file (new, or from “Continue file”) and point the camera at the student’s barcode. Once it reads, a box opens for the grade; save it and the camera moves on to the next student.'],go:'scanGo'},
+ {id:'cont',w:'كمل كمّل اكمل اكمّل ملف قديم ارجع لملف continue old file resume',q:['إزاي أكمّل على ملف قديم؟','How do I continue an old file?'],a:['دوس «كمّل على ملف» في الصفحة الرئيسية واختار الملف، والكاميرا هتفتح على طول. ولو هو آخر ملف اشتغلت عليه، هتلاقي زرار «كمّل رصد» في الصفحة الرئيسية تحت المربعات.','Tap “Continue file” on the home page and pick the file; the camera opens right away. If it is the last file you used, the home page has a “Continue scanning” button under the tiles.'],go:'cont'},
+ {id:'manual',w:'يدوي يدويا بايدي اكتب الكود الكيبورد كيبورد مش بيقرا مش بيتقري مقروء ممسوح manual type keyboard unreadable',q:['الكود مش بيتقري، أكتبه إزاي؟','The code won’t read — how do I type it?'],a:['في «عرض البيانات» تحت فيه زرار الكيبورد «يدوي»، وفي شاشة الكاميرا كمان. دوس عليه واكتب الكود والدرجة بإيدك.','“Data preview” has a keyboard button (“Manual”) at the bottom, and so does the camera screen. Tap it and type the code and grade.'],go:'preview'},
+ {id:'photo',w:'صوره صور الصور جاليري معرض استوديو photo picture gallery image',q:['أقدر أرصد من صورة؟','Can I scan from a photo?'],a:['أيوه. في شاشة الكاميرا فيه «صورة» تصوّر بيها الباركود، و«من الصور» تختار صورة محفوظة على الموبايل وهو يقرا الكود منها.','Yes. The camera screen has “Photo” to take a picture of the barcode, and “From photos” to pick a saved picture; the code is read from it.'],go:'scanGo'},
+ {id:'torch',w:'فلاش نور ضلمه ضلمة زوم قرب تقريب بعيد صغير torch flash light dark zoom',q:['إزاي أشغّل الفلاش أو الزووم؟','How do I use the flash or zoom?'],a:['في شاشة الكاميرا فيه زرار للفلاش لو المكان ضلمة، وزرار للزووم يقرّب الكود لو صغير أو بعيد.','The camera screen has a flash button for dark places and a zoom button for small or far codes.'],go:'scanGo'},
+ {id:'edit',w:'عدل اعدل تعديل غير اغير امسح احذف حذف مسح درجه غلط كود غلط اترصد غلط تراجع رجع edit change delete remove wrong undo',q:['إزاي أعدّل أو أمسح درجة؟','How do I edit or delete a grade?'],a:['افتح «عرض البيانات»: دوس على أي كود عشان تعدّل درجته، أو ✕ جنبه عشان تمسحه. ولو مسحت بالغلط، هيظهر تحت زرار «تراجع» لثواني يرجّعه.','Open “Data preview”: tap a code to edit its grade, or ✕ next to it to delete it. If you delete by mistake, an “Undo” button shows at the bottom for a few seconds.'],go:'preview'},
+ {id:'dup',w:'متكرر مكرر اتكرر تكرار مرتين تاني اترصد قبل كده موجود قبل duplicate twice already again repeated',q:['ليه الكود مش بيترصد مرتين؟','Why won’t a code be recorded twice?'],a:['رصد بيمنع إن نفس الكود يتسجل مرتين في نفس الملف: لو مسحته تاني هيقولك درجته، وتختار تعدّلها أو تمسحها أو تسيبها. ولو الملف في تصنيف مشترك، الكود مش بيترصد لو معيد تاني رصده في ملف بنفس أول 3 خانات من الاسم.','Rasd won’t record the same code twice in one file: scanning it again shows its grade so you can edit, delete or keep it. In a shared category, a code isn’t recorded if another TA already has it in a file with the same first 3 name slots.'],go:'help'},
+ {id:'send',w:'ابعت ابعته ارسل ارسال واتس واتساب ايميل بريد احفظ حفظ اكسل excel شير مشاركه send share whatsapp email mail save export',q:['إزاي أبعت الملف واتساب أو أحفظه Excel؟','How do I send the file or save it as Excel?'],a:['دوس «إرسال ملف» في الصفحة الرئيسية (أو زرار الإرسال في عرض البيانات): تقدر تحفظ الملف على الموبايل، أو تبعته واتساب أو إيميل، أو ترفعه على Drive. امتداد الملف (xlsx أو xls أو csv) بتختاره من الإعدادات.','Tap “Send file” on the home page (or the send button in Data preview): save the file on the phone, send it by WhatsApp or e-mail, or upload it to Drive. Pick the extension (xlsx, xls, csv) in Settings.'],go:'send'},
+ {id:'upload',w:'ارفع رفع السيرفر سيرفر الدكتور للدكتور تسليم سلم upload submit server',q:['إزاي أرفع الملف للسيرفر؟','How do I upload a file to the server?'],a:['افتح الملف في «عرض البيانات» ودوس «ارفع» فوق، واختار بياناتك (اسمك والسكشن). ولو عاوز ترفع كذا ملف، دوسة طويلة في التصفح وحددهم ودوس «ارفع». اسمك والسكاشن بتظبطهم من الإعدادات ← «بياناتي للرفع».','Open the file in “Data preview”, tap “Upload” at the top and pick your details (name and section). For several files, long-press in Browse, select them and tap “Upload”. Set your name and sections in Settings → “My upload details”.'],go:'preview'},
+ {id:'prof',w:'بياناتي اسمي اسم السكاشن السكشن سكشن مواعيد ميعاد profile name section sections times',q:['أظبط اسمي والسكاشن فين؟','Where do I set my name and sections?'],a:['من الإعدادات ← «بياناتي للرفع»: تكتب اسمك والسكاشن اللي معاك ومواعيدها، وبتختار منها وقت الرفع.','Settings → “My upload details”: your name, your sections and their times; you pick from them when uploading.'],go:'preSheet'},
+ {id:'browse',w:'تصفح غير اسم اسم الملف اغير اسم امسح ملف احذف ملف ملفاتي كل الملفات دور ابحث بحث rename delete file browse files search',q:['إزاي أغيّر اسم ملف أو أمسحه؟','How do I rename or delete a file?'],a:['من «تصفح الملفات»: تقدر تدوّر على أي ملف بالاسم، وتغيّر اسمه أو تمسحه من الزراير اللي جنبه.','In “Browse files” you can search files by name and rename or delete them with the buttons next to each one.'],go:'browse'},
+ {id:'sel',w:'حدد تحديد اكتر من ملف كذا ملف كله مره واحده دوسه طويله ضغطه طويله select multiple many long press',q:['إزاي أحدد أكتر من ملف؟','How do I select several files?'],a:['دوسة طويلة على أي ملف في التصفح، وبعدها دوس على الباقي. تحت هتلاقي: ارفع، ابعت، دمج، شيت مجمّع، نقل لتصنيف، أرشفة، ومسح.','Long-press any file in Browse, then tap the others. At the bottom you get: upload, send, merge, combined sheet, move to category, archive and delete.'],go:'browse'},
+ {id:'merge',w:'دمج ادمج ملفين ملف واحد اجمع merge join',q:['إزاي أدمج ملفين في ملف واحد؟','How do I merge two files?'],a:['في التصفح حدد الملفات بدوسة طويلة، ودوس «دمج». الأكواد بتتجمع في ملف واحد.','In Browse, long-press to select the files and tap “Merge”; their codes go into one file.'],go:'browse'},
+ {id:'comb',w:'شيت مجمع مجمّع تجميع جمع كل الدرجات مجموع اجمالي جدول تكليفات كلها combine combined sheet total table',q:['إزاي أعمل شيت فيه كل التكليفات والمجموع؟','How do I make one sheet with all assignments and the total?'],a:['حدد ملفات التكليفات في التصفح ودوس «شيت مجمّع»: بيطلع جدول فيه كل طالب، ودرجته في كل تكليف، والمجموع. تقدر ترتّبه وتغيّر اسمه وتحفظه أو تبعته Excel.','Select the assignment files in Browse and tap “Combined sheet”: a table with every student, their grade in each assignment and the total. You can sort it, rename it and save or send it as Excel.'],go:'browse'},
+ {id:'roster',w:'كشف الاسماء كشف اسماء الطلبه اسامي اسم الطالب الاسم جنب الرقم roster names list',q:['إزاي أخلي اسم الطالب يظهر جنب رقمه؟','How do I show student names next to numbers?'],a:['افتح شيت مجمّع، ودوس أيقونة الشخص فوق «كشف الأسماء»، وارفع ملف Excel فيه رقم كل طالب واسمه. أي ترتيب أعمدة ينفع، والتطبيق بيعرف عمود الرقم والاسم لوحده.','Open a combined sheet, tap the person icon (“Names list”) and load an Excel file with each student’s number and name. Any column order works.'],go:'browse'},
+ {id:'cat',w:'تصنيف تصنيفات قسم اقسام فولدر فولدرات مجلد تقسيم category categories folder tag shared مشترك',q:['إزاي أعمل تصنيفات للملفات؟','How do I make categories?'],a:['في «تصفح» أو «كمّل على ملف» فيه شريط التصنيفات فوق: + تعمل تصنيف جديد، ودوسة طويلة عليه تعدّله أو تخليه مشترك. ولو عاوز تنقل ملفات، حددها ودوس «نقل».','“Browse” and “Continue file” have a category bar: + makes a new category, a long press edits it or makes it shared. To move files, select them and tap “Move”.'],go:'browse'},
+ {id:'arch',w:'ارشيف ارشفه أرشفة ترم خلص قديمه اخبي archive old term hide',q:['إزاي أأرشف ملفات الترم اللي خلص؟','How do I archive last term’s files?'],a:['حدد الملفات في التصفح ودوس «أرشفة». بتختفي من القايمة وتفضل محفوظة، وتلاقيها من أيقونة الصندوق فوق في التصفح («الأرشيف»).','Select the files in Browse and tap “Archive”. They leave the list and stay saved; find them from the box icon at the top of Browse (“Archive”).'],go:'archives'},
+ {id:'find',w:'الكود موجود فين فين الكود دور على كود ابحث عن كود بحث بالكود طالب موجود في انهي ملف find where code search which file',q:['إزاي أعرف كود طالب موجود في أنهي ملف؟','How do I find which files have a code?'],a:['في «تصفح الملفات» دوس «امسح كود وشوف هو موجود فين» وامسح كود الطالب، وهيقولك هو في أنهي ملفات ودرجته في كل واحد.','In “Browse files” tap “Scan a code to see where it is” and scan the student’s code: you see every file that holds it and the grade in each.'],go:'findScan'},
+ {id:'imp',w:'استيراد استورد ملف من برا ملفات قديمه اكسل موجود import existing excel',q:['أقدر أدخّل ملف Excel عندي؟','Can I import an Excel file I have?'],a:['أيوه. في «تصفح الملفات» دوس أيقونة الاستيراد فوق واختار ملفات Excel أو CSV، وهتتحول لملفات رصد.','Yes. In “Browse files” tap the import icon at the top and pick Excel or CSV files; they become Rasd files.'],go:'browse'},
+ {id:'bk',w:'نسخه احتياطيه نسخ احتياطي باك اب درايف جوجل درايف استرجاع استرجع رجع البيانات ضاعت اتمسحت موبايل جديد backup drive restore lost new phone',q:['إزاي أعمل نسخة احتياطية على Drive؟','How do I back up to Google Drive?'],a:['دوس «النسخ الاحتياطي» في الصفحة الرئيسية: شغّل النسخ التلقائي على Google Drive وكل تعديل بيترفع لوحده، أو احفظ نسخة دلوقتي. ولو غيّرت الموبايل، من نفس المكان تسترجع بياناتك.','Tap “Backup” on the home page: turn on automatic Google Drive backup so every change uploads by itself, or back up now. On a new phone you restore from the same place.'],go:'bk'},
+ {id:'sh',w:'شيت مشترك المشترك ليفل ليفلات كل المعيدين ملف السيرفر shared sheet level',q:['إيه هو الشيت المشترك؟','What is the shared sheet?'],a:['لو مفعّل، فيه ملف واحد على السيرفر لكل ليفل، وكل المعيدين بيرصدوا فيه ويشوفوا نفس الدرجات، وتقدر تنزّله Excel. بيظهر كصف في الصفحة الرئيسية، والأدمن بس اللي يشغّله أو يقفله من الإعدادات.','When on, there is one server file per level that every TA scans into and sees, and it downloads as Excel. It shows as a row on the home page; only the admin turns it on or off in Settings.'],go:'shared'},
+ {id:'set',w:'الاعدادات اعدادات ضبط ظبط اظبط settings options',q:['فين الإعدادات؟','Where are the settings?'],a:['دوس «الإعدادات» في الصفحة الرئيسية. بقت أقسام: الشكل والخط، الرصد، الكاميرا والأكواد، الملفات واللغة، والمساعد. وأي تعديل بيتحفظ لوحده.','Tap “Settings” on the home page. It has sections: look and text, scanning, camera and codes, files and language, and the assistant. Every change saves by itself.'],go:'settings'},
+ {id:'look',w:'لون الوان اللون شكل الشكل ليلي دارك غامق فاتح ثيم مود dark light theme colour color mode',q:['إزاي أغيّر اللون أو أشغّل الوضع الليلي؟','How do I change colours or use dark mode?'],a:['من الإعدادات ← «الشكل والخط»: تختار لون التطبيق، والوضع (تلقائي أو فاتح أو غامق).','Settings → “Look and text”: pick the app colour and the mode (auto, light or dark).'],go:'set:look'},
+ {id:'fs',w:'الخط خط كبر اكبر صغر اصغر حجم الكلام الكلام صغير مش شايف عيني font text size bigger smaller small read',q:['إزاي أكبّر الخط؟','How do I make the text bigger?'],a:['من الإعدادات ← «الشكل والخط» ← «حجم الخط»: صغير أو عادي أو كبير أو أكبر، وبيتغيّر على طول في التطبيق كله.','Settings → “Look and text” → “Text size”: small, normal, large or larger; it changes the whole app at once.'],go:'set:look'},
+ {id:'mode',w:'نوع الرصد كميه الكميه سعر سيريال رقم سيريال ملاحظه ملاحظات الكميه الافتراضيه mode quantity amount price serial note default',q:['إزاي أغيّر نوع الرصد أو أضيف ملاحظة؟','How do I change the scanning type or add a note?'],a:['من الإعدادات ← «الرصد»: تختار نوع الرصد (كود بس، كود وكمية، كود وكمية وسعر، كود وسيريال)، وتشغّل خانة الملاحظة، وتحدد الرقم اللي بيظهر في خانة الكمية.','Settings → “Scanning”: pick the type (code only, code and amount, code, amount and price, code and serial), turn on the note box and set the default amount.'],go:'set:scan'},
+ {id:'cheer',w:'نجوم احتفال صوت 10 تسعه عشره زعلان حزن cheer stars celebration sad',q:['إزاي أقفل النجوم والاحتفال بالدرجات؟','How do I turn off the grade celebration?'],a:['من الإعدادات ← «الرصد» ← «الاحتفال بالدرجات»: قفله لو مش عاوز نجوم وصوت للـ 10 و9 و8.','Settings → “Scanning” → grade celebration: turn it off if you don’t want stars and sounds for 10, 9 and 8.'],go:'set:scan'},
+ {id:'cam',w:'انواع الاكواد نوع الكود كيو ار qr صوت الصوت اهتزاز هزاز وقت بين كل مسح سرعه بطئ تاخير delay sound vibration formats code types speed',q:['إزاي أغيّر الصوت أو الوقت بين كل مسح؟','How do I change the sound or time between scans?'],a:['من الإعدادات ← «الكاميرا والأكواد»: تختار أنواع الأكواد اللي يقراها، والثواني بين كل مسح والتاني، والصوت والاهتزاز.','Settings → “Camera and codes”: choose which code types are read, the seconds between scans, and sound and vibration.'],go:'set:cam'},
+ {id:'bat',w:'بطاريه البطاريه توفير الكاميرا بتقفل بتهدى سخن تسخين battery eco sleep saver hot',q:['الكاميرا بتقفل لوحدها، ليه؟','Why does the camera turn off by itself?'],a:['ده توفير البطارية: لو الموبايل ثابت الكاميرا بتهدى، ولو سايبه خالص بتقفل وترجع أول ما تمسكه. تقدر تقفل الاتنين أو تغيّر الوقت من الإعدادات ← «الكاميرا والأكواد».','That’s battery saving: when the phone is still the camera slows down, and when you leave it, it turns off and comes back when you pick the phone up. Change both in Settings → “Camera and codes”.'],go:'set:cam'},
+ {id:'lang',w:'لغه اللغه انجليزي انجلش عربي english arabic language',q:['إزاي أغيّر اللغة؟','How do I change the language?'],a:['دوس زرار «EN» أو «ع» تحت في الصفحة الرئيسية، أو من الإعدادات ← «الملفات واللغة».','Tap the “EN” / “ع” button at the bottom of the home page, or Settings → “Files and language”.'],go:'set:files'},
+ {id:'ext',w:'امتداد xls xlsx csv نوع الملف اكسل قديم extension file type',q:['إزاي أغيّر امتداد الملف؟','How do I change the file extension?'],a:['من الإعدادات ← «الملفات واللغة» ← «امتداد الملف»: xlsx أو xls أو csv.','Settings → “Files and language” → file extension: xlsx, xls or csv.'],go:'set:files'},
+ {id:'tpl',w:'قالب اسم الملف خانات الخانات خانه زياده template name slots',q:['إزاي أعدّل خانات اسم الملف؟','How do I change the file name slots?'],a:['الأدمن بس اللي يعدّل قالب اسم الملف، من الإعدادات ← «قالب اسم الملف»: يعدّل اختيارات الخانات الأساسية ويضيف خانات زيادة.','Only the admin edits the file name template, in Settings → “File name template”: change the main slot choices and add extra slots.'],go:'tplEd'},
+ {id:'users',w:'مستخدمين المستخدمين ايميلات ايميل دخول طلب دخول طلبات صلاحيه اضيف معيد users access request email allow',q:['إزاي أضيف معيد يقدر يدخل؟','How do I let a TA sign in?'],a:['الأدمن بس: من الإعدادات ← «المستخدمين» تضيف أو تشيل الإيميلات اللي تقدر تدخل، وتوافق على طلبات الدخول الجديدة.','Admin only: Settings → “Users” adds or removes the e-mails that can sign in and approves new access requests.'],go:'goUsers'},
+ {id:'upd',w:'تحديث حدث اخر اصدار نسخه جديده update version latest new',q:['إزاي أتأكد إني على آخر إصدار؟','How do I check for updates?'],a:['التطبيق بيقولك لوحده لما يكون فيه تحديث. وتقدر تتأكد بنفسك من صفحة «المساعدة» تحت: «دوّر على تحديث».','The app tells you when there is an update. You can also check yourself at the bottom of the “Help” page.'],go:'help'},
+ {id:'share',w:'شارك التطبيق ابعت التطبيق لزميلي زميلي حمل نزل التطبيق share app download colleague',q:['إزاي أبعت التطبيق لزميلي؟','How do I share the app with a colleague?'],a:['دوس «شارك التطبيق» تحت في الصفحة الرئيسية، وهيتبعت لينك تحميل رصد.','Tap “Share app” at the bottom of the home page to send Rasd’s download link.'],go:'shareApp'},
+ {id:'acc',w:'خروج اطلع سجل خروج حساب تاني غير الحساب logout sign out account',q:['إزاي أخرج من الحساب؟','How do I sign out?'],a:['من الإعدادات تحت «الحساب» ← «تسجيل الخروج».','Settings, under “Account” → sign out.'],go:'settings'},
+ {id:'tour',w:'جوله الجوله شرح سريع البدايه اتعلم ابدا منين tour intro guide learn',q:['ورّيني الجولة السريعة','Show me the quick tour'],a:['حاضر، هفتحلك الجولة السريعة تاني.','Sure, opening the quick tour again.'],go:'tour'},
+ {id:'key',w:'مفتاح جيميناي جيمناي gemini ذكي ذكاء اصطناعي key api ai',q:['إزاي أشغّل Gemini في المساعد؟','How do I turn on Gemini in the assistant?'],a:['من الإعدادات ← «المساعد الذكي»: اعمل مفتاح مجاني من Google AI Studio والصقه هناك. المفتاح بيفضل على موبايلك بس، ومن غيره المساعد شغّال برضه من شرح التطبيق.','Settings → “Smart assistant”: make a free key in Google AI Studio and paste it there. The key stays on your phone; without it the assistant still works from the app’s help.'],go:'set:ai'}
+];
+const AI_STOP=new Set('ازاي ازاى اعمل ايه اية عايز عاوز عاوزه عايزه ممكن في فى من على عن انا انت يعني ده دي دا لو هو هي ازي كيف ليه لي اللي الي ايش طيب بس هل اقدر يا باشا معلش لما بعد قبل مع كده عشان علشان the a an to do i how can what is my of in on it for me where why does'.split(' '));
+function aiNorm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function aiToks(s){const out=[];for(const w of aiNorm(s).split(' ')){if(!w||AI_STOP.has(w))continue;out.push(w);
+  let x=w;for(const p of ['وال','بال','فال','كال','لل','ال'])if(x.startsWith(p)&&x.length-p.length>=2){x=x.slice(p.length);break}if(x!==w&&!AI_STOP.has(x))out.push(x);
+  if(/^[وفب]/.test(w)&&w.length>3)out.push(w.slice(1))}return [...new Set(out)]}
+var aiIdx=null;
+function aiIndex(){if(!aiIdx)aiIdx=AIKB.map(e=>({e,w:new Set(aiToks(e.w+' '+e.q[0]+' '+e.q[1]))}));return aiIdx}
+function aiMatch(text){const q=aiToks(text);if(!q.length)return [];
+  return aiIndex().map(({e,w})=>{let s=0;for(const tk of q){if(w.has(tk)){s+=tk.length>2?3:1.5;continue}if(tk.length>=3){for(const k of w)if(k.length>=3&&(k.startsWith(tk)||tk.startsWith(k))){s+=1.5;break}}}return {e,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s)}
+const aiLi=()=>L()==='en'?1:0;
+var aiMsgs=[],aiBusy=false;
+function aiOpenNow(){return !!($('#aiP')&&$('#aiP').classList.contains('on'))}
+function aiGoOk(k){if(k==='shared')return shOn();if(k==='tplEd'||k==='goUsers')return isAdm();if(k==='preview'||k==='scanGo')return !!LF()||!!D.files.length;return !!k}
+function aiGo(k){aiClose();if(scanning&&k!=='scanGo')stopScan();if($('#veil').classList.contains('on'))closeSheet();
+  if(k.startsWith('set:')){setSec=k.slice(4);view='settings';draft=null;render();return scrollTo(0,0)}
+  switch(k){case 'newFile':go('home');return newFile();case 'scanGo':if(LF()){cur=D.last;view='preview';render();return startScan()}go('home');return newFile();
+    case 'findScan':go('browse');return startScan(true);case 'preview':if(!LF())return go('cont');return go('preview');
+    case 'bk':return bkSheet();case 'preSheet':return profSheet();case 'tplEd':go('settings');return tplSheet();case 'goUsers':uList=null;rList=null;vList=null;return go('users');
+    case 'shareApp':{const b=document.createElement('button');b.dataset.act='shareApp';b.hidden=true;document.body.appendChild(b);b.click();b.remove();return}
+    case 'tour':go('home');return tourShow(0);
+    default:if(['cont','browse','archives','help','settings','shared'].includes(k)){if(k==='settings')setSec=null;return go(k)}}}
+function aiBubble(m){const li=aiLi();if(m.r==='u')return `<div class="aim u"><div class="aib u" dir="auto">${esc(m.t)}</div></div>`;
+  return `<div class="aim a">${aiAv('sm')}<div class="aib a" dir="auto">${esc(m.t).replace(/\n/g,'<br>')}${m.note?`<small class="ainote">${esc(m.note)}</small>`:''}${m.go&&aiGoOk(m.go)?`<button type="button" class="aigo" data-ai="go" data-k="${esc(m.go)}">${t('aiGoB')} ${ic('chev','style="width:18px;height:18px"')}</button>`:''}${m.sug&&m.sug.length?`<div class="aisug in">${m.sug.map(id=>{const e=AIKB.find(x=>x.id===id);return e?`<button type="button" data-ai="q" data-id="${e.id}">${esc(e.q[li])}</button>`:''}).join('')}</div>`:''}</div></div>`}
+const AI_START=['new','scan','send','bk','comb','fs'];
+function aiLogHTML(){const li=aiLi();if(!aiMsgs.length)return `<div class="aiwel">${aiAv('lg')}<b>${t('aiHi')}</b><p>${t('aiHiSub')}</p><div class="aisug">${AI_START.map(id=>{const e=AIKB.find(x=>x.id===id);return `<button type="button" data-ai="q" data-id="${e.id}">${esc(e.q[li])}</button>`}).join('')}</div></div>`;
+  return aiMsgs.map(aiBubble).join('')+(aiBusy?`<div class="aim a">${aiAv('sm')}<div class="aib a aidots"><i></i><i></i><i></i></div></div>`:'')}
+function aiDraw(scroll){const p=$('#aiP');if(!p)return;const lg=p.querySelector('.ailog');lg.innerHTML=aiLogHTML();p.querySelector('.aihd small').textContent=aiKey()?t('aiSubOn'):t('aiSubOff');p.querySelector('[data-ai="new"]').hidden=!aiMsgs.length;if(scroll!==false)requestAnimationFrame(()=>{lg.scrollTop=lg.scrollHeight})}
+function aiOpen(){if(scanning)stopScan();if($('#veil').classList.contains('on'))closeSheet();undoHide();let p=$('#aiP');
+  if(!p){p=document.createElement('div');p.id='aiP';p.className='aip';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');document.body.appendChild(p)}
+  p.innerHTML=`<div class="aipc"><div class="aihd">${aiAv('')}<div class="g"><b>${t('aiT')}</b><small></small></div><button type="button" class="ib" data-ai="new" aria-label="${t('aiNew')}" title="${t('aiNew')}">${ic('restore')}</button><button type="button" class="ib" data-ai="close" aria-label="${t('cancel')}">${ic('x')}</button></div>
+  <div class="ailog"></div><form class="aiin" autocomplete="off"><input class="f" id="aiQ" dir="auto" maxlength="400" placeholder="${t('aiPh')}" enterkeyhint="send"><button type="submit" class="btn pri" aria-label="${t('aiSend')}">${ic('send')}</button></form></div>`;
+  p.querySelector('form').onsubmit=e=>{e.preventDefault();const i=$('#aiQ'),v=i.value.trim();if(!v||aiBusy)return;i.value='';aiAsk(v)};
+  p.onclick=e=>{if(e.target===p)aiClose()};p.classList.add('on');aiDraw()}
+function aiClose(){const p=$('#aiP');if(p)p.classList.remove('on');try{document.activeElement&&document.activeElement.blur()}catch(e){}}
+function aiAnswerLocal(text,why){const li=aiLi(),m=aiMatch(text),top=m[0];
+  if(top&&top.s>=3){const rel=m.slice(1,4).filter(x=>x.s>=3).map(x=>x.e.id);return {r:'a',t:top.e.a[li],go:top.e.go,sug:rel,note:why||''}}
+  return {r:'a',t:t('aiNo'),sug:(m.length?m.slice(0,3).map(x=>x.e.id):[]).concat(AI_START).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),note:why||''}}
+function aiHelpText(){const li=aiLi();return AIKB.map(e=>`[${e.id}] ${e.q[li]}\n${e.a[li]}`).join('\n\n')}
+async function aiGemini(text){const key=aiKey();if(!key)throw new Error('nokey');
+  const ids=AIKB.map(e=>e.id).filter(aiGoOk).join(', ');
+  const sys=(L()==='en'?'You are the “Rasd assistant” inside the Rasd app (TAs record students’ grades by scanning barcodes). Answer in short plain English, no Markdown, no asterisks, at most about 70 words.':'إنت «مساعد رصد» جوه تطبيق رصد (المعيدين بيرصدوا بيه درجات الطلبة بمسح الباركود). رد بالعامية المصرية، باختصار وبوضوح، من غير Markdown ولا نجوم، وفي حدود 70 كلمة.')+
+   '\nOnly explain how to use the Rasd app, using ONLY the help below. If the question is not about using Rasd, reply exactly: OFF. If the help does not cover it, say you are not sure and suggest the closest feature. Never invent buttons or features.'+
+   '\nAt the very end, on its own line, you may add GO:<id> with the id of the one help topic the user should open, chosen from: '+ids+'.\n\nHELP:\n'+aiHelpText();
+  const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text}]}],generationConfig:{temperature:.3,maxOutputTokens:600}};let last='model';
+  for(const mdl of AI_MODELS){let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(e){throw new Error('net')}
+    if(r.status===404){last='model';continue}
+    const j=await r.json().catch(()=>({})),er=j.error||{},msg=String(er.message||'')+' '+JSON.stringify(er.details||'');
+    if(!r.ok){if(r.status===429)throw new Error('quota');if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(msg)))throw new Error('key');last='busy';continue}
+    const out=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(!out){last='empty';continue}
+    let go=null;const tx=out.replace(/\n?\s*GO:\s*([a-z]+)\s*$/i,(_,g)=>{go=g;return ''}).replace(/\*\*?/g,'').trim();
+    if(/^OFF\.?$/i.test(tx))return {r:'a',t:t('aiOff'),sug:AI_START.slice(0,3)};const e=go&&AIKB.find(x=>x.id===go);return {r:'a',t:tx||t('aiNo'),go:e?e.go:null}}
+  throw new Error(last)}
+async function aiAsk(text,id){if(aiBusy)return;aiMsgs.push({r:'u',t:text});
+  if(id){const e=AIKB.find(x=>x.id===id);if(e){aiMsgs.push({r:'a',t:e.a[aiLi()],go:e.go,local:1});aiDraw();if(e.go==='tour')setTimeout(()=>aiGo('tour'),700);return}}
+  const m=aiMatch(text),strong=m[0]&&m[0].s>=4.5&&(!m[1]||m[0].s-m[1].s>=1.5);
+  if(!aiKey()||strong||navigator.onLine===false){const a=aiAnswerLocal(text);a.local=1;aiMsgs.push(a);aiDraw();if(a.go==='tour'&&strong)setTimeout(()=>aiGo('tour'),900);return}
+  aiBusy=true;aiDraw();let a;try{a=await aiGemini(text)}catch(err){a=aiAnswerLocal(text,t('aiFb'));a.local=1}
+  aiBusy=false;aiMsgs.push(a);aiDraw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;const k=b.dataset.ai;
+  if(k==='open')return aiOpen();if(k==='close')return aiClose();if(k==='new'){aiMsgs=[];return aiDraw()}
+  if(k==='q'){const en=AIKB.find(x=>x.id===b.dataset.id);if(en)aiAsk(en.q[aiLi()],en.id);return}
+  if(k==='go')return aiGo(b.dataset.k);
+  if(k==='keyDel'){try{localStorage.removeItem(AIK)}catch(x){}toast(t('aiKeyGone'),'ok');return render()}
+  if(k==='keySave')return aiKeySave(b)});
+async function aiKeySave(b){const i=$('#aiKIn'),v=(i&&i.value||'').replace(/\s+/g,'');const er=$('#aiKErr');if(er)er.classList.add('hide');if(!v)return i&&i.focus();
+  b.disabled=true;let ok=null;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':v}});ok=r.ok?true:(r.status===400||r.status===401||r.status===403)?false:null}catch(x){ok=null}
+  b.disabled=false;if(ok===false){if(er){er.textContent=t('aiKeyBad');er.classList.remove('hide')}return}
+  try{localStorage.setItem(AIK,v)}catch(x){}toast(ok?t('aiKeyOk'):t('aiKeyNet'),ok?'ok':'');render()}
+
+/* ---------- home-screen shortcuts (long-press the app icon) ---------- */
+var scPend=null;
+window.__shortcut=k=>{if(!/^(new|cont|find|ask)$/.test(String(k)))return;scPend=k;scRun()};
+function scRun(){if(!scPend||!appOn||$('#gate'))return;const k=scPend;scPend=null;tourClose();
+  if(scanning)stopScan();if($('#veil').classList.contains('on'))closeSheet();aiClose();
+  if(k==='new'){go('home');return newFile()}if(k==='cont'){if(LF()){cur=D.last;view='preview';render();return startScan()}return go('cont')}
+  if(k==='find'){go('browse');return startScan(true)}if(k==='ask'){go('home');return aiOpen()}}
+function appStarted(){setTimeout(()=>{try{const k=window.RasdNative&&RasdNative.takeShortcut&&RasdNative.takeShortcut();if(k)scPend=k}catch(e){}if(scPend){LS.set('rasd_tour',1);return scRun()}tourMaybe()},700)}
+
+/* ---------- back button and the browser's back go to the assistant / tour first ---------- */
+{const b0=window.__back;window.__back=()=>{if(tourOpen()){tourClose();return true}if(aiOpenNow()){aiClose();return true}if(view==='settings'&&setSec&&!$('#veil').classList.contains('on')){setCommit();setSec=null;render();scrollTo(0,0);return true}return b0()}}
+window.addEventListener('popstate',e=>{if(tourOpen()||aiOpenNow()||(view==='settings'&&setSec&&!$('#veil').classList.contains('on'))){e.stopImmediatePropagation();window.__back();try{history.pushState(null,'')}catch(x){}}},true);
+applyFs();
+/* help: every part of the app, the assistant and the tour on top */
+function help(){
+  const H=[['add','addFile','h_add'],['cont','contFile','h_cont'],['prev','preview','h_prev'],['browse','browse','h_browse'],['send','send','h_send'],['set','settings','h_set']];
+  const rIc=(k,g)=>`<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="url(#${g})"/><svg x="13" y="13" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg></svg>`;
+  const X=[['tag','gViolet','hCatT','h_cat',1],['checks','gBlue','hSelT','h_sel',1],['grid','gGreen','hCombT','h_comb',1],['search','gTeal','hFindT','h_find',1],['upl','gBlue','upT','h_up',1],['box','gSlate','arT','h_arch',1],['cloud','gViolet','bk','h_bk',1],['users','gTeal','shT','h_shT',shOn()],['warn','gAmber','dupH','h_dup',1]];
+  return bar(t('help'),`<button class="ib" data-ai="open" aria-label="${t('aiT')}">${ic('spark')}</button>`)+`<main class="wrap help"><div class="hask"><button type="button" class="hab" data-ai="open">${aiAv('')}<span class="g"><b>${t('aiT')}</b><small>${t('hAsk')}</small></span>${ic('chev','style="width:24px;height:24px"')}</button><button type="button" class="btn htour" data-tour="again">${ic('play')} ${t('tourAgain')}</button></div>
+  ${H.map(([k,a,b])=>`<div class="it">${ART[k]}<div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join('')}${X.filter(x=>x[4]).map(([k,g,a,b])=>`<div class="it">${rIc(k,g)}<div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join('')}${window.RasdNative&&RasdNative.version?`<div style="padding:18px 16px 40px;text-align:center"><div class="meta">${t('ver',{v:esc(RasdNative.version())})}</div><button class="btn" style="margin-top:10px" data-act="chkUpd">${t('chkUpd')}</button></div>`:''}<div class="pwr" dir="ltr" style="padding-top:20px">Rasd · Powered by <b>Mahmoud Nassar</b></div></main>`;
+}
+
 }
 </script>
 </body>

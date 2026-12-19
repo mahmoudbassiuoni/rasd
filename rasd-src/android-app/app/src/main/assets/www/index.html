@@ -514,6 +514,44 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .hab{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#7c5cff 14%,var(--card)),color-mix(in srgb,#0f9488 12%,var(--card)));border:1px solid var(--line);text-align:start;color:var(--txt)}
 .hab .g{flex:1;min-width:0}.hab b{display:block;color:var(--ink);font-size:17px}.hab small{color:var(--mute);font-size:13.5px}
 .htour{min-height:46px;font-size:15px}
+/* 1.5.4 assistant (like Daftari's): bubbles reply left / you right, streaming, chats, attachments */
+.aigrab{display:flex;justify-content:center;padding:7px 0 0;flex:none}.aigrab i{width:40px;height:4px;border-radius:4px;background:var(--line)}
+.aihd{touch-action:none}.aihd .ib{flex:none}
+.aim{direction:ltr}.aim.a{justify-content:flex-start;align-items:flex-start}.aim.u{justify-content:flex-end}
+[dir=rtl] .aib,[dir=rtl] .aiwrap{direction:rtl}
+.aib.u{border-end-end-radius:20px;border-end-start-radius:20px;border-bottom-right-radius:6px}.aib.a{border-end-start-radius:20px;border-end-end-radius:20px;border-bottom-left-radius:6px}
+.aiwrap{max-width:86%;min-width:0;display:flex;flex-direction:column;gap:4px}.aiwrap .aib{max-width:100%}
+.aimd p{margin:0 0 6px}.aimd p:last-child{margin-bottom:0}.aimd ul,.aimd ol{margin:4px 0 6px;padding-inline-start:20px}.aimd li{margin:2px 0}.aimd h4{margin:8px 0 4px;font-size:15.5px;color:var(--ink)}.aimd code{font-family:"IBM Plex Mono",monospace;background:var(--bg);border-radius:6px;padding:1px 5px;font-size:13.5px}.aimd b{color:var(--ink)}
+.aitw{overflow-x:auto;margin:6px 0}.aitw table{border-collapse:collapse;font-size:13.5px;min-width:100%}.aitw th,.aitw td{border:1px solid var(--line);padding:5px 8px;text-align:start;white-space:nowrap}.aitw th{background:var(--acc2)}
+.aitools{display:flex;align-items:center;gap:2px;padding:0 4px}.aims{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:12px;margin-inline-end:6px}.aims .i{width:13px;height:13px}
+.aitb{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--mute)}.aitb .i{width:17px;height:17px}.aitb:active{background:var(--acc2)}
+.aierr{border-color:color-mix(in srgb,var(--red,#e63946) 40%,var(--line))}.aierr small{display:block;color:var(--mute);font-size:11.5px;margin-top:4px;word-break:break-all}
+.aithink{display:flex;align-items:center;gap:10px;padding:10px 14px}.aithink small{display:block;color:var(--mute);font-size:12px}
+.aiorb{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7c5cff,#2f6bff 60%,#0f9488);animation:aiOrb 1.6s ease-in-out infinite}.aiorb .i{width:15px;height:15px;fill:#fff;stroke:#fff}
+@keyframes aiOrb{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+.aishim{font-size:14.5px;color:var(--ink);font-weight:700}
+.aicaret{display:inline-block;width:7px;height:15px;margin-inline-start:2px;vertical-align:-2px;background:var(--acc);border-radius:2px;animation:aiCar .9s steps(2) infinite}@keyframes aiCar{50%{opacity:0}}
+.aiatts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.aiatts img{width:96px;height:96px;object-fit:cover;border-radius:14px;display:block}
+.aifile{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:7px 10px;border-radius:12px;background:#ffffff26;font-size:13px}.aifile .i{width:18px;height:18px;flex:none}.aifile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aipend{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;background:var(--card);flex:none;direction:ltr}
+.aipc2{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:78px}.aipc2 img,.aipi{width:66px;height:66px;border-radius:16px;object-fit:cover;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--acc)}.aipi .i{width:28px;height:28px}
+.aipn{max-width:78px;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aipc2 button{position:absolute;top:-4px;right:2px;width:22px;height:22px;border-radius:50%;background:#0b1020cc;color:#fff;font:700 15px/22px Outfit,sans-serif;text-align:center}
+.aimenu{position:absolute;left:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;min-width:220px;padding:6px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -16px #000a;animation:pop .14s ease-out}
+.aimenu button{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:var(--ink);font-size:14.5px;text-align:start}.aimenu button:active{background:var(--acc2)}.aimenu .i{width:20px;height:20px;color:var(--acc)}
+.aipc{position:relative}
+.aiin{direction:ltr}.aiplus{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--acc)}.aiplus .i{width:22px;height:22px}
+#aiSend.aistop{background:#e63946}.aimenu[hidden],.aipend[hidden]{display:none}
+.aip.hist .aiin,.aip.hist .aipend{display:none}
+.aihl{display:flex;flex-direction:column;gap:6px}.aici{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 0;border-radius:14px;background:var(--card);border:1px solid var(--line)}.aici.on{border-color:var(--acc)}
+.aicio{flex:1;min-width:0;text-align:start;padding:8px 12px}.aicio b{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aicio small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.ailivedot{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:none;animation:aiOrb 1.2s infinite}
+.aisure{width:auto;padding:0 10px;color:#e63946;font-weight:700;font-size:13.5px}
+#aiRenF{padding:6px}#aiRenF .f{flex:1;height:42px}#aiRenF .btn{flex:none;min-height:42px}
+.aihf{display:flex;justify-content:center;padding:14px 0 6px}
+.aihome.has .aiav::before{content:"";position:absolute;top:-1px;inset-inline-end:-1px;width:12px;height:12px;border-radius:50%;background:#e63946;border:2px solid var(--card)}
+.aihome.busy .aiav::after{animation-duration:1.1s}
+@media(prefers-reduced-motion:reduce){.aiorb,.aicaret,.ailivedot{animation:none}}
 @media(prefers-reduced-motion:reduce){.aihome .aiav::after,.aidots i{animation:none}.aipc,.tc,.tour{animation:none}}
 </style>
 </head>
@@ -2489,7 +2527,25 @@ function aiIndex(){if(!aiIdx)aiIdx=AIKB.map(e=>({e,w:new Set(aiToks(e.w+' '+e.q[
 function aiMatch(text){const q=aiToks(text);if(!q.length)return [];
   return aiIndex().map(({e,w})=>{let s=0;for(const tk of q){if(w.has(tk)){s+=tk.length>2?3:1.5;continue}if(tk.length>=3){for(const k of w)if(k.length>=3&&(k.startsWith(tk)||tk.startsWith(k))){s+=1.5;break}}}return {e,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s)}
 const aiLi=()=>L()==='en'?1:0;
-var aiMsgs=[],aiBusy=false;
+/* ---------- Rasd assistant (1.5.4): built like Daftari's assistant. Instant answers from the app's own help (offline),
+   and with the user's own Gemini key (kept on this phone only): streaming replies with stop, Markdown, several chats,
+   copy / answer again / retry / follow-up questions, auto-retry and a fallback model when Google is busy, and attachments.
+   Only the help text, the user's own question and the files the user attaches go to Google — never student codes or grades
+   from the app. ---------- */
+Object.assign(T.ar,{aiHist:'المحادثات',aiHistSub:'محفوظة على الموبايل ده',aiChatN:'محادثة جديدة',aiNoChats:'لسه مفيش محادثات. ابدأ واحدة جديدة.',aiMsgsN:'{n} رسالة',aiNowR:'بيرد دلوقتي…',aiRen:'غيّر الاسم',aiDelQ:'امسح؟',aiKeyB:'مفتاح Gemini',aiThink:'بيفكّر…',aiLong:'بياخد وقت أطول من العادي، لسه شغّال…',aiBusyR:'سيرفر جوجل مشغول، بحاول تاني…',aiOtherM:'بجرّب موديل تاني…',aiSec:'{s} ث',aiCopied:'اتنسخ',aiCopyNo:'مقدرتش أنسخ',aiCopyB:'نسخ',aiRegen:'رد تاني',aiRetry:'حاول تاني',aiStop:'وقّف',aiStopped:'وقفت الرد',aiReplied:'مساعد رصد رد عليك',aiAtt:'إرفاق',aiCamB:'الكاميرا',aiGalB:'الصور',aiFileB:'ملف (PDF، Excel، Word، نص، صوت)',aiBig:'الملف ده كبير (أقصى حاجة 8 ميجا)',aiType:'نوع الملف ده مش مدعوم',aiMaxAtt:'أقصى حاجة 6 مرفقات',aiReadErr:'مقدرتش أقرا الملف',aiNeedKey:'المرفقات محتاجة مفتاح Gemini. حطه من الإعدادات ← المساعد.',aiInstant:'من شرح رصد · فوري',aiEmpty:'المساعد مردّش المرة دي. جرّب تاني أو اسأل بطريقة تانية.',aiE_net:'مفيش نت دلوقتي، أو جوجل مش بيرد. جرّب تاني لما النت يرجع.',aiE_key:'جوجل رفضت المفتاح. حط مفتاح جديد من الإعدادات ← المساعد.',aiE_quota:'شكلك وصلت للحد المجاني بتاع جوجل للنهارده أو للدقيقة دي. استنى شوية وجرّب تاني.',aiE_busy:'سيرفر جوجل مشغول جدًا دلوقتي، حاولت كذا مرة وبكذا موديل. جرّب كمان دقيقة.',aiE_model:'مقدرتش ألاقي موديل Gemini شغّال بالمفتاح ده.',aiE_region:'جوجل بتقول إن Gemini مش متاح من مكانك دلوقتي.',aiE_http:'حصلت مشكلة وأنا بكلم جوجل.',aiAttQ:'اقرا المرفق ده',aiSwipe:'اسحب لتحت عشان تقفل'});
+Object.assign(T.en,{aiHist:'Chats',aiHistSub:'Saved on this phone',aiChatN:'New chat',aiNoChats:'No chats yet. Start a new one.',aiMsgsN:'{n} messages',aiNowR:'Replying now…',aiRen:'Rename',aiDelQ:'Delete?',aiKeyB:'Gemini key',aiThink:'Thinking…',aiLong:'Taking longer than usual, still working…',aiBusyR:'Google’s server is busy, trying again…',aiOtherM:'Trying another model…',aiSec:'{s} s',aiCopied:'Copied',aiCopyNo:'Couldn’t copy',aiCopyB:'Copy',aiRegen:'Answer again',aiRetry:'Try again',aiStop:'Stop',aiStopped:'Stopped',aiReplied:'The Rasd assistant replied',aiAtt:'Attach',aiCamB:'Camera',aiGalB:'Photos',aiFileB:'File (PDF, Excel, Word, text, audio)',aiBig:'That file is too big (8 MB at most)',aiType:'That file type isn’t supported',aiMaxAtt:'6 attachments at most',aiReadErr:'Couldn’t read the file',aiNeedKey:'Attachments need a Gemini key. Add it in Settings → Assistant.',aiInstant:'From Rasd’s help · instant',aiEmpty:'The assistant didn’t reply this time. Try again or ask another way.',aiE_net:'No internet right now, or Google isn’t answering. Try again when you’re back online.',aiE_key:'Google rejected the key. Add a new one in Settings → Assistant.',aiE_quota:'You seem to have reached Google’s free limit for today or this minute. Wait a bit and try again.',aiE_busy:'Google’s server is very busy; I tried several times and models. Try again in a minute.',aiE_model:'Couldn’t find a working Gemini model for this key.',aiE_region:'Google says Gemini isn’t available where you are right now.',aiE_http:'Something went wrong talking to Google.',aiAttQ:'Read this attachment',aiSwipe:'Swipe down to close'});
+Object.assign(P,{hist:'<path d="M4 6h16M4 12h16M4 18h10"/>',newc:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/>',retry:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',clip:'<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5.5-5.5L5 20"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h7M8.5 12h4"/>'});
+const AI_START=['new','scan','send','bk','comb','fs'];
+const aiTitle=m=>{const u=(m||[]).find(x=>x.r==='u');return u?String(u.t||(u.att&&u.att[0]&&u.att[0].n)||'').replace(/\s+/g,' ').slice(0,42)||t('aiChatN'):t('aiChatN')};
+var aiChats=(()=>{const c=LS.get('rasd_aichats');return Array.isArray(c)?c.filter(x=>x&&x.id&&Array.isArray(x.m)):[]})();
+var aiCur=(()=>{const c=LS.get('rasd_aicur');return aiChats.some(x=>x.id===c)?c:(aiChats[0]?aiChats[0].id:'')})();
+var aiMsgs=(aiChats.find(x=>x.id===aiCur)||{m:[]}).m,aiJobs={},aiPend=[],aiUnread=false,aiTick=null,aiHistOn=false,aiRenId=null,aiDelId=null;
+const aiJob=()=>aiJobs[aiCur]||null;
+function aiEnsure(){let c=aiChats.find(x=>x.id===aiCur);if(!c){c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'',at:Date.now(),m:aiMsgs};aiChats.unshift(c);aiCur=c.id}return c}
+function aiStore(){const strip=c=>({...c,m:c.m.map(m=>m.att?{...m,att:m.att.map(a=>({n:a.n,mime:a.mime,th:a.th,k:a.k}))}:m)});try{LS.set('rasd_aichats',aiChats.slice(0,40).map(strip))}catch(e){}LS.set('rasd_aicur',aiCur)}
+function aiSave(chat){const c=chat||(aiMsgs.length?aiEnsure():null);if(c){if(c.m.length>80)c.m.splice(0,c.m.length-80);if(!c.named)c.t=aiTitle(c.m);c.at=Date.now();aiChats.sort((a,b)=>b.at-a.at)}aiChats=aiChats.slice(0,40);aiStore()}
+const aiNewChat=()=>{aiCur='';aiMsgs=[];aiPend=[];LS.set('rasd_aicur','')};
+const aiOpenChat=id=>{const c=aiChats.find(x=>x.id===id);if(!c)return;aiCur=id;aiMsgs=c.m;aiPend=[];LS.set('rasd_aicur',id)};
 function aiOpenNow(){return !!($('#aiP')&&$('#aiP').classList.contains('on'))}
 function aiGoOk(k){if(k==='shared')return shOn();if(k==='tplEd'||k==='goUsers')return isAdm();if(k==='preview'||k==='scanGo')return !!LF()||!!D.files.length;return !!k}
 function aiGo(k){aiClose();if(scanning&&k!=='scanGo')stopScan();if($('#veil').classList.contains('on'))closeSheet();
@@ -2500,53 +2556,180 @@ function aiGo(k){aiClose();if(scanning&&k!=='scanGo')stopScan();if($('#veil').cl
     case 'shareApp':{const b=document.createElement('button');b.dataset.act='shareApp';b.hidden=true;document.body.appendChild(b);b.click();b.remove();return}
     case 'tour':go('home');return tourShow(0);
     default:if(['cont','browse','archives','help','settings','shared'].includes(k)){if(k==='settings')setSec=null;return go(k)}}}
-function aiBubble(m){const li=aiLi();if(m.r==='u')return `<div class="aim u"><div class="aib u" dir="auto">${esc(m.t)}</div></div>`;
-  return `<div class="aim a">${aiAv('sm')}<div class="aib a" dir="auto">${esc(m.t).replace(/\n/g,'<br>')}${m.note?`<small class="ainote">${esc(m.note)}</small>`:''}${m.go&&aiGoOk(m.go)?`<button type="button" class="aigo" data-ai="go" data-k="${esc(m.go)}">${t('aiGoB')} ${ic('chev','style="width:18px;height:18px"')}</button>`:''}${m.sug&&m.sug.length?`<div class="aisug in">${m.sug.map(id=>{const e=AIKB.find(x=>x.id===id);return e?`<button type="button" data-ai="q" data-id="${e.id}">${esc(e.q[li])}</button>`:''}).join('')}</div>`:''}</div></div>`}
-const AI_START=['new','scan','send','bk','comb','fs'];
-function aiLogHTML(){const li=aiLi();if(!aiMsgs.length)return `<div class="aiwel">${aiAv('lg')}<b>${t('aiHi')}</b><p>${t('aiHiSub')}</p><div class="aisug">${AI_START.map(id=>{const e=AIKB.find(x=>x.id===id);return `<button type="button" data-ai="q" data-id="${e.id}">${esc(e.q[li])}</button>`}).join('')}</div></div>`;
-  return aiMsgs.map(aiBubble).join('')+(aiBusy?`<div class="aim a">${aiAv('sm')}<div class="aib a aidots"><i></i><i></i><i></i></div></div>`:'')}
-function aiDraw(scroll){const p=$('#aiP');if(!p)return;const lg=p.querySelector('.ailog');lg.innerHTML=aiLogHTML();p.querySelector('.aihd small').textContent=aiKey()?t('aiSubOn'):t('aiSubOff');p.querySelector('[data-ai="new"]').hidden=!aiMsgs.length;if(scroll!==false)requestAnimationFrame(()=>{lg.scrollTop=lg.scrollHeight})}
+const aiSugQ=ids=>ids.map(id=>{const e=AIKB.find(x=>x.id===id);return e?{q:e.q[aiLi()],id}:null}).filter(Boolean);
+function aiAnswerLocal(text,why){const li=aiLi(),m=aiMatch(text),top=m[0];
+  if(top&&top.s>=3){const rel=m.slice(1,4).filter(x=>x.s>=3).map(x=>x.e.id);return {r:'a',t:top.e.a[li],go:top.e.go,sug:aiSugQ(rel),note:why||'',local:1,ok:1}}
+  return {r:'a',t:t('aiNo'),sug:aiSugQ((m.length?m.slice(0,3).map(x=>x.e.id):[]).concat(AI_START).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4)),note:why||'',local:1}}
+function aiHelpText(){const li=aiLi();return AIKB.map(e=>`[${e.id}] ${e.q[li]}\n${e.a[li]}`).join('\n\n')}
+function aiSys(){const ids=AIKB.map(e=>e.id).filter(aiGoOk).join(', '),en=L()==='en';
+  return (en?'You are the “Rasd assistant” inside the Rasd app (TAs record students’ grades by scanning barcodes). Reply in short, friendly, plain English.':'إنت «مساعد رصد» جوه تطبيق رصد (المعيدين بيرصدوا بيه درجات الطلبة بمسح الباركود). رد بالعامية المصرية، ودود ومختصر.')+
+  '\n- Explain how to use Rasd using ONLY the help below. Never invent buttons or features; if the help does not cover it, say you are not sure and suggest the closest feature.'+
+  '\n- If the user attaches a file (a photo, PDF, Excel sheet, Word file, text or audio), read it and answer about it; that is fine even when it is not about the app itself.'+
+  '\n- Politely decline topics unrelated to Rasd or to the attached files, in one line.'+
+  '\n- Use simple Markdown: **bold** for key words, short lists with -, a small table only when comparing.'+
+  '\n- Optionally, on its own line near the end: GO:<id> with the one help topic the user should open, chosen from: '+ids+
+  '\n- At the very end, on its own line: '+(en?'Suggestions: short question | short question | short question':'اقتراحات: سؤال قصير | سؤال قصير | سؤال قصير')+
+  '\n\nHELP:\n'+aiHelpText()}
+const aiE=(st,j)=>{const m=String((j&&j.error&&j.error.message)||'');const e=new Error(/location|region|country/i.test(m)?'region':st===429?(/quota|exceed|limit/i.test(m)?'quota':'busy'):(st===401||st===403||(st===400&&/api.?key/i.test(m)))?'key':st>=500?'busy':st===404?'model':'http');e.st=st;e.why=(st?'HTTP '+st+(m?': ':''):'')+m.slice(0,260);return e};
+const AI_BAD=/image|tts|audio|live|embed|robotics|computer|aqa|learnlm|gemma|veo|imagen|native/;
+// the newest Flash model this key can use, picked once from Google's model list and kept on the phone
+function aiRank(names){const L2=names.filter(n=>/^gemini/.test(n)&&!AI_BAD.test(n));
+  const sc=n=>{const v=parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);return (/flash/.test(n)?1000:0)+v*10-(/preview|exp/.test(n)?400:0)-(/lite/.test(n)?60:0)-(/pro/.test(n)?300:0)-(/latest/.test(n)?1:0)-(/-\d{3,}$/.test(n)?2:0)};
+  return L2.sort((a,b)=>sc(b)-sc(a))}
+async function aiModels(force){const c=LS.get('rasd_aimodels');if(!force&&Array.isArray(c)&&c.length)return c;let r;
+  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':aiKey()}})}catch(e){throw new Error('net')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw aiE(r.status,j);
+  const L2=aiRank((j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>String(x.name||'').replace(/^models\//,'')));
+  if(!L2.length){const e=new Error('model');throw e}const top=L2.slice(0,4);LS.set('rasd_aimodels',top);return top}
+// fast replies: no long thinking
+const aiThink=m=>/gemini-2\.5-flash/.test(m)?{thinkingBudget:0}:/gemini-[3-9]/.test(m)?{thinkingLevel:'low'}:null;
+function aiSSE(raw,onPart){for(const line of String(raw).split('\n')){const l=line.trim();if(!l.startsWith('data:'))continue;let o;try{o=JSON.parse(l.slice(5))}catch(e){continue}
+  if(o.error)throw aiE(o.error.code||500,{error:o.error});for(const p of ((o.candidates&&o.candidates[0]&&o.candidates[0].content&&o.candidates[0].content.parts)||[]))if(!p.thought)onPart(p)}}
+const aiWait=(ms,J)=>new Promise((res,rej)=>{const tm=setTimeout(res,ms);if(J&&J.ctl)J.ctl.signal.addEventListener('abort',()=>{clearTimeout(tm);const e=new Error('stop');e.name='AbortError';rej(e)},{once:true})});
+async function aiStream(body,onText,J){const key=aiKey();let text='',last=null,all429=true;const onPart=p=>{if(p.text){text+=p.text;onText(text)}};
+  let models=await aiModels(false),fresh=false;
+  for(let mi=0;mi<models.length;mi++){const mdl=models[mi];let noThink=false;
+    for(let tries=0;tries<3;tries++){const b={...body,generationConfig:{...body.generationConfig}};const th=!noThink&&aiThink(mdl);if(th)b.generationConfig.thinkingConfig=th;let r;
+      try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b),signal:J&&J.ctl?J.ctl.signal:undefined})}catch(e){if(e&&e.name==='AbortError')throw e;last=new Error('net');all429=false;if(tries<1){await aiWait(1200,J);continue}break}
+      if(r.status===404){if(!fresh){fresh=true;LS.set('rasd_aimodels',null);models=await aiModels(true);mi=-1;break}last=aiE(404,{});all429=false;break}
+      if(!r.ok){const j=await r.json().catch(()=>({}));const e=aiE(r.status,j);if(r.status===400&&th&&/think/i.test(e.why)){noThink=true;tries--;continue}
+        if(r.status===429||r.status>=500){last=e;if(r.status!==429)all429=false;if(J)J.note=tries<2?t('aiBusyR'):t('aiOtherM');if(tries<2){await aiWait(tries?2500:1200,J);continue}break}
+        throw e}
+      if(J)J.note='';
+      if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const k=buf.lastIndexOf('\n');if(k>=0){aiSSE(buf.slice(0,k),onPart);buf=buf.slice(k+1)}}aiSSE(buf,onPart)}
+      else aiSSE(await r.text(),onPart);
+      LS.set('rasd_aimodel',mdl);return {text,model:mdl}}}
+  if(last&&last.st===429&&all429)last.message='quota';throw last||new Error('model')}
+// splits the reply from its "Suggestions:" line and its GO:<id> line
+function aiClean(raw){let s=String(raw||'');let go=null;
+  const m=s.match(/\n?[ \t]*\**(?:اقتراحات|أسئلة مقترحة|Suggestions|Suggested questions)\**\s*[:：]([\s\S]*)$/i);let sug=[];
+  if(m){sug=m[1].split(/[|\n]/).map(x=>x.replace(/^[\s\-•*\d.)]+/,'').trim()).filter(x=>x.length>1&&x.length<90).slice(0,3).map(q=>({q}));s=s.slice(0,m.index)}
+  s=s.replace(/\n?[ \t]*(?:ا|اق|اقت|اقتر|اقترا|اقتراح|اقتراحا|اقتراحات|S|Su|Sug|Sugg|Sugge|Sugges|Suggest|Suggesti|Suggestio|Suggestion|Suggestions)$/,'');
+  s=s.replace(/\n?[ \t]*GO:\s*([a-zA-Z]+)\s*(?=\n|$)/g,(_,g)=>{go=go||g;return ''});s=s.replace(/\n?[ \t]*G(?:O(?::\s*[a-zA-Z]*)?)?$/,'');
+  const e=go&&AIKB.find(x=>x.id===go);return {text:s.trim(),sug,go:e&&aiGoOk(e.go)?e.go:null}}
+function aiMd(src){const lines=esc(String(src||'')).split('\n'),out=[];let list=null,tbl=null,para=[];
+  const inl=s=>s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,،!؟?]|$)/g,'$1<i>$2</i>').replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,،!؟?]|$)/g,'$1<i>$2</i>');
+  const fp=()=>{if(para.length){out.push('<p>'+para.map(inl).join('<br>')+'</p>');para=[]}},fl=()=>{if(list){out.push('<'+list.t+'>'+list.i.map(x=>'<li>'+inl(x)+'</li>').join('')+'</'+list.t+'>');list=null}},
+    ft=()=>{if(tbl){const rows=tbl.filter(r=>!r.every(c=>/^\s*:?-+:?\s*$/.test(c)));if(rows.length)out.push('<div class="aitw"><table><thead><tr>'+rows[0].map(c=>'<th>'+inl(c.trim())+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(r=>'<tr>'+r.map(c=>'<td>'+inl(c.trim())+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');tbl=null}};
+  for(const raw of lines){const l=raw.trimEnd();let m;
+    if(/^\s*\|.*\|\s*$/.test(l)){fp();fl();(tbl=tbl||[]).push(l.trim().replace(/^\||\|$/g,'').split('|'));continue}ft();
+    if((m=l.match(/^\s*[-*•]\s+(.*)$/))){fp();if(!list||list.t!=='ul'){fl();list={t:'ul',i:[]}}list.i.push(m[1]);continue}
+    if((m=l.match(/^\s*(?:\d+|[٠-٩]+)[.)]\s+(.*)$/))){fp();if(!list||list.t!=='ol'){fl();list={t:'ol',i:[]}}list.i.push(m[1]);continue}
+    fl();if((m=l.match(/^\s*#{1,4}\s+(.*)$/))){fp();out.push('<h4>'+inl(m[1])+'</h4>');continue}
+    if(!l.trim()){fp();continue}para.push(l)}
+  fp();fl();ft();return out.join('')}
+const aiSecF=ms=>ifm('s1',l=>new Intl.NumberFormat(l,{minimumFractionDigits:1,maximumFractionDigits:1})).format(Math.round(ms/100)/10);
+const aiAttIc=k=>ic(k==='pdf'?'pdf':k==='audio'?'mic':k==='xl'?'grid':k==='img'?'img':'file');
+const aiAttHTML=att=>(att||[]).length?`<div class="aiatts">${att.map(a=>a.th?`<img src="${esc(a.th)}" alt="${esc(a.n)}">`:`<span class="aifile">${aiAttIc(a.k)}<span dir="auto">${esc(a.n)}</span></span>`).join('')}</div>`:'';
+function aiMsgHTML(m,i){const last=i===aiMsgs.length-1&&!aiJob();
+  if(m.r==='u')return `<div class="aim u"><div class="aib u" dir="auto">${aiAttHTML(m.att)}${m.t?`<div>${esc(m.t)}</div>`:''}</div></div>`;
+  if(m.err)return `<div class="aim a">${aiAv('sm')}<div class="aib a aierr" dir="auto"><div>${esc(m.t)}</div>${m.why?`<small dir="ltr">${esc(m.why)}</small>`:''}${last?`<button type="button" class="aigo" data-ai="retry">${ic('retry','style="width:17px;height:17px"')} ${t('aiRetry')}</button>`:''}</div></div>`;
+  return `<div class="aim a">${aiAv('sm')}<div class="aiwrap"><div class="aib a aimd" dir="auto">${m.local?esc(m.t).replace(/\n/g,'<br>'):aiMd(m.t)}${m.note?`<small class="ainote">${esc(m.note)}</small>`:''}${m.go&&aiGoOk(m.go)?`<button type="button" class="aigo" data-ai="go" data-k="${esc(m.go)}">${t('aiGoB')} ${ic('chev','style="width:18px;height:18px"')}</button>`:''}</div>
+  <div class="aitools">${m.local&&m.ok?`<span class="aims">${ic('spark')}${t('aiInstant')}</span>`:m.ms?`<span class="aims">${ic('clock')}${t('aiSec',{s:aiSecF(m.ms)})}</span>`:''}<button type="button" class="aitb" data-ai="copy" data-i="${i}" aria-label="${t('aiCopyB')}">${ic('copy')}</button>${last&&!m.local?`<button type="button" class="aitb" data-ai="regen" aria-label="${t('aiRegen')}">${ic('retry')}</button>`:''}</div>
+  ${last&&(m.sug||[]).length?`<div class="aisug in">${m.sug.map(s=>`<button type="button" data-ai="q" data-q="${esc(s.q)}"${s.id?` data-id="${esc(s.id)}"`:''}>${esc(s.q)}</button>`).join('')}</div>`:''}</div></div>`}
+function aiLiveHTML(){const J=aiJob();if(!J)return '';const el=Date.now()-J.t0;
+  if(J.live)return `${aiAv('sm')}<div class="aib a aimd" dir="auto">${aiMd(J.live)}<span class="aicaret"></span></div>`;
+  return `${aiAv('sm')}<div class="aib a aithink"><span class="aiorb">${ic('spark')}</span><div><b class="aishim">${esc(J.note||(el>9000?t('aiLong'):t('aiThink')))}</b><small>${t('aiSec',{s:aiSecF(el)})}</small></div></div>`}
+function aiLogHTML(){const li=aiLi();if(!aiMsgs.length)return `<div class="aiwel">${aiAv('lg')}<b>${t('aiHi')}</b><p>${t('aiHiSub')}</p><div class="aisug">${AI_START.map(id=>{const e=AIKB.find(x=>x.id===id);return `<button type="button" data-ai="q" data-id="${e.id}" data-q="${esc(e.q[li])}">${esc(e.q[li])}</button>`}).join('')}</div></div>`;
+  return aiMsgs.map(aiMsgHTML).join('')+(aiJob()?`<div class="aim a" id="aiLive">${aiLiveHTML()}</div>`:'')}
+function aiHistHTML(){const fe=n=>{const d=new Date(n);return d.toDateString()===new Date().toDateString()?ifm('hm',l=>new Intl.DateTimeFormat(l,{hour:'numeric',minute:'2-digit'})).format(d):ifm('dm',l=>new Intl.DateTimeFormat(l,{day:'numeric',month:'short'})).format(d)};
+  return `<div class="aihl">${aiChats.length?aiChats.map(x=>aiRenId===x.id?`<form class="aici on" id="aiRenF"><input class="f" id="aiRenN" dir="auto" maxlength="60" value="${esc(x.t)}"><button class="btn pri">${t('save')}</button></form>`:`<div class="aici${x.id===aiCur?' on':''}"><button type="button" class="aicio" data-ai="openc" data-id="${esc(x.id)}"><b dir="auto">${aiJobs[x.id]?'<i class="ailivedot"></i>':''}${esc(x.t||t('aiChatN'))}</b><small>${aiJobs[x.id]?t('aiNowR'):fe(x.at)+' · '+t('aiMsgsN',{n:fmt(x.m.length)})}</small></button><button type="button" class="ib" data-ai="ren" data-id="${esc(x.id)}" aria-label="${t('aiRen')}">${ic('edit')}</button><button type="button" class="ib${aiDelId===x.id?' aisure':''}" data-ai="del" data-id="${esc(x.id)}" aria-label="${t('del')}">${aiDelId===x.id?t('aiDelQ'):ic('trash')}</button></div>`).join(''):`<div class="empty">${t('aiNoChats')}</div>`}</div>
+  <div class="aihf"><button type="button" class="btn" data-ai="key">${ic('key')} ${t('aiKeyB')}</button></div>`}
+function aiFab(){document.querySelectorAll('.aihome').forEach(f=>{f.classList.toggle('busy',Object.keys(aiJobs).length>0);f.classList.toggle('has',aiUnread)})}
+function aiSendBtn(){const b=$('#aiSend');if(!b)return;const busy=!!aiJob();b.innerHTML=ic(busy?'stop':'send');b.setAttribute('aria-label',busy?t('aiStop'):t('aiSend'));b.classList.toggle('aistop',busy)}
+function aiPendDraw(){const P=$('#aiPend');if(!P)return;P.hidden=!aiPend.length;P.innerHTML=aiPend.map((a,k)=>`<span class="aipc2">${a.th?`<img src="${esc(a.th)}" alt="">`:`<span class="aipi">${aiAttIc(a.k)}</span>`}<span class="aipn" dir="auto">${esc(a.n)}</span><button type="button" data-ai="rmatt" data-k="${k}" aria-label="${t('del')}">×</button></span>`).join('')}
+function aiDraw(){aiFab();const p=$('#aiP');if(!p||!p.classList.contains('on'))return;const lg=p.querySelector('.ailog');
+  p.classList.toggle('hist',aiHistOn);p.querySelector('.aihd b').textContent=aiHistOn?t('aiHist'):t('aiT');p.querySelector('.aihd small').textContent=aiHistOn?t('aiHistSub'):aiKey()?t('aiSubOn'):t('aiSubOff');
+  lg.innerHTML=aiHistOn?aiHistHTML():aiLogHTML();if(!aiHistOn)requestAnimationFrame(()=>{lg.scrollTop=lg.scrollHeight});aiSendBtn();aiPendDraw();
+  const rf=$('#aiRenF');if(rf){const i=$('#aiRenN');i.focus();i.select();rf.onsubmit=e=>{e.preventDefault();const c=aiChats.find(x=>x.id===aiRenId);const v=i.value.replace(/\s+/g,' ').trim();if(c&&v){c.t=v.slice(0,60);c.named=1;aiStore()}aiRenId=null;aiDraw()}}}
+function aiDrawLive(){const el=$('#aiLive'),lg=$('#aiP .ailog');if(!el||!lg||aiHistOn)return aiDraw();const near=lg.scrollHeight-lg.scrollTop-lg.clientHeight<160;el.innerHTML=aiLiveHTML();if(near)lg.scrollTop=lg.scrollHeight}
+// swipe the header down to close
+function aiDrag(card){if(card.dataset.dg)return;card.dataset.dg=1;let y0=null,dy=0;
+  card.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const tg=e.target;if(!tg.closest('.aihd,.aigrab')||tg.closest('button,input'))return;y0=e.touches[0].clientY;dy=0;card.style.transition='none'},{passive:true});
+  card.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);card.style.transform='translateY('+dy+'px)'},{passive:true});
+  const end=()=>{if(y0==null)return;y0=null;card.style.transition='transform .2s ease';if(dy>90){card.style.transform='translateY(110%)';setTimeout(()=>{card.style.transform='';card.style.transition='';aiClose()},190)}else{card.style.transform='';setTimeout(()=>{card.style.transition=''},230)}};
+  card.addEventListener('touchend',end);card.addEventListener('touchcancel',end)}
 function aiOpen(){if(scanning)stopScan();if($('#veil').classList.contains('on'))closeSheet();undoHide();let p=$('#aiP');
   if(!p){p=document.createElement('div');p.id='aiP';p.className='aip';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');document.body.appendChild(p)}
-  p.innerHTML=`<div class="aipc"><div class="aihd">${aiAv('')}<div class="g"><b>${t('aiT')}</b><small></small></div><button type="button" class="ib" data-ai="new" aria-label="${t('aiNew')}" title="${t('aiNew')}">${ic('restore')}</button><button type="button" class="ib" data-ai="close" aria-label="${t('cancel')}">${ic('x')}</button></div>
-  <div class="ailog"></div><form class="aiin" autocomplete="off"><input class="f" id="aiQ" dir="auto" maxlength="400" placeholder="${t('aiPh')}" enterkeyhint="send"><button type="submit" class="btn pri" aria-label="${t('aiSend')}">${ic('send')}</button></form></div>`;
-  p.querySelector('form').onsubmit=e=>{e.preventDefault();const i=$('#aiQ'),v=i.value.trim();if(!v||aiBusy)return;i.value='';aiAsk(v)};
-  p.onclick=e=>{if(e.target===p)aiClose()};p.classList.add('on');aiDraw()}
+  p.innerHTML=`<div class="aipc"><div class="aigrab" aria-hidden="true"><i></i></div><div class="aihd"><button type="button" class="ib" data-ai="hist" aria-label="${t('aiHist')}">${ic('hist')}</button>${aiAv('')}<div class="g"><b></b><small></small></div><button type="button" class="ib" data-ai="new" aria-label="${t('aiNew')}" title="${t('aiNew')}">${ic('newc')}</button><button type="button" class="ib" data-ai="close" aria-label="${t('cancel')}">${ic('x')}</button></div>
+  <div class="ailog"></div><div class="aipend" id="aiPend" hidden></div><div class="aimenu" id="aiMenu" hidden><button type="button" data-ai="att" data-k="cam">${ic('cam')} ${t('aiCamB')}</button><button type="button" data-ai="att" data-k="gal">${ic('img')} ${t('aiGalB')}</button><button type="button" data-ai="att" data-k="doc">${ic('file')} ${t('aiFileB')}</button></div>
+  <form class="aiin" autocomplete="off"><button type="button" class="aiplus" data-ai="plus" aria-label="${t('aiAtt')}">${ic('plus')}</button><input class="f" id="aiQ" dir="auto" maxlength="2000" placeholder="${t('aiPh')}" enterkeyhint="send"><button type="submit" class="btn pri" id="aiSend" aria-label="${t('aiSend')}">${ic('send')}</button></form>
+  <input type="file" id="aiCam" accept="image/*" capture="environment" hidden><input type="file" id="aiGal" accept="image/*" multiple hidden><input type="file" id="aiDoc" accept=".pdf,.txt,.csv,.md,.json,.xlsx,.xls,.docx,audio/*,text/*,application/pdf" multiple hidden></div>`;
+  p.querySelector('form').onsubmit=e=>{e.preventDefault();if(aiJob()){const J=aiJob();if(J.ctl)J.ctl.abort();return}const i=$('#aiQ'),v=i.value.trim();if(!v&&!aiPend.length)return;i.value='';aiAsk(v)};
+  for(const id of ['aiCam','aiGal','aiDoc'])$('#'+id).onchange=e=>{const fs=[...e.target.files];e.target.value='';aiAddFiles(fs)};
+  p.onclick=e=>{if(e.target===p)aiClose();if(!e.target.closest('#aiMenu,[data-ai="plus"]'))$('#aiMenu').hidden=true};
+  aiDrag(p.querySelector('.aipc'));aiHistOn=false;aiRenId=null;aiDelId=null;aiUnread=false;p.classList.add('on');aiDraw()}
 function aiClose(){const p=$('#aiP');if(p)p.classList.remove('on');try{document.activeElement&&document.activeElement.blur()}catch(e){}}
-function aiAnswerLocal(text,why){const li=aiLi(),m=aiMatch(text),top=m[0];
-  if(top&&top.s>=3){const rel=m.slice(1,4).filter(x=>x.s>=3).map(x=>x.e.id);return {r:'a',t:top.e.a[li],go:top.e.go,sug:rel,note:why||''}}
-  return {r:'a',t:t('aiNo'),sug:(m.length?m.slice(0,3).map(x=>x.e.id):[]).concat(AI_START).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),note:why||''}}
-function aiHelpText(){const li=aiLi();return AIKB.map(e=>`[${e.id}] ${e.q[li]}\n${e.a[li]}`).join('\n\n')}
-async function aiGemini(text){const key=aiKey();if(!key)throw new Error('nokey');
-  const ids=AIKB.map(e=>e.id).filter(aiGoOk).join(', ');
-  const sys=(L()==='en'?'You are the “Rasd assistant” inside the Rasd app (TAs record students’ grades by scanning barcodes). Answer in short plain English, no Markdown, no asterisks, at most about 70 words.':'إنت «مساعد رصد» جوه تطبيق رصد (المعيدين بيرصدوا بيه درجات الطلبة بمسح الباركود). رد بالعامية المصرية، باختصار وبوضوح، من غير Markdown ولا نجوم، وفي حدود 70 كلمة.')+
-   '\nOnly explain how to use the Rasd app, using ONLY the help below. If the question is not about using Rasd, reply exactly: OFF. If the help does not cover it, say you are not sure and suggest the closest feature. Never invent buttons or features.'+
-   '\nAt the very end, on its own line, you may add GO:<id> with the id of the one help topic the user should open, chosen from: '+ids+'.\n\nHELP:\n'+aiHelpText();
-  const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text}]}],generationConfig:{temperature:.3,maxOutputTokens:600}};let last='model';
-  for(const mdl of AI_MODELS){let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(e){throw new Error('net')}
-    if(r.status===404){last='model';continue}
-    const j=await r.json().catch(()=>({})),er=j.error||{},msg=String(er.message||'')+' '+JSON.stringify(er.details||'');
-    if(!r.ok){if(r.status===429)throw new Error('quota');if(r.status===401||r.status===403||(r.status===400&&/api.?key/i.test(msg)))throw new Error('key');last='busy';continue}
-    const out=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(!out){last='empty';continue}
-    let go=null;const tx=out.replace(/\n?\s*GO:\s*([a-z]+)\s*$/i,(_,g)=>{go=g;return ''}).replace(/\*\*?/g,'').trim();
-    if(/^OFF\.?$/i.test(tx))return {r:'a',t:t('aiOff'),sug:AI_START.slice(0,3)};const e=go&&AIKB.find(x=>x.id===go);return {r:'a',t:tx||t('aiNo'),go:e?e.go:null}}
-  throw new Error(last)}
-async function aiAsk(text,id){if(aiBusy)return;aiMsgs.push({r:'u',t:text});
-  if(id){const e=AIKB.find(x=>x.id===id);if(e){aiMsgs.push({r:'a',t:e.a[aiLi()],go:e.go,local:1});aiDraw();if(e.go==='tour')setTimeout(()=>aiGo('tour'),700);return}}
-  const m=aiMatch(text),strong=m[0]&&m[0].s>=4.5&&(!m[1]||m[0].s-m[1].s>=1.5);
-  if(!aiKey()||strong||navigator.onLine===false){const a=aiAnswerLocal(text);a.local=1;aiMsgs.push(a);aiDraw();if(a.go==='tour'&&strong)setTimeout(()=>aiGo('tour'),900);return}
-  aiBusy=true;aiDraw();let a;try{a=await aiGemini(text)}catch(err){a=aiAnswerLocal(text,t('aiFb'));a.local=1}
-  aiBusy=false;aiMsgs.push(a);aiDraw()}
+function aiBack(){if(aiHistOn){aiHistOn=false;aiRenId=null;aiDelId=null;return aiDraw()}aiClose()}
+// attachments: photos are made smaller first; Excel becomes CSV text and Word its plain text, so Gemini can read them
+const AI_TXT=/\.(txt|csv|md|json|log)$/i,AI_XL=/\.(xlsx|xls)$/i,AI_DOCX=/\.docx$/i;
+function aiKind(f){const n=f.name||'',ty=f.type||'';if(/^image\//.test(ty))return 'img';if(ty==='application/pdf'||/\.pdf$/i.test(n))return 'pdf';if(/^audio\//.test(ty))return 'audio';if(AI_XL.test(n))return 'xl';if(AI_DOCX.test(n))return 'docx';if(/^text\//.test(ty)||AI_TXT.test(n))return 'txt';return ''}
+const aiB64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function aiReadFile(f){const k=aiKind(f),n=f.name||(k==='img'?'image.jpg':'file');if(!k)throw new Error('type');if(k!=='img'&&f.size>8e6)throw new Error('big');
+  if(k==='img')return await new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(new Error('read'));fr.onload=()=>{const url=String(fr.result),im=new Image();
+    im.onerror=()=>res({n,k,mime:f.type||'image/jpeg',_d:url.split(',')[1]||'',th:''});im.onload=()=>{const fit=(mx,q)=>{const s=Math.min(1,mx/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q)};
+      res({n,k,mime:'image/jpeg',_d:fit(1600,.85).split(',')[1],th:fit(320,.7)})};im.src=url};fr.readAsDataURL(f)});
+  const buf=await f.arrayBuffer();
+  if(k==='pdf'||k==='audio')return {n,k,mime:k==='pdf'?'application/pdf':(f.type||'audio/mpeg'),_d:aiB64(buf)};
+  if(k==='txt')return {n,k,mime:'text/plain',_t:new TextDecoder().decode(buf).slice(0,60000)};
+  await needX();
+  if(k==='xl'){const wb=XLSX.read(buf,{type:'array'});const tx=wb.SheetNames.map(s=>'# '+s+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s])).join('\n\n');return {n,k,mime:'text/csv',_t:tx.slice(0,60000)}}
+  const z=XLSX.CFB.read(new Uint8Array(buf),{type:'array'}),e=XLSX.CFB.find(z,'/word/document.xml')||XLSX.CFB.find(z,'word/document.xml');if(!e)throw new Error('read');
+  const xml=typeof e.content==='string'?e.content:new TextDecoder().decode(e.content);
+  const tx=xml.replace(/<w:tab\/>/g,'\t').replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  return {n,k,mime:'text/plain',_t:tx.slice(0,60000)}}
+async function aiAddFiles(fs){if(!fs.length)return;if(!aiKey()){toast(t('aiNeedKey'),'bad');return}
+  for(const f of fs){if(aiPend.length>=6){toast(t('aiMaxAtt'),'bad');break}try{aiPend.push(await aiReadFile(f))}catch(e){toast(t(e.message==='big'?'aiBig':e.message==='type'?'aiType':'aiReadErr'),'bad')}}aiPendDraw();const i=$('#aiQ');if(i)i.focus()}
+function aiParts(m){const parts=[];for(const a of m.att||[]){if(a._d)parts.push({inlineData:{mimeType:a.mime,data:a._d}});else if(a._t)parts.push({text:'['+a.n+']\n'+a._t});else parts.push({text:'['+a.n+']'})}parts.push({text:m.t||t('aiAttQ')});return parts}
+async function aiRunGemini(){const chat=aiEnsure(),msgs=chat.m,J={t0:Date.now(),live:'',note:'',ctl:typeof AbortController!=='undefined'?new AbortController():null};aiJobs[chat.id]=J;aiSave(chat);aiDraw();
+  clearInterval(aiTick);aiTick=setInterval(()=>{if(!Object.keys(aiJobs).length){clearInterval(aiTick);aiTick=null;return}const J2=aiJob();if(J2&&!J2.live&&aiOpenNow())aiDrawLive()},250);
+  const C=[];for(const m of msgs){if(m.err)continue;const role=m.r==='u'?'user':'model';const parts=m.r==='u'?aiParts(m):m.t?[{text:m.t}]:[];if(!parts.length)continue;
+    const pv=C[C.length-1];if(pv&&pv.role===role)pv.parts.push(...parts);else C.push({role,parts})}
+  while(C.length&&C[0].role!=='user')C.shift();
+  const body={systemInstruction:{parts:[{text:aiSys()}]},contents:C.slice(-12),generationConfig:{temperature:.35,maxOutputTokens:1500}};
+  const here=()=>aiOpenNow()&&!aiHistOn&&aiCur===chat.id;
+  try{const R=await aiStream(body,tx=>{J.live=aiClean(tx).text;if(here())aiDrawLive()},J);const c=aiClean(R.text);if(!c.text)throw new Error('empty');
+    msgs.push({r:'a',t:c.text,go:c.go,sug:c.sug,ms:Date.now()-J.t0})}
+  catch(e){if(e&&e.name==='AbortError'){if(J.live)msgs.push({r:'a',t:J.live+'\n\n_'+t('aiStopped')+'_',ms:Date.now()-J.t0})}
+    else{const why=e&&e.message,last=msgs.filter(m=>m.r==='u').pop(),loc=last&&!(last.att||[]).length?aiAnswerLocal(last.t||'',why==='net'||why==='busy'||why==='quota'?t('aiE_'+why):''):null;
+      if(loc&&loc.ok)msgs.push(loc);else msgs.push({r:'a',t:why==='empty'?t('aiEmpty'):t('aiE_'+(['net','key','quota','busy','model','region'].includes(why)?why:'http')),why:(e&&e.why)||'',err:1})}}
+  for(const m of msgs)if(m.att)for(const a of m.att){delete a._d;delete a._t}
+  delete aiJobs[chat.id];if(!here()){aiUnread=true;try{toast(t('aiReplied'))}catch(x){}}aiSave(chat);aiDraw()}
+// instant answers from the help when the question clearly matches a topic, or when there is no key / no internet
+async function aiAsk(q,id){q=String(q||'').trim();const att=aiPend.splice(0);if(!q&&!att.length)return;if(aiJob())return;aiEnsure();
+  aiMsgs.push(att.length?{r:'u',t:q.slice(0,2000),att}:{r:'u',t:q.slice(0,2000)});
+  const e=id&&AIKB.find(x=>x.id===id);
+  if(e){aiMsgs.push({r:'a',t:e.a[aiLi()],go:e.go,local:1,ok:1,sug:aiSugQ(aiMatch(e.q[aiLi()]).slice(1,4).filter(x=>x.s>=3).map(x=>x.e.id))});aiSave();aiDraw();if(e.go==='tour')setTimeout(()=>aiGo('tour'),700);return}
+  if(!att.length){const m=aiMatch(q),strong=m[0]&&m[0].s>=4.5&&(!m[1]||m[0].s-m[1].s>=1.5);
+    if(!aiKey()||strong||navigator.onLine===false){const a=aiAnswerLocal(q);aiMsgs.push(a);aiSave();aiDraw();if(a.go==='tour'&&strong)setTimeout(()=>aiGo('tour'),900);return}}
+  else if(!aiKey()){aiMsgs.push({r:'a',t:t('aiNeedKey'),err:1});aiSave();return aiDraw()}
+  return aiRunGemini()}
+function aiCopyT(tx){const done=()=>toast(t('aiCopied'),'ok');try{if(window.RasdNative&&RasdNative.copy){RasdNative.copy(tx);return done()}}catch(e){}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(done,fb);return}}catch(e){}fb();
+  function fb(){const x=document.createElement('textarea');x.value=tx;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){toast(t('aiCopyNo'),'bad')}x.remove()}}
+function aiRedo(){if(aiJob())return;while(aiMsgs.length&&aiMsgs[aiMsgs.length-1].r==='a')aiMsgs.pop();const u=aiMsgs[aiMsgs.length-1];if(!u)return aiDraw();
+  if(!aiKey()||navigator.onLine===false){aiMsgs.push(aiAnswerLocal(u.t||''));aiSave();return aiDraw()}return aiRunGemini()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;const k=b.dataset.ai;
-  if(k==='open')return aiOpen();if(k==='close')return aiClose();if(k==='new'){aiMsgs=[];return aiDraw()}
-  if(k==='q'){const en=AIKB.find(x=>x.id===b.dataset.id);if(en)aiAsk(en.q[aiLi()],en.id);return}
+  if(k==='open')return aiOpen();if(k==='close')return aiClose();
+  if(k==='new'){aiHistOn=false;aiNewChat();return aiDraw()}
+  if(k==='hist'){aiHistOn=!aiHistOn;aiRenId=null;aiDelId=null;return aiDraw()}
+  if(k==='openc'){aiOpenChat(b.dataset.id);aiHistOn=false;return aiDraw()}
+  if(k==='ren'){aiRenId=b.dataset.id;aiDelId=null;return aiDraw()}
+  if(k==='del'){const id=b.dataset.id;if(aiDelId!==id){aiDelId=id;return aiDraw()}const J=aiJobs[id];if(J&&J.ctl)J.ctl.abort();aiChats=aiChats.filter(x=>x.id!==id);if(aiCur===id){aiCur=aiChats[0]?aiChats[0].id:'';aiMsgs=aiCur?aiChats[0].m:[]}aiDelId=null;aiStore();return aiDraw()}
+  if(k==='key'){aiClose();return aiGo('set:ai')}
+  if(k==='q'){if(aiJob())return;return aiAsk(b.dataset.q||'',b.dataset.id||null)}
   if(k==='go')return aiGo(b.dataset.k);
-  if(k==='keyDel'){try{localStorage.removeItem(AIK)}catch(x){}toast(t('aiKeyGone'),'ok');return render()}
+  if(k==='copy'){const m=aiMsgs[+b.dataset.i];if(m)aiCopyT(String(m.t||'').replace(/\*\*/g,''));return}
+  if(k==='regen'||k==='retry')return aiRedo();
+  if(k==='plus'){const m=$('#aiMenu');if(m)m.hidden=!m.hidden;return}
+  if(k==='att'){$('#aiMenu').hidden=true;if(!aiKey())return toast(t('aiNeedKey'),'bad');const i=$({cam:'#aiCam',gal:'#aiGal',doc:'#aiDoc'}[b.dataset.k]);if(i)i.click();return}
+  if(k==='rmatt'){aiPend.splice(+b.dataset.k,1);return aiPendDraw()}
+  if(k==='keyDel'){try{localStorage.removeItem(AIK)}catch(x){}LS.set('rasd_aimodels',null);toast(t('aiKeyGone'),'ok');return render()}
   if(k==='keySave')return aiKeySave(b)});
 async function aiKeySave(b){const i=$('#aiKIn'),v=(i&&i.value||'').replace(/\s+/g,'');const er=$('#aiKErr');if(er)er.classList.add('hide');if(!v)return i&&i.focus();
   b.disabled=true;let ok=null;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':v}});ok=r.ok?true:(r.status===400||r.status===401||r.status===403)?false:null}catch(x){ok=null}
   b.disabled=false;if(ok===false){if(er){er.textContent=t('aiKeyBad');er.classList.remove('hide')}return}
-  try{localStorage.setItem(AIK,v)}catch(x){}toast(ok?t('aiKeyOk'):t('aiKeyNet'),ok?'ok':'');render()}
+  try{localStorage.setItem(AIK,v)}catch(x){}LS.set('rasd_aimodels',null);toast(ok?t('aiKeyOk'):t('aiKeyNet'),ok?'ok':'');render()}
 
 /* ---------- home-screen shortcuts (long-press the app icon) ---------- */
 var scPend=null;
@@ -2558,7 +2741,7 @@ function scRun(){if(!scPend||!appOn||$('#gate'))return;const k=scPend;scPend=nul
 function appStarted(){setTimeout(()=>{try{const k=window.RasdNative&&RasdNative.takeShortcut&&RasdNative.takeShortcut();if(k)scPend=k}catch(e){}if(scPend){LS.set('rasd_tour',1);return scRun()}tourMaybe()},700)}
 
 /* ---------- back button and the browser's back go to the assistant / tour first ---------- */
-{const b0=window.__back;window.__back=()=>{if(tourOpen()){tourClose();return true}if(aiOpenNow()){aiClose();return true}if(view==='settings'&&setSec&&!$('#veil').classList.contains('on')){setCommit();setSec=null;render();scrollTo(0,0);return true}return b0()}}
+{const b0=window.__back;window.__back=()=>{if(tourOpen()){tourClose();return true}if(aiOpenNow()){aiBack();return true}if(view==='settings'&&setSec&&!$('#veil').classList.contains('on')){setCommit();setSec=null;render();scrollTo(0,0);return true}return b0()}}
 window.addEventListener('popstate',e=>{if(tourOpen()||aiOpenNow()||(view==='settings'&&setSec&&!$('#veil').classList.contains('on'))){e.stopImmediatePropagation();window.__back();try{history.pushState(null,'')}catch(x){}}},true);
 applyFs();
 /* help: every part of the app, the assistant and the tour on top */

@@ -1,9 +1,9 @@
 {
- "code": 93,
- "name": "1.4.16",
- "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.4.16/rasd.apk",
- "size": 4556937,
- "sha256": "72a587f61ed6a9c375baeb950d34a157dba337dc5c4662c7dae93c1beb2d570a",
- "notes": "• طلبات الدخول بتظهرلك في نفس اللحظة وإنت فاتح التطبيق، وكمان كإشعار لو التطبيق لسه مفتوح في الخلفية.\n• الطلب اللي ظهرلك خلاص مش هيوصلك عنه إشعار تاني متأخر.",
- "notes_en": "• Access requests show up the moment they arrive while the app is open, and as a notification while it is still open in the background.\n• A request you have already seen no longer sends you a late second notification."
+ "code": 94,
+ "name": "1.5.0",
+ "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.5.0/rasd.apk",
+ "size": 4557561,
+ "sha256": "e727d6e47fb6a8b41468bda5025582f4e967b1d6e2c861c7eb261bd753caaaff",
+ "notes": "• الصفحة الرئيسية بقت على قد الشاشة من غير سكرول، حتى والشيت المشترك ظاهر.",
+ "notes_en": "• The home page now fits the screen with no scrolling, also when the shared sheet is on."
 }

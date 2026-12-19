@@ -30,6 +30,11 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
@@ -74,7 +79,7 @@ import android.accounts.AccountManager;
  * copy, vibration. The hardware back button is passed to window.__back().
  */
 public class MainActivity extends Activity {
-    static final int RC_AUTH = 11, RC_FILE = 12, RC_CAM_PERM = 13, RC_NOTIF = 14, RC_DIR = 15, RC_ACC = 16;
+    static final int RC_AUTH = 11, RC_FILE = 12, RC_CAM_PERM = 13, RC_NOTIF = 14, RC_DIR = 15, RC_ACC = 16, RC_MIC = 17;
     static final String HOST = "appassets.androidplatform.net";
     static final String SCOPE = "https://www.googleapis.com/auth/drive.appdata", SCOPE_EMAIL = "https://www.googleapis.com/auth/userinfo.email";
     /* in-app updates: bump versionCode in app/build.gradle + "code" in this file on GitHub */
@@ -263,6 +268,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        if (micOn || mic != null) { micKill(); micEv("final", ""); }
     }
 
     @Override
@@ -566,6 +572,14 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int rc, String[] perms, int[] res) {
         super.onRequestPermissionsResult(rc, perms, res);
+        if (rc == RC_MIC) {
+            boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) micGo();
+            else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+                    && getSharedPreferences("app", MODE_PRIVATE).getBoolean("askedMic", false)) micEv("blocked", "");
+            else { getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("askedMic", true).apply(); micEv("perm", ""); }
+            return;
+        }
         if (rc == RC_CAM_PERM && pendingPerm != null) {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED)
                 pendingPerm.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
@@ -644,6 +658,122 @@ public class MainActivity extends Activity {
 
     void js(final String code) {
         runOnUiThread(() -> wv.evaluateJavascript(code, null));
+    }
+
+    // ---------- voice input for the assistant (speech to text, same as Daftari) ----------
+    // Dictation stays open until the user taps stop: on silence or no-match the recognizer is restarted.
+    // The recognizer's own beep is muted while dictating.
+    final Handler ui = new Handler(Looper.getMainLooper());
+    SpeechRecognizer mic;
+    boolean micOn;
+    String micLang = "ar-EG";
+    final java.util.ArrayList<Integer> micMuted = new java.util.ArrayList<>();
+
+    void micEv(String ev, String text) {
+        js("window.__mic&&window.__mic(" + JSONObject.quote(ev) + "," + JSONObject.quote(text == null ? "" : text) + ")");
+    }
+
+    void micMute(boolean on) {
+        if (Build.VERSION.SDK_INT < 23) return;
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am == null) return;
+        if (on) {
+            if (!micMuted.isEmpty()) return;
+            for (int st : new int[]{android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_MUSIC}) {
+                try { if (!am.isStreamMute(st)) { am.adjustStreamVolume(st, android.media.AudioManager.ADJUST_MUTE, 0); micMuted.add(st); } } catch (Exception ignored) { }
+            }
+        } else {
+            for (int st : micMuted) { try { am.adjustStreamVolume(st, android.media.AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { } }
+            micMuted.clear();
+        }
+    }
+
+    void micDrop() {
+        if (mic != null) { try { mic.cancel(); mic.destroy(); } catch (Exception ignored) { } mic = null; }
+    }
+
+    void micKill() {
+        micOn = false;
+        micDrop();
+        micMute(false);
+    }
+
+    void micStart(String lang) {
+        micLang = "en".equals(lang) ? "en-US" : "ar-EG";
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RC_MIC);
+            return;
+        }
+        micGo();
+    }
+
+    void micGo() {
+        micDrop();
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { micKill(); micEv("na", ""); return; }
+        micOn = true;
+        micMute(true);
+        micListen();
+    }
+
+    void micRestart(long delay) {
+        micDrop();
+        ui.postDelayed(() -> { if (micOn && mic == null) micListen(); }, delay);
+    }
+
+    void micListen() {
+        try {
+            mic = SpeechRecognizer.createSpeechRecognizer(this);
+            mic.setRecognitionListener(new RecognitionListener() {
+                String best(Bundle b) {
+                    java.util.ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    return r == null || r.isEmpty() ? "" : r.get(0);
+                }
+                @Override public void onReadyForSpeech(Bundle p) { micEv("ready", ""); }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float v) { }
+                @Override public void onBufferReceived(byte[] b) { }
+                @Override public void onEndOfSpeech() { }
+                @Override public void onError(int code) {
+                    if (micOn && (code == 5 || code == 6 || code == 7 || code == 8 || code == 11)) { micRestart(code == 8 ? 400 : 120); return; }
+                    boolean was = micOn;
+                    micKill();
+                    if (was) micEv("err", String.valueOf(code)); else micEv("final", "");
+                }
+                @Override public void onResults(Bundle b) {
+                    String t = best(b);
+                    if (micOn) { if (!t.isEmpty()) micEv("seg", t); micRestart(60); }
+                    else { micKill(); micEv("final", t); }
+                }
+                @Override public void onPartialResults(Bundle b) { String t = best(b); if (!t.isEmpty()) micEv("part", t); }
+                @Override public void onEvent(int t, Bundle b) { }
+            });
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, micLang);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, micLang);
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L);
+            mic.startListening(i);
+        } catch (Exception e) { micKill(); micEv("err", "0"); }
+    }
+
+    void micStop() {
+        if (!micOn && mic == null) { micMute(false); micEv("final", ""); return; }
+        micOn = false;
+        if (mic != null) { try { mic.stopListening(); } catch (Exception e) { micKill(); micEv("final", ""); } }
+        else { micKill(); micEv("final", ""); }
+        ui.postDelayed(() -> { if (!micOn) micMute(false); }, 1500);
+    }
+
+    void openAppInfo() {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception ignored) { }
     }
 
     void sendTok(String at) {
@@ -807,6 +937,12 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        /** voice input for the assistant; results come back through window.__mic(event, text) */
+        @JavascriptInterface public void micStart(String lang) { ui.post(() -> MainActivity.this.micStart(lang)); }
+        @JavascriptInterface public void micStop() { ui.post(MainActivity.this::micStop); }
+        @JavascriptInterface public void micCancel() { ui.post(MainActivity.this::micKill); }
+        @JavascriptInterface public void openAppInfo() { ui.post(MainActivity.this::openAppInfo); }
+
         @JavascriptInterface
         public String model() {
             String mf = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER, md = Build.MODEL == null ? "" : Build.MODEL;

@@ -39,7 +39,14 @@ sides(){const r=s=>{const e=[...document.querySelectorAll(s)].pop();if(!e)return
 const pc=document.querySelector('#aiP .aipc').getBoundingClientRect();return {mid:(pc.left+pc.right)/2,u:r('#aiP .aim.u .aib'),a:r('#aiP .aim.a:not(#aiLive) .aib.a'),dir:document.documentElement.dir}},
 icons(){const h=s=>{const e=document.querySelector(s);return e?e.innerHTML:''};return {hist:h('#aiP [data-ai=hist]'),newc:h('#aiP [data-ai=new]'),close:h('#aiP [data-ai=close]'),send:h('#aiSend'),tools:h('#aiP .aim.a:not(#aiLive) .aitools')}},
 done(){return !aiJob()&&aiMsgs.length>=2},
-last(){const m=aiMsgs[aiMsgs.length-1];return m?{t:m.t,ms:m.ms,mdl:m.mdl,err:m.err}:null}};\n`;
+last(){const m=aiMsgs[aiMsgs.length-1];return m?{t:m.t,ms:m.ms,mdl:m.mdl,err:m.err,acts:(m.acts||[]).length}:null},
+seed(){D.files.push({id:'tf1',name:'Quiz 1',created:Date.now(),updated:Date.now(),records:[{id:'r1',code:'1001',qty:7,note:'',t:1},{id:'r2',code:'1002',qty:9,note:'',t:2}]});save(true);return true},
+click(sel){const e=document.querySelector(sel);if(!e)return false;e.click();return true},
+menu(){const m=document.querySelector('#aiMenu');return {shown:!!m&&!m.hidden&&m.getBoundingClientRect().height>0,items:m?[...m.querySelectorAll('button[data-ai]')].map(b=>b.dataset.ai+':'+(b.dataset.k||'')):[]}},
+pend(){return aiPend.map(a=>a.k+':'+(a.fid||''))},
+qty(code){const f=D.files.find(x=>x.id==='tf1');const r=f&&f.records.find(x=>x.code===code);return r?r.qty:null},
+reacts(){return [...document.querySelectorAll('#aiP .aire')].map(e=>e.textContent)},
+kb(h){window.__kb(h);return new Promise(res=>setTimeout(()=>{const box=document.querySelector('#aiP .aibox').getBoundingClientRect(),lg=document.querySelector('#aiP .ailog'),lr=lg.getBoundingClientRect(),ms=[...lg.querySelectorAll('.aim')].pop(),mr=ms?ms.getBoundingClientRect():null;res({boxBottom:box.bottom,ih:innerHeight,logBottom:lr.bottom,lastBottom:mr?mr.bottom:0,atEnd:lg.scrollHeight-lg.scrollTop-lg.clientHeight<4})},250))}};\n`;
   s = s.slice(0, brace + 1) + '\n' + hook + s.slice(brace + 1);
   fs.writeFileSync(TMP, s);
 }
@@ -71,6 +78,11 @@ async function phone(b, { lang, hang }) {
       const m = (u.match(/models\/([^:]+):streamGenerateContent/) || [])[1];
       calls.push(m);
       if (hang && m === hang) return new Promise(() => {}); // never answers
+      const sent = r.request().postData() || '';
+      if (sent.includes('file_id=tf1')) {
+        const fc = 'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: 'رفعت درجة الكود 1001.' }, { functionCall: { name: 'set_grades', args: { file_id: 'tf1', changes: [{ code: '1001', grade: 10 }, { code: '7777', grade: 5 }] } } }] } }] }) + '\n\n';
+        return r.fulfill({ status: 200, contentType: 'text/event-stream', body: fc });
+      }
       const body = lang === 'en'
         ? 'Open **Settings → Scanning** and pick the scanning type.\n- Tap Save.\nSuggestions: How do I share a file? | How do I back up?'
         : 'افتح **الإعدادات ← الرصد** واختار نوع الرصد.\n- دوس حفظ.\nاقتراحات: إزاي أبعت الملف؟ | إزاي أعمل نسخة احتياطية؟';
@@ -126,6 +138,42 @@ test('assistant: sides follow the language, Daftari icons, fast streamed reply',
       assert.ok(ic.send.includes(ICON.send), `${lang}: send icon`);
       assert.ok(ic.tools.includes(ICON.copy) && ic.tools.includes(ICON.clock), `${lang}: reply tools icons`);
       assert.deepEqual(errs.filter((e) => !/fetch|network|Failed to load|import|firebase/i.test(e)), [], `${lang}: page errors`);
+      await ctx.close();
+    }
+    // + menu, a Rasd grades file, a prepared change applied only on "Apply", reactions, the keyboard
+    {
+      const { ctx, page, errs } = await phone(b, { lang: 'ar' });
+      await page.evaluate(() => window.__rasdT.seed());
+      await page.evaluate(() => window.__rasdT.click('#aiP [data-ai=plus]'));
+      const m = await page.evaluate(() => window.__rasdT.menu());
+      console.log('menu', JSON.stringify(m));
+      assert.ok(m.shown, 'the + menu shows');
+      for (const it of ['att:cam', 'att:gal', 'att:doc', 'rasdList:']) assert.ok(m.items.includes(it), 'menu has ' + it);
+      await page.evaluate(() => window.__rasdT.click('#aiMenu [data-ai=rasdList]'));
+      await shot(page, 'ai-ar-rasdfile');
+      assert.ok(await page.evaluate(() => window.__rasdT.click('#aiMenu [data-ai=rasdPick][data-id=tf1]')), 'the Rasd file can be picked');
+      assert.deepEqual(await page.evaluate(() => window.__rasdT.pend()), ['rasd:tf1']);
+      await page.evaluate(() => window.__rasdT.ask('ارفع درجة 1001'));
+      await page.waitForFunction(() => window.__rasdT.done(), null, { timeout: 10000 });
+      const last = await page.evaluate(() => window.__rasdT.last());
+      assert.equal(last.acts, 1, 'one prepared change');
+      assert.equal(await page.evaluate(() => window.__rasdT.qty('1001')), 7, 'nothing changes before Apply');
+      await shot(page, 'ai-ar-change');
+      assert.ok(await page.evaluate(() => window.__rasdT.click('#aiP [data-ai=do]')));
+      assert.equal(await page.evaluate(() => window.__rasdT.qty('1001')), 10, 'Apply changes the grade');
+      // reactions: the smile button opens the bar, a tap adds the reaction
+      assert.ok(await page.evaluate(() => window.__rasdT.click('#aiP [data-ai=reb]')));
+      assert.ok(await page.evaluate(() => window.__rasdT.click('#aiReO [data-e="👍"]')));
+      assert.deepEqual(await page.evaluate(() => window.__rasdT.reacts()), ['👍']);
+      // mic button is there
+      assert.ok(await page.evaluate(() => !!document.querySelector('#aiMicB')), 'mic button');
+      // the keyboard: the box sits above it and the last message stays in view
+      const k = await page.evaluate(() => window.__rasdT.kb(300));
+      console.log('keyboard', JSON.stringify(k));
+      await shot(page, 'ai-ar-keyboard');
+      assert.ok(k.boxBottom <= k.ih - 300 + 1, 'the input box is above the keyboard');
+      assert.ok(k.atEnd && k.lastBottom <= k.logBottom + 1, 'the last message is in view');
+      assert.deepEqual(errs.filter((e) => !/fetch|network|Failed to load|import|firebase/i.test(e)), [], 'page errors');
       await ctx.close();
     }
     // the first model never answers: after a few seconds the next model answers instead of waiting forever

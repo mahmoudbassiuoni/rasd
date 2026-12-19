@@ -1,4 +1,4 @@
-# Tests the shared-category duplicate rule on every change to Rasd's app code, the Firestore
+# Tests the shared-category duplicate rule (and that the home page fits the screen) on every change to Rasd's app code, the Firestore
 # rules or the tests: the app's own matching code (taken from index.html) and the Firestore
 # rules in the emulator. Needs no secrets and publishes nothing.
 name: Test Rasd duplicate rule
@@ -33,5 +33,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: App code (3-part name match)
         run: npm run test:client
+      - name: Home page fits the screen (Chrome)
+        run: npm run test:layout
       - name: Firestore rules (emulator)
         run: npm run test:rules

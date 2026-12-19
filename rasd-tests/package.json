@@ -1,16 +1,18 @@
 {
   "name": "rasd-tests",
-  "description": "Tests for Rasd's shared-category duplicate rule and access-request alerts (app code + Firestore rules)",
+  "description": "Tests for Rasd: shared-category duplicate rule, access-request alerts (app code + Firestore rules) and the home page fitting the screen",
   "scripts": {
     "test:client": "node --test client.test.js reqs.client.test.js",
     "test:rules": "firebase emulators:exec --only firestore --project rasd-rules-test \"node --test --test-concurrency=1 rules.test.js reqs.rules.test.js\"",
-    "test": "npm run test:client && npm run test:rules"
+    "test": "npm run test:client && npm run test:layout && npm run test:rules",
+    "test:layout": "node --test home.layout.test.js"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
     "acorn": "^8.19.2",
     "firebase": "^11.10.0",
-    "firebase-tools": "^14.27.0"
+    "firebase-tools": "^14.27.0",
+    "playwright-core": "^1.57.0"
   },
   "private": true
 }

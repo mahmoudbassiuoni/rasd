@@ -101,3 +101,22 @@ test('a user writes only his own Google name; the admin reads them all', async (
   await assertFails(getDocs(collection(as(B), 'rasd_names')));
   await assertSucceeds(getDocs(collection(as(OWNER), 'rasd_names')));
 });
+
+test('a removed user reads and writes nothing, even while still named on a sheet or a shared category', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'rasd_fcats', 'c1'), { name: 'shared', who: [A] });
+    await setDoc(doc(db, 'rasd_fcodes', 'k1'), { cat: 'c1', by: A, fid: 'f' });
+    await deleteDoc(doc(db, 'rasd_users', A));
+  });
+  await assertFails(getDoc(doc(as(A), 'rasd_sheets', 's1')));
+  await assertFails(getDocs(collection(as(A), 'rasd_sheets', 's3', 'rows')));
+  await assertFails(setDoc(doc(as(A), 'rasd_sheets', 's1', 'rows', 'r9'), row('CW1', A)));
+  await assertFails(getDoc(doc(as(A), 'rasd_fcats', 'c1')));
+  await assertFails(getDoc(doc(as(A), 'rasd_fcodes', 'k1')));
+  await assertFails(deleteDoc(doc(as(A), 'rasd_fcodes', 'k1')));
+  await assertFails(updateDoc(doc(as(A), 'rasd_fcats', 'c1'), { name: 'mine now' }));
+  await assertFails(setDoc(doc(as(A), 'rasd_names', A), { e: A, nm: 'x', at: 1 }));
+  const own = await assertSucceeds(getDoc(doc(as(A), 'rasd_users', A)));
+  assert.equal(own.exists(), false);
+});

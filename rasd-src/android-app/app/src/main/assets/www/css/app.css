@@ -314,6 +314,7 @@ main{padding:8px 0 120px}
 .dock .in{max-width:720px;margin:auto;display:flex;gap:8px}
 /* shared sheets: "New sheet" and "Upload a sheet" share the row evenly, each on one line */
 .shdock .btn{flex:1;min-width:0;padding:0 10px;white-space:nowrap}
+.crow .cro{display:block;padding:8px 2px;line-height:1.5;word-break:break-word}
 .btn{min-height:52px;border-radius:14px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:var(--card);border:1px solid var(--line)}
 .btn.pri{background:var(--acc);color:#fff;border:0;flex:1;font-size:17px}
 .btn.bad{background:var(--bad);color:#fff;border:0}

@@ -1,9 +1,9 @@
 {
- "code": 108,
- "name": "1.6.4",
+ "code": 109,
+ "name": "1.6.5",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4640455,
- "sha256": "fb77834abecb4aef8b12b6c97ff77d4092cb5e73fdae721804abe657d75236eb",
- "notes": "• التصنيف المشترك بيظهر عند المعيد على طول. • التصنيفات و«ملف جديد» ظاهرين في «كمّل على ملف» و«تصفح الملفات». • رسالة الكود المتكرر: مين رصده وامتى ودرجته. • اسمك «م. …» بيتكتب في ملفاتك، ولازم تكتبه أول دخول. • الرسايل بتتشال بالسحب.",
- "notes_en": "• A shared category shows up for members right away. • Categories and “New file” on both file screens. • The duplicate-code box says who, when and the grade. • Your name goes into your files and is asked on first entry. • Swipe messages away."
+ "size": 4640535,
+ "sha256": "d0248bc403a0769265b1ecdbfd4aa2704ea3c19385df4b1fce27617b1b44568e",
+ "notes": "• درجة الكود المتكرر بتظهر بدل الشرطة. • مفيش سحب بين التصنيفات لو مفيش تصنيفات ظاهرة.",
+ "notes_en": "• The duplicate-code box shows the grade. • No swiping between categories when none is shown."
 }

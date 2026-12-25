@@ -431,8 +431,9 @@ async function fcHeld(x){const c=D.cats.find(y=>y.id===x.cat),by=String(x.by||''
   if(c.who.some(e=>String(e).toLowerCase()===by))return true;return (await sha(by))===ADM}
 /* does the claim x stop file fid from recording its code? */
 async function fcBlocks(x,fid){return !!x&&x.fid!==fid&&!fcSame(x)&&await fcHeld(x)}
-/* my other file holding the key is left as it is (no write); a removed member's claim is taken over */
-async function fcTake(fx,key,meta){const ref=fx.fs.doc(fx.db,'rasd_fcodes',key);return fx.fs.runTransaction(fx.db,async tx=>{const d=await tx.get(ref);if(d.exists()&&d.data().fid!==meta.fid){const x=d.data();if(fcSame(x))return {ok:1,mine:1};if(await fcHeld(x))return {dup:x}}tx.set(ref,{...meta,at:fx.fs.serverTimestamp()});return {ok:1}})}
+/* the claim follows my newest record of the code (so it carries that grade and time), also when an older file of mine holds it;
+   an older record leaves it as it is; a removed member's claim is taken over */
+async function fcTake(fx,key,meta){const ref=fx.fs.doc(fx.db,'rasd_fcodes',key);return fx.fs.runTransaction(fx.db,async tx=>{const d=await tx.get(ref);if(d.exists()&&d.data().fid!==meta.fid){const x=d.data();if(fcSame(x)){if(!((meta.t||0)>(x.t||0)))return {ok:1,mine:1}}else if(await fcHeld(x))return {dup:x}}tx.set(ref,{...meta,at:fx.fs.serverTimestamp()});return {ok:1}})}
 /* claims every code of f; returns {dups:[{c,x}]} or {net:1}. A code another file holds is left out of the claims and listed */
 async function fcClaimAll(f){let fx;try{fx=await fbUser()}catch(e){return {net:1}}const dups=[];
   for(const c of fcCodes(f)){let r;try{r=await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){return {net:1}}if(!r.ok)dups.push({c,x:r.dup})}
@@ -475,8 +476,8 @@ async function fcLoad(){if(!accMe())return;try{const fx=await fbUser(),me=String
   /* once per device after 1.4.14: claim this device's shared codes under the new key. The old claims stay
      (and are freed with their codes), so members still on an older version keep their old check */
   for(const p of LS.get('rasd_fcq')||[]){const f=D.files.find(y=>y.id===p.fid);if(f&&f.records.some(r=>!r.nm&&r.code===p.code))await fcQty(f,p.code)}
-  /* once per device after 1.6.4 the own claims are written again, now with grade and time */
-  if(LS.get('rasd_fckv')!==3&&D.set.mode!=='sn'){let ok=true;for(const f of D.files){if(!fcOn(f.cat))continue;for(const c of fcCodes(f)){try{await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){ok=false}}}if(ok)LS.set('rasd_fckv',3)}
+  /* once per device after 1.6.5 the own claims are written again, so that each carries its grade and time */
+  if(LS.get('rasd_fckv')!==4&&D.set.mode!=='sn'){let ok=true;for(const f of D.files){if(!fcOn(f.cat))continue;for(const c of fcCodes(f)){try{await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){ok=false}}}if(ok)LS.set('rasd_fckv',4)}
   if(ch){save();fcRedraw()}}catch(e){}}
 async function fcSeen(f,code){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',fcKeyOf(f.cat,code,f.name)));if(d.exists()&&await fcBlocks(d.data(),f.id)){beep(true);if(scanning)flash('dup');fcDupBox(code,d.data());return false}return true}catch(e){toast(t('fcNeedNet'),'bad');return false}}
 async function fcClaim(f,rec){const fail=r=>{if(!D.files.includes(f))return;f.records=f.records.filter(x=>x!==rec);save();render();updScan();if(r&&r.dup)fcDupBox(rec.code,r.dup);else toast(t('fcNeedNet'),'bad')};

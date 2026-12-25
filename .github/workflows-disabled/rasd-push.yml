@@ -1,5 +1,5 @@
 # Sends an instant "new update" push to every phone with Rasd
-# whenever rasd/version.json changes. Uses the same FCM_SA secret as Daftari
+# whenever docs/version.json changes. Uses the same FCM_SA secret as Daftari
 # (both apps are in the same Firebase project). Without it, this step is skipped.
 name: Notify new Rasd version
 on:
@@ -36,7 +36,7 @@ jobs:
           import json, os, subprocess, time, requests
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
-          v = json.load(open('rasd/version.json'))
+          v = json.load(open('docs/version.json'))
           test = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
           try:
               old = json.loads(subprocess.check_output(['git', 'show', 'HEAD~1:rasd/version.json']).decode())

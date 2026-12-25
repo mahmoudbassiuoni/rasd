@@ -141,15 +141,15 @@
         && request.resource.data.by == rasdMe() && request.resource.data.at == request.time;
       allow delete: if rasdOwner();
     }
-    // one file per code, shared category and name group: the file that holds the key is the only one that may change
-    // or free it, unless its holder was taken off the category's list (then any member on the list may take it over).
-    // The same person's other files need no write here: the app lets them record without touching the claim.
+    // one claim per code, shared category and name group: only the person who holds it may change or free it, unless
+    // they were taken off the category's list (then any member on the list may take it over). Their own newer record
+    // of the code, in any file, moves the claim there.
     match /rasd_fcodes/{id} {
       allow read: if rasdOwner() || (rasdOk() && (resource == null || rasdFcOk(resource.data.cat)));
       allow create: if rasdFcOk(request.resource.data.cat) && rasdFcodeOk(request.resource.data);
       allow update: if rasdFcOk(request.resource.data.cat) && rasdFcodeOk(request.resource.data)
         && request.resource.data.cat == resource.data.cat
-        && ((resource.data.by == rasdMe() && resource.data.fid == request.resource.data.fid) || !rasdFcHeld(resource.data));
+        && (resource.data.by == rasdMe() || !rasdFcHeld(resource.data));
       allow delete: if rasdOwner() || (rasdOk() && resource.data.by == rasdMe());
     }
     // ==================== END RASD ====================

@@ -129,9 +129,10 @@ test('the admin\'s claim is never taken over, though the admin is not on the lis
   await assertFails(setDoc(doc(as(A), 'rasd_fcodes', 'adm'), claim(A, 'fileA')));
 });
 
-test('the same person\'s second file does not change the claim (the app records without a write)', async () => {
+test('the same person\'s second file may take over the claim (their newer record of the code)', async () => {
   await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
-  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA2')));
+  await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA2', { q: 7, t: Date.now() })));
+  await assertFails(setDoc(doc(as(B), 'rasd_fcodes', KEY), claim(B, 'fileB')));
 });
 
 test('the admin manages categories and can clear any claim', async () => {

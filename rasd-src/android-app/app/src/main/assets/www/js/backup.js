@@ -106,7 +106,7 @@ function gStartup(){if(!gAuto()||!LS.get('rasd_gdirty'))return;if(gtok())return 
 function syncDraft(){if(!draft)return;const g=id=>document.getElementById(id);if(g('sEco'))draft.eco=g('sEco').checked;if(g('sCheer'))draft.cheer=g('sCheer').checked;if(g('sDayG'))draft.dayGroups=g('sDayG').checked;if(g('sSleep'))draft.sleep=g('sSleep').checked;if(g('sSleepMin')){const n=num(g('sSleepMin').value);draft.sleepMin=n&&n>0?n:1}if(g('sDefQ')){const v=g('sDefQ').value.trim(),n=num(v);draft.defQty=v===''||n==null||isNaN(n)?'1':v}if(g('sNote'))draft.note=g('sNote').checked;if(g('sSound'))draft.sound=g('sSound').checked;if(g('sVib'))draft.vib=g('sVib').checked;if(g('sExt'))draft.ext=g('sExt').dataset.val;if(document.querySelector('#app [data-fmt]'))draft.formats=[...document.querySelectorAll('#app [data-fmt]')].filter(c=>c.checked).map(c=>c.dataset.fmt)}
 let pvFrom=null,swX=null;
 /* category pager: all category lists side by side; the finger drags them, then they glide into place */
-const catIds=()=>{const ids=['all',...D.cats.map(c=>c.id)];if(inCat(byDate(),'none').length)ids.push('none');return ids};
+const catIds=()=>{if(!D.cats.length){curCat='all';return ['all']}const ids=['all',...D.cats.map(c=>c.id)];if(inCat(byDate(),'none').length)ids.push('none');return ids};
 const pgSign=()=>document.documentElement.dir==='rtl'?1:-1;
 /* files grouped by the day they were made, then by hall */
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};

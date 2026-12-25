@@ -149,6 +149,12 @@ test('the same person may record the code in two of his own matching files', asy
   assert.deepEqual(plain(await A.fcTake(fx, 'k', { cat: 'c1', fid: 'myFile2', by: ME })), { ok: 1, mine: 1 });
   assert.equal(store.doc, mine, 'the claim stays with the first file (it moves over if that file is deleted)');
   assert.equal(await A.fcBlocks(mine, 'myFile2'), false);
+  // a newer record of mine takes the claim with it (its grade and time); an older one leaves it
+  const old = fakeFx({ cat: 'c1', fid: 'myFile1', by: ME, t: 100 });
+  assert.deepEqual(plain(await A.fcTake(old.fx, 'k', { cat: 'c1', fid: 'myFile2', by: ME, t: 200, q: 9 })), { ok: 1 });
+  assert.equal(old.store.doc.fid, 'myFile2'); assert.equal(old.store.doc.q, 9);
+  assert.deepEqual(plain(await A.fcTake(old.fx, 'k', { cat: 'c1', fid: 'myFile1', by: ME, t: 100, q: 4 })), { ok: 1, mine: 1 });
+  assert.equal(old.store.doc.q, 9);
 });
 
 test('a code held by someone taken off the category\'s list blocks nobody and is taken over', async () => {

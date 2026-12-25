@@ -10,7 +10,7 @@ async function accList(){
   for(const [u,h] of [[api,{Accept:'application/vnd.github.raw+json'}],[raw,{}]]){try{const r=await fetch(u,{cache:'no-store',headers:h});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.u)){LS.set('rasd_acl',j);return j}}}catch(e){}}
   return null}
 let appOn=false;
-function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);setTimeout(accWatch,1200);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500);setTimeout(nameSync,7000);setTimeout(bkNag,6000);appStarted()}
+function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);setTimeout(accWatch,1200);setTimeout(fcWatch,1400);const g=$('#gate');if(!nameOk(profGet().ta))nameGate();else if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500);setTimeout(nameSync,7000);setTimeout(bkNag,6000);appStarted()}
 function gateShow(st,email){let g=$('#gate');if(g&&g.classList.contains('gone')){g.remove();g=null}if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
   const logo=GLOGO,busy=st==='wait';
   const msg={wait:[t('gTitle'),t('gWait')],in:[t('gTitle'),t('gSub')],no:[t('gNo'),t('gNoSub')],kick:[t('gKick'),t('gKickSub')],net:[t('gTitle'),t('gNet')],scope:[t('gTitle'),t('gDriveSub')],err:[t('gTitle'),t('gErr')]}[st]||[t('gTitle'),t('gSub')];
@@ -21,6 +21,13 @@ function gateShow(st,email){let g=$('#gate');if(g&&g.classList.contains('gone'))
   g.onclick=e=>{const b=e.target.closest('[data-gate]');if(!b)return;const a=b.dataset.gate;if(a==='in')gateLogin(true,false);else if(a==='other')gateLogin(true,true);else if(a==='retry')gateCheck();else if(a==='req')reqSend('app')}}
 const GG='<svg viewBox="0 0 48 48" width="24" height="24"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 let GLOGO='';
+/* nobody goes further without a name: it is what the others see and what goes into their files. Back only leaves the app */
+function nameGate(){let g=$('#gate');if(g&&g.classList.contains('gone')){g.remove();g=null}if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+  const G=LS.get('rasd_gname'),pre=profGet().ta||(G&&G.e===(accMe()||{}).e?G.n:'');g.onclick=null;
+  g.innerHTML=`<div class="gw" id="nameg"><div class="glogo">${GLOGO}</div><h1>${t('meT')}</h1><p>${t('meSub')}</p><input class="f" id="nmIn" dir="auto" maxlength="60" autocomplete="name" placeholder="${t('mePh')}" value="${esc(pre)}"><div class="gnote" id="nmErr"></div><button class="gbtn pri" id="nmOk">${t('meGo')}</button></div>`;
+  const go=()=>{const n=bareName($('#nmIn').value);if(!nameOk(n)){$('#nmErr').textContent=t('meBad');return}
+    const p=profGet();p.ta=n;LS.set('rasd_prof',p);LS.set('rasd_ta',n);$('#nmIn').blur();g.classList.add('gone');setTimeout(()=>{if(g.classList.contains('gone'))g.remove()},350);presPing(true);setTimeout(appStarted,400)};
+  $('#nmOk').onclick=go;$('#nmIn').onkeydown=e=>{if(e.key==='Enter')go()}}
 async function userEmail(){const tk=gtok();if(!tk)return null;try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}});if(r.status===401||r.status===403){LS.set('rasd_gtok',null);return null}if(!r.ok)return null;const j=await r.json(),em=(j.email||'').toLowerCase();if(em&&j.name)LS.set('rasd_gname',{e:em,n:String(j.name).slice(0,100)});return em||null}catch(e){return null}}
 // a user's Google name is kept on the server so the admin picks people by name, not by e-mail
 async function nameSync(){const me=accMe();if(!me||!appOn||isAdm())return;
@@ -57,7 +64,7 @@ async function accServer(me){try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'ra
 // what the phone remembers about being allowed is dropped; nothing of theirs on the phone is deleted
 function accForget(me){LS.set('rasd_off',me.h);LS.set('rasd_fsok',null);const l=LS.get('rasd_acl');if(l&&l.u){l.u=l.u.filter(x=>x.h!==me.h);LS.set('rasd_acl',l)}}
 let accUnsub=null;
-function accStop(){if(accUnsub){accUnsub();accUnsub=null}}
+function accStop(){if(accUnsub){accUnsub();accUnsub=null}fcStop()}
 function accLock(){const me=accMe();if(!me||me.h===ADM)return;accForget(me);accStop();appOn=false;try{stopScan()}catch(e){}try{aiClose();tourClose()}catch(e){}
   if(shUnsub){shUnsub();shUnsub=null}shList=null;closeSheet();$('#app').innerHTML='';view='home';gateShow('no',me.e)}
 async function accWatch(){const me=accMe();if(!me||!appOn||me.h===ADM||accUnsub)return;try{const fx=await fbUser();if(accUnsub||!fx.fs.onSnapshot)return;
@@ -160,7 +167,7 @@ async function presPing(open){const me=accMe();if(!me||!appOn||document.hidden&&
   await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_presence',me.e),{e:me.e,ta:profGet().ta||'',last:now,off:false,ver:(()=>{try{return RasdNative.version()}catch(e){return 'web'}})(),...(o?{lastOpen:now,dev:devModel()}:{})},{merge:true})}catch(e){}}
 function devModel(){try{const n=RasdNative.model();if(n)return n}catch(e){}const m=/Android [\d.]+;\s*([^;)]+?)(?:\s+Build\/[^;)]*)?[;)]/.exec(navigator.userAgent);return m?m[1].trim():(/iPhone|iPad/.test(navigator.userAgent)?'iPhone':'Web')}
 async function presOff(){const me=accMe();if(!me||!fb||!fb.auth.currentUser)return;try{await fb.fs.setDoc(fb.fs.doc(fb.db,'rasd_presence',me.e),{last:Date.now(),off:true},{merge:true})}catch(e){}}
-setInterval(()=>presPing(),60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)presOff();else{presOpen=false;presPing(true);cfgLoad();fcLoad()}});
+setInterval(()=>presPing(),60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)presOff();else{presOpen=false;presPing(true);cfgLoad();fcLoad();fcWatch()}});
 let upQ=null,upSyncAt=0;
 async function upSync(force){const me=accMe();if(!me||!D.files.some(f=>f.up))return;if(!force&&Date.now()-upSyncAt<60000)return;upSyncAt=Date.now();
   try{const fx=await fbUser(),c=fx.fs.collection(fx.db,'rasd_uploads'),q=await fx.fs.getDocs(isAdm()?c:fx.fs.query(c,fx.fs.where('by','==',me.e))),have=new Set(q.docs.map(d=>d.id));let ch=false;
@@ -201,18 +208,18 @@ function profSheet(after){const p=profGet();let addD=new Date().getDay();
   const onC=e=>{const d=e.target.closest('[data-dd]');if(d){addD=+d.dataset.dd;$('#sheet').querySelectorAll('[data-dd]').forEach(x=>x.classList.toggle('on',x===d));return}
     const x=e.target.closest('[data-sd]');if(x){keep();p.slots.splice(+x.dataset.sd,1);return draw()}
     if(e.target.closest('#sAdd')){keep();if(addSlot(false))draw();return}
-    if(e.target.closest('#pSave')){keep();if(!addSlot(true))return;if(!p.ta)return toast(t('upNeed',{f:t('upTa')}),'bad');if(!p.slots.length)return toast(t('prNoSlots'),'bad');
+    if(e.target.closest('#pSave')){keep();if(!addSlot(true))return;if(!nameOk(p.ta))return toast(t('upNeed',{f:t('upTa')}),'bad');p.ta=bareName(p.ta);if(!p.slots.length)return toast(t('prNoSlots'),'bad');
       LS.set('rasd_prof',p);LS.set('rasd_ta',p.ta);toast(t('prSaved'),'ok');if(after)return after();closeSheet()}};
   const draw0=draw;draw=()=>{draw0();$('#sheet').onclick=onC};draw()}
 function upNext(ok){if(!upQ)return;if(ok)upQ.done++;upQ.i++;
   if(upQ.i<upQ.ids.length){cur=upQ.ids[upQ.i];const f=F();if(upQ.auto){const p=profGet(),r=slotFor(f,upQ.date);if(r.i>-1){const s=p.slots[r.i],v={ta:p.ta,date:upQ.date,hall:s.hall,from:s.from,to:s.to};f.meta=v;return uplDo(f,v,null)}}return uplSheet()}
   const n=upQ.done;upQ=null;selMode=false;sel.clear();closeSheet();render();if(n)toast(t('upAllOk',{n:fmt(n)}),'ok')}
 async function secClaim(fx,f,me){const a=secOf(f.name),ids=a?a.s.map(x=>a.g+'_S'+x):[];
-  for(const id of ids){const d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_secs',id));if(d.exists()&&d.data().fid!==f.id){const x=d.data();const e=new Error('secdup');e.msg=t('secDupUp',{s:fmt(+id.split('_S').pop()),f:x.name||'',b:x.by||''});throw e}}
+  for(const id of ids){const d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_secs',id));if(d.exists()&&d.data().fid!==f.id){const x=d.data();const e=new Error('secdup');e.msg=t('secDupUp',{s:fmt(+id.split('_S').pop()),f:x.name||'',b:taShown(x)});throw e}}
   for(const id of (f.secIds||[]))if(!ids.includes(id)){try{await fx.fs.deleteDoc(fx.fs.doc(fx.db,'rasd_secs',id))}catch(e){}}
   for(const id of ids)await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_secs',id),{fid:f.id,name:f.name,by:me.e});f.secIds=ids}
 async function uplDo(f,v,b){try{const fx=await fbUser(),p=pName(f.name)||{},me=accMe(),s=f.records.slice().sort((a,b)=>a.t-b.t);await secClaim(fx,f,me);
-      await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_uploads',f.id),{fid:f.id,name:f.name,k:p.k||'',n:p.n||0,u:p.u||'',late:!!p.late,lw:p.lw||'',sec:p.sec||'',...v,by:me.e,at:fx.fs.serverTimestamp(),
+      await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_uploads',f.id),{fid:f.id,name:f.name,k:p.k||'',n:p.n||0,u:p.u||'',late:!!p.late,lw:p.lw||'',sec:p.sec||'',...v,ta:engName(v.ta),by:me.e,at:fx.fs.serverTimestamp(),
         codes:s.filter(r=>!r.nm).map(r=>({c:r.code,q:r.qty??null})),names:s.filter(r=>r.nm).map(r=>({n:r.code,q:r.qty??null}))});
       f.up=Date.now();save();if(upQ)return upNext(true);closeSheet();toast(t('upOk'),'ok');render()}
     catch(e){console.error(e);if(b){b.disabled=false;b.innerHTML=ic('upl')+' '+t('upGo')}toast(fsErr(e),'bad');if(upQ&&!b){upQ.auto=false;upQ.i--;upNext(false)}}}

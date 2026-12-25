@@ -13,7 +13,7 @@ const { load } = require('./lib/app');
 const { ownerEmail } = require('./lib/rules');
 
 const NAMES = ['CORE0', 'core', 'lsuf', 'reEsc', 'nmRe', 'canon', 'nmMatch', 'pName', 'shId',
-  'fcGrp', 'fcKeyOf', 'fcCodes', 'fcMeta', 'fcTake', 'fcSame', 'fcHeld', 'fcBlocks', 'sha', 'ADM',
+  'fcGrp', 'fcKeyOf', 'fcCodes', 'NM_PRE', 'bareName', 'engName', 'fcMeta', 'fcTake', 'fcSame', 'fcHeld', 'fcBlocks', 'sha', 'ADM',
   'tplName', 'tplRows', 'tplVal'];
 const ME = 'a@example.com', OTHER = 'b@example.com', GONE = 'removed@example.com';
 

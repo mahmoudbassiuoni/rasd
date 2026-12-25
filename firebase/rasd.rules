@@ -47,7 +47,8 @@
     }
     // a shared-category code: the key's own fields only, the writer is the signed-in member, the time is the server's
     function rasdFcodeOk(d) {
-      return d.keys().hasOnly(['cat', 'code', 'k', 'uni', 'st', 'fid', 'name', 'by', 'ta', 'hall', 'sec', 'at'])
+      return d.keys().hasOnly(['cat', 'code', 'k', 'uni', 'st', 'fid', 'name', 'by', 'ta', 'hall', 'sec', 'at', 'q', 't'])
+        && (!('q' in d) || d.q is number) && (!('t' in d) || d.t is int)
         && d.cat is string && d.code is string && d.code.size() <= 300 && d.k is string && d.uni is string && d.st is string
         && d.fid is string && d.name is string && d.name.size() <= 200 && d.by == rasdMe()
         && d.ta is string && d.hall is string && d.sec is string && d.at == request.time;

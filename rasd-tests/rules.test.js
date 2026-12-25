@@ -61,6 +61,13 @@ test('another member sees who holds the code but cannot take it over', async () 
   await assertFails(deleteDoc(doc(as(B), 'rasd_fcodes', KEY)));
 });
 
+test('a claim may carry the grade and the record time, and they follow an edit', async () => {
+  await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA', { q: 8.5, t: Date.now() })));
+  await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA', { q: 10, t: Date.now() })));
+  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA', { q: 'ten' })));
+  await assertFails(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA', { extra: 1 })));
+});
+
 test('the holder may re-save the claim from the same file and free it', async () => {
   await setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA'));
   await assertSucceeds(setDoc(doc(as(A), 'rasd_fcodes', KEY), claim(A, 'fileA', { name: 'CW1 KNU Sec 3,4', sec: '3,4' })));

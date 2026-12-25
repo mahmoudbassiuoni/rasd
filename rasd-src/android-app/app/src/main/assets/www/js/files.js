@@ -17,14 +17,16 @@ function home(){
   <div class="minirow"><button class="mini" data-go="help"><span class="c" style="background:linear-gradient(#6aa8ff,#2459e8)">?</span>${t('help')}</button><button class="mini" data-act="bk"><span class="c" style="background:linear-gradient(#a98bff,#6a3df0);position:relative">${ic('cloud')}<i id="bkDot" class="bkdot ${bkDotC()}"></i></span>${t('bk')}<small id="bkSub" class="bksub${bkOld()?' old':''}">${bkSubT()}</small></button><button class="mini" data-act="shareApp"><span class="c" style="background:linear-gradient(#ffc145,#ef8a00)">${ic('share')}</span>${t('shareApp')}</button><button class="mini" data-act="lang"><span class="c" style="background:linear-gradient(#3fd6c3,#0f9488)">${L()==='en'?'ع':'EN'}</span>${t('langBtn')}</button></div><div class="pwr" dir="ltr">Rasd · Powered by <b>Mahmoud Nassar</b></div></div>`;
 }
 const xlIcon=`<svg class="xl" viewBox="0 0 44 50"><path d="M4 2h26l10 10v34a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="url(#gPg)" stroke="var(--pgs)"/><path d="M30 2v8a2 2 0 0 0 2 2h8" fill="var(--pg2)" stroke="var(--pgs)"/><rect x="8" y="20" width="22" height="20" rx="3" fill="url(#gGreen)"/><path d="M14 25l10 10M24 25L14 35" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
-const noFiles=`<div class="empty">${ART.add.replace('<svg','<svg style="width:110px"')}<h3>${t('noFiles')}</h3><div>${t('noFilesSub')}</div><button class="btn pri" style="margin-top:16px;flex:none" data-act="newFile">${ic('plus')} ${t('addFile')}</button></div>`;
+const noFiles=`<div class="empty">${ART.add.replace('<svg','<svg style="width:110px"')}<h3>${t('noFiles')}</h3><div>${t('noFilesSub')}</div></div>`;
+/* "new file" stays at the bottom of the two file screens, with files or without; it takes the category being shown */
+const newDock=()=>`<div class="dock shdock fdock"><div class="in"><button class="btn pri" data-act="newHere">${ic('plus')} ${t('addFile')}</button></div></div>`;
 const fmeta=f=>`${catTag(f)}${fmt(f.records.length)} ${t('codes')} · ${t('qty')} ${fmt(total(f))} · ${when(f.updated)}`;
 const rAct=f=>`<button class="ib ra" data-fup="${esc(f.id)}" aria-label="${t('upBtn')}"><span style="background:linear-gradient(${f.up?'#3ddc84,#139a4b':'#6aa8ff,#2459e8'})">${ic(f.up?'check':'upl')}</span></button><button class="ib ra" data-fsend="${esc(f.id)}" aria-label="${t('send')}"><span style="background:linear-gradient(#a98bff,#6a3df0)">${ic('send')}</span></button>`;
 function selView(fs,title){[...sel].forEach(id=>{if(!fs.some(f=>f.id===id))sel.delete(id)});const all=fs.length&&sel.size===fs.length;
     return `<div class="bar"><div class="in wrap"><button class="ib" data-act="selOff" aria-label="${t('cancel')}">${ic('x')}</button><h1>${t('selected',{n:fmt(sel.size)})}</h1>${sel.size===1?`<button class="ib" data-ren="${esc([...sel][0])}" aria-label="${t('rename')}">${ic('edit')}</button>`:''}<button class="btn" style="min-height:42px;padding:0 12px;margin-inline-end:6px" data-act="selAll">${ckc(all)} ${t('selAll')}</button></div></div>
     <main class="wrap">${grouped(fs,f=>{const rt=L()==='ar',ck=ckc(sel.has(f.id));/* the tick sits on the right in both languages */return `<button class="rowi ${sel.has(f.id)?'picked':''}" data-pick="${esc(f.id)}">${rt?ck:''}${xlIcon}<div class="g"><h3 class="fnm" dir="auto">${esc(f.name)}</h3><div class="meta">${fmeta(f)}</div></div>${f.up?`<span class="upck">${ic('check')}</span>`:''}${rt?'':ck}</button>`})}</main>
     <div class="dock"><div class="in" style="flex-wrap:wrap"><button class="btn pri" style="flex:1 1 48%;font-size:16px" data-act="upSel" ${sel.size?'':'disabled'}>${ic('upl')} ${t('upSel',{n:fmt(sel.size)})}</button><button class="btn" style="flex:1 1 48%;font-size:16px;border-color:#6a3df0;color:#6a3df0" data-act="sendSel" ${sel.size?'':'disabled'}>${ic('send')} ${t('sendN',{n:fmt(sel.size)})}</button><div class="sela"><button class="btn" style="border-color:var(--acc);color:var(--acc)" data-act="mergeSel" ${sel.size>1?'':'disabled'}>${ic('merge')}<span>${t('mergeS')}</span></button><button class="btn" style="border-color:#17864a;color:#17864a" data-act="combSel" ${sel.size?'':'disabled'}>${ic('grid')}<span>${t('combS')}</span></button><button class="btn" data-act="moveSel" ${sel.size?'':'disabled'}>${ic('tag')}<span>${t('move')}</span></button><button class="btn" data-act="${archView?'arBack':'arTo'}" ${sel.size?'':'disabled'}>${ic('box')}<span>${archView?t('arExit'):t('arTo')}</span></button><button class="btn bad" data-act="delSel" ${sel.size?'':'disabled'}>${ic('x')}<span>${t('del')}</span></button></div></div></div>`}
-function cont(){const all=byDate(),fs=inCat(all,curCat);if(selMode)return selView(fs);return bar(t('contFile'))+`<main class="wrap">${all.length?`<input class="search" id="fq" placeholder="${t('fsearch')}" inputmode="search" dir="auto">`+fSortBtn()+catBar(all)+pager(all,f=>`<div class="rowi" data-lp="${esc(f.id)}" data-fn="${esc(f.name.toLowerCase())}"><button class="g" data-cont="${esc(f.id)}" style="display:flex;gap:12px;align-items:center">${xlIcon}<div class="g"><h3 class="fnm" dir="auto">${esc(f.name)}</h3><div class="meta">${fmeta(f)}</div></div></button>${rAct(f)}</div>`,`<div class="meta" style="padding:8px 16px">${t('pickCont')} · ${t('lpHint')}</div>`):noFiles}</main>`}
+function cont(){const all=byDate(),fs=inCat(all,curCat);if(selMode)return selView(fs);return bar(t('contFile'))+`<main class="wrap">${catBar(all)}${all.length||D.cats.length?(all.length?`<input class="search" id="fq" placeholder="${t('fsearch')}" inputmode="search" dir="auto">`+fSortBtn():'')+pager(all,f=>`<div class="rowi" data-lp="${esc(f.id)}" data-fn="${esc(f.name.toLowerCase())}"><button class="g" data-cont="${esc(f.id)}" style="display:flex;gap:12px;align-items:center">${xlIcon}<div class="g"><h3 class="fnm" dir="auto">${esc(f.name)}</h3><div class="meta">${fmeta(f)}</div></div></button>${rAct(f)}</div>`,all.length?`<div class="meta" style="padding:8px 16px">${t('pickCont')} · ${t('lpHint')}</div>`:''):noFiles}</main>`+newDock()}
 let selMode=false,sel=new Set(),gq='',curCat='all';
 const CATC=['#2f6bff','#0f9488','#e8590c','#6a3df0','#d6336c','#16a34a','#b7791f','#334155'];
 function dd(id,opts,val,cls=''){const cur=opts.find(o=>o[0]===val)||opts[0]||['',''];
@@ -172,15 +174,13 @@ function browse(){const all=byDate(),fs=inCat(all,curCat);
   const qq=gq.trim().toLowerCase();
   const fRow=f=>`<div class="rowi" data-lp="${esc(f.id)}"><button class="g" data-open="${esc(f.id)}" style="display:flex;gap:12px;align-items:center">${xlIcon}<div class="g"><h3 class="fnm" dir="auto">${esc(f.name)}</h3><div class="meta">${fmeta(f)}</div></div></button>${rAct(f)}</div>`;
   let body;
-  if(!all.length)body=noFiles;else if(!fs.length&&!qq)body=`<div class="empty">${t('noFiles')}</div>`;
-  else if(!qq)body=fs.map(fRow).join('');
-  if(!qq&&all.length)body=pager(all,fRow);
+  if(!qq)body=all.length||D.cats.length?pager(all,fRow):noFiles;
   else{const fm=all.filter(f=>f.name.toLowerCase().includes(qq));const cm=[];all.forEach(f=>f.records.forEach(r=>{if([r.code,r.serial].some(x=>String(x||'').toLowerCase().includes(qq)))cm.push([f,r])}));cm.sort((a,b)=>(b[1].code.toLowerCase()===qq)-(a[1].code.toLowerCase()===qq)||b[1].t-a[1].t);
     const ex=cm.some(([f,r])=>r.code.toLowerCase()===qq&&!r.nm);
     body=(ex?`<button class="btn reppdf" data-rep="${esc(cm.find(([f,r])=>r.code.toLowerCase()===qq)[1].code)}">${ic('file')} ${t('repPdf')}</button>`:'')+(fm.length?`<h2 class="sh">${t('filesL')} · ${fmt(fm.length)}</h2>`+fm.map(fRow).join(''):'')+(cm.length?`<h2 class="sh">${t('codesL')} · ${fmt(cm.length)}</h2>`+cm.slice(0,200).map(([f,r])=>`<button class="rowi" data-hit="${esc(f.id)}" data-hc="${esc(r.code)}"><span class="pill2" style="min-width:44px;text-align:center">${fmt(r.qty)}</span><div class="g"><h3 class="mono">${esc(r.code)}</h3><div class="meta">${esc(f.name)} · ${when(r.t)}</div></div>${ic('chev','style="width:24px;height:24px"')}</button>`).join(''):'')+
       (!cm.length&&!fm.length?`<div class="empty">${t('noRes')}</div>`:'')}
   const arc=archView&&(D.arch||[]).find(a=>a.id===archView);
-  return bar(arc?esc(arc.name):t('browse'),`${arc?'':`<button class="ib" data-act="goArch" aria-label="${t('arT')}">${ic('box')}</button>`}<button class="ib" data-act="imp" aria-label="${t('imp')}">${ic('imp')}</button>`+(all.length?`<button class="btn" style="min-height:42px;padding:0 12px;margin-inline-end:6px" data-act="selOn">${ic('checks')} ${t('select')}</button>`:''))+`<main class="wrap">${arc?`<div class="arcban">${ic('box')}<span>${t('arIn',{n:esc(arc.name)})}</span><button class="btn" data-act="arExit">${t('arExit')}</button></div>`:''}${all.length?`<button class="btn pri findb" data-act="findScan">${ic('scan')} ${t('findBtn')}</button> <input class="search" id="gq" placeholder="${t('fsearch')} · ${t('gsearch')}" value="${esc(gq)}" inputmode="search" dir="auto">${fSortBtn()}`+(qq?'':catBar(all)):catBar(all)}${body}</main>`}
+  return bar(arc?esc(arc.name):t('browse'),`${arc?'':`<button class="ib" data-act="goArch" aria-label="${t('arT')}">${ic('box')}</button>`}<button class="ib" data-act="imp" aria-label="${t('imp')}">${ic('imp')}</button>`+(all.length?`<button class="btn" style="min-height:42px;padding:0 12px;margin-inline-end:6px" data-act="selOn">${ic('checks')} ${t('select')}</button>`:''))+`<main class="wrap">${arc?`<div class="arcban">${ic('box')}<span>${t('arIn',{n:esc(arc.name)})}</span><button class="btn" data-act="arExit">${t('arExit')}</button></div>`:''}${catBar(all)}${all.length?`<button class="btn pri findb" data-act="findScan">${ic('scan')} ${t('findBtn')}</button> <input class="search" id="gq" placeholder="${t('fsearch')} · ${t('gsearch')}" value="${esc(gq)}" inputmode="search" dir="auto">${fSortBtn()}`:''}${body}</main>`+(arc?'':newDock())}
 
 function preview(){
   cur=cur||D.last;const f=F();
@@ -368,7 +368,9 @@ function xlRead(buf){return new Promise((ok,no)=>{let w;try{w=new Worker('lib/xl
 async function importFile(file,cat,many){
   try{const rows=(await xlRead(await file.arrayBuffer())).filter(r=>r.some(c=>String(c).trim()!==''));
     if(!rows.length)throw 0;
-    const head=rows[0].map(c=>String(c).trim().toLowerCase());const find=re=>head.findIndex(h=>re.test(h));
+    /* the name cell an exported file carries: it stays the file's name, and is not a column to read */
+    const who=rows[0].map(c=>String(c).trim()).find(c=>/^(م\.|Eng\.)\s/.test(c))||'';
+    const head=rows[0].map(c=>String(c).trim()===who&&who?'':String(c).trim().toLowerCase());const find=re=>head.findIndex(h=>re.test(h));
     const isHead=head.some(h=>/كود|code|barcode|كمية|qty|quantity|سعر|price/.test(h));
     let ci=find(/الكود|^كود|code|barcode/),qi=find(/كمية|qty|quantity|amount/),pi=find(/سعر|price/),si=find(/سيريال|serial/),ni=find(/وصف|desc|note|اسم الصنف|item/);
     if(ci<0){ci=0;if(!isHead&&rows[0].length>1&&/^\d+$/.test(String(rows[0][0]))&&!/^\d+$/.test(String(rows[0][1])))ci=1}
@@ -382,7 +384,7 @@ async function importFile(file,cat,many){
     dup.forEach(k=>{if(!hi.has(k))map.get(k).qty=null});
     if(!map.size)throw 0;
     let base=file.name.replace(/\.[^.]+$/,'')||t('imp'),name=base,k=2;while(D.files.some(f=>f.name===name))name=base+' ('+(k++)+')';
-    const nf={id:uid(),name,cat:cat||null,created:now,updated:now,records:[...map.values()]};
+    const nf={id:uid(),name,cat:cat||null,...(who?{ta:who}:{}),created:now,updated:now,records:[...map.values()]};
     /* a shared category: every code is claimed first; codes in someone else's file are left out */
     if(fcOn(nf.cat)&&D.set.mode!=='sn'){const r=await fcClaimAll(nf);if(r.net){fcFreeAll(nf);toast(t('fcNeedNet'),'bad');return 0}if(r.dups.length){const bad=new Set(r.dups.map(d=>d.c));nf.records=nf.records.filter(x=>!bad.has(x.code));toast(t('fcImpDup',{n:fmt(bad.size)}),'bad')}}
     D.files.push(nf);if(!many){D.last=cur=nf.id;save();view='preview';q='';render();scrollTo(0,0);toast(t('impOk',{n:fmt(nf.records.length)}),'ok')}return nf.records.length}
@@ -420,7 +422,8 @@ function fcKeyOf(cid,code,name){return shId([cid,code,fcGrp(name).g].join('|'))}
 /* the key used up to 1.4.13 (CW/HW only, and the category's fixed uni and status); kept only to free old claims */
 function fcKeyOld(cid,code,name){const c=D.cats.find(x=>x.id===cid)||{},p=pName(name)||{};return shId([cid,code,p.k||'',c.uni||'',c.st||''].join('|'))}
 function fcCodes(f){return [...new Set(f.records.filter(r=>!r.nm).map(r=>r.code))]}
-function fcMeta(f,cid,name,code){const g=fcGrp(name),p=pName(name)||{},me=accMe();return {cat:cid,code,k:g.k,uni:g.u,st:g.lw,fid:f.id,name,by:me.e,ta:profGet().ta||'',hall:f.hall||'',sec:p.sec||''}}
+/* the claim also keeps the grade and the time of the record, for whoever scans the same code later */
+function fcMeta(f,cid,name,code,qty){const g=fcGrp(name),p=pName(name)||{},me=accMe(),rec=(f.records||[]).find(r=>!r.nm&&r.code===code),q=qty!==undefined?qty:rec&&rec.qty,at=rec?rec.t:Date.now();return {cat:cid,code,k:g.k,uni:g.u,st:g.lw,fid:f.id,name,by:me.e,ta:engName(profGet().ta),hall:f.hall||'',sec:p.sec||'',...(Number.isFinite(q)?{q}:{}),...(Number.isInteger(at)?{t:at}:{})}}
 /* x is held by me (any of my files) */
 const fcSame=x=>String(x&&x.by||'').toLowerCase()===String((accMe()||{}).e||'').toLowerCase();
 /* the holder of x still counts: he is on the category's list, or he is the admin. An unknown category counts (safe side) */
@@ -436,23 +439,51 @@ async function fcClaimAll(f){let fx;try{fx=await fbUser()}catch(e){return {net:1
   return {dups}}
 /* when a claim is freed, another local file of this user may hold the same code in the same group (a merged file): it takes the claim over */
 async function fcHand(fx,key,fid){for(const y of D.files){if(y.id===fid||!fcOn(y.cat))continue;const c=fcCodes(y).find(c=>fcKeyOf(y.cat,c,y.name)===key);if(c!=null){try{await fcTake(fx,key,fcMeta(y,y.cat,y.name,c))}catch(e){}return}}}
-/* prev is given when an admin edits a category: a failed save puts the old values back instead of removing it */
-async function fcPut(c,prev){try{const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_fcats',c.id),{name:c.name,uni:c.uni,st:c.st,who:c.who||[],...(c.parts?{parts:c.parts}:{}),by:accMe().e,at:fx.fs.serverTimestamp()})}catch(e){if(prev){Object.assign(c,prev);save();render();toast(t('fcNeedNet'),'bad');return}D.cats=D.cats.filter(x=>x!==c);if(curCat===c.id)curCat='all';save();render();toast(t('fcNeedNet'),'bad')}}
-/* the admin reads every shared category; a member reads only the ones whose list has his email (the rules allow nothing else) */
-async function fcLoad(){if(!accMe())return;try{const fx=await fbUser(),col=fx.fs.collection(fx.db,'rasd_fcats'),me=String(accMe().e||'').toLowerCase();
-  const q=isAdm()?await fx.fs.getDocs(col):await fx.fs.getDocs(fx.fs.query(col,fx.fs.where('who','array-contains',me)));let ch=false;const got=new Set(q.docs.map(d=>d.id));
-  for(const d of q.docs){const x=d.data(),who=Array.isArray(x.who)?x.who:[];let c=D.cats.find(y=>y.id===d.id);if(!c){c={id:d.id,name:x.name,color:CATC[D.cats.length%CATC.length]};D.cats.push(c);ch=true}
+/* prev is given when an admin edits a category: a failed save puts the old values back instead of removing it.
+   A save is remembered until the server confirms it: if the app is closed while the net is down it is sent again (again=true) */
+const fcFly={};
+function fcMark(id,on){const l=(LS.get('rasd_fcpend')||[]).filter(x=>x!==id);if(on)l.push(id);LS.set('rasd_fcpend',l)}
+async function fcPut(c,prev,again){fcMark(c.id,true);fcFly[c.id]=(fcFly[c.id]||0)+1;const slow=again?0:setTimeout(()=>toast(t('fcPend'),'bad'),8000);
+  const done=()=>{clearTimeout(slow);return !--fcFly[c.id]};
+  try{const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_fcats',c.id),{name:c.name,uni:c.uni,st:c.st,who:c.who||[],...(c.parts?{parts:c.parts}:{}),by:accMe().e,at:fx.fs.serverTimestamp()});if(done()){fcMark(c.id,false);if((c.who||[]).length)toast(t('fcSaved'),'ok')}}
+  catch(e){const last=done();if(again)return;if(last)fcMark(c.id,false);if(prev){Object.assign(c,prev);save();render();toast(t('fcNeedNet'),'bad');return}D.cats=D.cats.filter(x=>x!==c);if(curCat===c.id)curCat='all';save();render();toast(t('fcNeedNet'),'bad')}}
+function fcResend(){if(!isAdm())return;for(const id of LS.get('rasd_fcpend')||[]){const c=D.cats.find(x=>x.id===id&&x.shared);if(!c)fcMark(id,false);else if(!fcFly[id])fcPut(c,null,true)}}
+/* puts the server's shared categories into this phone's list; says whether anything changed.
+   live = the answer came from the server, so a category missing from it was really taken away */
+function fcApply(docs,live){let ch=false;const got=new Set(docs.map(d=>d.id)),mine=isAdm()?LS.get('rasd_fcpend')||[]:[];
+  for(const d of docs){if(mine.includes(d.id))continue;const x=d.data(),who=Array.isArray(x.who)?x.who:[];let c=D.cats.find(y=>y.id===d.id);if(!c){c={id:d.id,name:x.name,color:CATC[D.cats.length%CATC.length]};D.cats.push(c);ch=true}
     const xp=catParts(x.parts),kp=xp&&catBuild(xp)===x.name?xp:null;if(c.name!==x.name||c.uni!==x.uni||c.st!==x.st||!c.shared||JSON.stringify(c.who||[])!==JSON.stringify(who)||JSON.stringify(c.parts||null)!==JSON.stringify(kp)){Object.assign(c,{name:x.name,uni:x.uni,st:x.st,who,shared:true});if(kp)c.parts=kp;else delete c.parts;ch=true}}
   /* a member who is no longer listed loses the category from his list; its files keep their link, so a new listing brings them back */
-  if(!isAdm()){const n=D.cats.length;D.cats=D.cats.filter(c=>!c.shared||got.has(c.id));if(D.cats.length!==n){ch=true;if(curCat!=='all'&&curCat!=='none'&&!D.cats.some(c=>c.id===curCat))curCat='all'}}
+  if(!isAdm()&&live){const n=D.cats.length;D.cats=D.cats.filter(c=>!c.shared||got.has(c.id));if(D.cats.length!==n){ch=true;if(curCat!=='all'&&curCat!=='none'&&!D.cats.some(c=>c.id===curCat))curCat='all'}}
+  return ch}
+/* redraws the two file screens under the user's hands: the search text, the cursor and the scroll stay */
+function fcRedraw(){if((view!=='cont'&&view!=='browse')||selMode)return;const a=document.activeElement,id=a&&(a.id==='fq'||a.id==='gq')?a.id:'',v=($('#fq')||{}).value||'',y=scrollY;render();
+  const f=$('#fq');if(f&&v){f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}))}const n=id&&$('#'+id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}scrollTo(0,y)}
+const fcQuery=(fx,me)=>{const col=fx.fs.collection(fx.db,'rasd_fcats');return isAdm()?col:fx.fs.query(col,fx.fs.where('who','array-contains',me))};
+/* live: a category the admin shares (or changes, or takes back) reaches an open app at once */
+let fcUnsub=null,fcBusy=false,fcTimer=0;
+function fcStop(){clearTimeout(fcTimer);if(fcUnsub){fcUnsub();fcUnsub=null}}
+function fcRetry(ms){clearTimeout(fcTimer);fcTimer=setTimeout(fcWatch,ms)}
+async function fcWatch(){if(!accMe()||!appOn||fcUnsub||fcBusy)return;fcBusy=true;clearTimeout(fcTimer);const me=String(accMe().e||'').toLowerCase();
+  const fail=e=>{fcUnsub=null;fcRetry(e&&e.code==='permission-denied'?60000:15000)};
+  try{const fx=await fbUser();if(!fcUnsub&&appOn&&fx.fs.onSnapshot){fcResend();fcUnsub=fx.fs.onSnapshot(fcQuery(fx,me),{includeMetadataChanges:true},sn=>{if(!accMe()||String(accMe().e||'').toLowerCase()!==me)return;if(fcApply(sn.docs,!sn.metadata.fromCache)){save();fcRedraw()}},fail)}}catch(e){fail(e)}finally{fcBusy=false}}
+window.addEventListener('online',()=>fcWatch());
+/* the admin reads every shared category; a member reads only the ones whose list has his email (the rules allow nothing else) */
+async function fcLoad(){if(!accMe())return;try{const fx=await fbUser(),me=String(accMe().e||'').toLowerCase();
+  const q=await fx.fs.getDocs(fcQuery(fx,me)),ch=fcApply(q.docs,!(q.metadata&&q.metadata.fromCache));
   const fp=LS.get('rasd_fcfree')||[];if(fp.length){const left=[];for(const p of fp){try{const ref=fx.fs.doc(fx.db,'rasd_fcodes',p.key),d=await fx.fs.getDoc(ref);if(d.exists()&&d.data().fid===p.fid){await fx.fs.deleteDoc(ref);await fcHand(fx,p.key,p.fid)}}catch(e){left.push(p)}}LS.set('rasd_fcfree',left)}
   /* once per device after 1.4.14: claim this device's shared codes under the new key. The old claims stay
      (and are freed with their codes), so members still on an older version keep their old check */
-  if(LS.get('rasd_fckv')!==2&&D.set.mode!=='sn'){let ok=true;for(const f of D.files){if(!fcOn(f.cat))continue;for(const c of fcCodes(f)){try{await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){ok=false}}}if(ok)LS.set('rasd_fckv',2)}
-  if(ch){save();if(view==='browse')render()}}catch(e){}}
+  for(const p of LS.get('rasd_fcq')||[]){const f=D.files.find(y=>y.id===p.fid);if(f&&f.records.some(r=>!r.nm&&r.code===p.code))await fcQty(f,p.code)}
+  /* once per device after 1.6.4 the own claims are written again, now with grade and time */
+  if(LS.get('rasd_fckv')!==3&&D.set.mode!=='sn'){let ok=true;for(const f of D.files){if(!fcOn(f.cat))continue;for(const c of fcCodes(f)){try{await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){ok=false}}}if(ok)LS.set('rasd_fckv',3)}
+  if(ch){save();fcRedraw()}}catch(e){}}
 async function fcSeen(f,code){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',fcKeyOf(f.cat,code,f.name)));if(d.exists()&&await fcBlocks(d.data(),f.id)){beep(true);if(scanning)flash('dup');fcDupBox(code,d.data());return false}return true}catch(e){toast(t('fcNeedNet'),'bad');return false}}
 async function fcClaim(f,rec){const fail=r=>{if(!D.files.includes(f))return;f.records=f.records.filter(x=>x!==rec);save();render();updScan();if(r&&r.dup)fcDupBox(rec.code,r.dup);else toast(t('fcNeedNet'),'bad')};
   try{const fx=await fbUser(),r=await fcTake(fx,fcKeyOf(f.cat,rec.code,f.name),fcMeta(f,f.cat,f.name,rec.code));if(!r.ok)fail(r)}catch(e){fail(null)}}
+/* a grade changed after its code was claimed: the claim follows; kept for later when there is no net */
+async function fcQty(f,code){if(D.set.mode==='sn'||!fcOn(f.cat))return;const q=()=>(LS.get('rasd_fcq')||[]).filter(p=>!(p.fid===f.id&&p.code===code));
+  try{const fx=await fbUser();await fcTake(fx,fcKeyOf(f.cat,code,f.name),fcMeta(f,f.cat,f.name,code));LS.set('rasd_fcq',q())}catch(e){LS.set('rasd_fcq',[...q(),{fid:f.id,code}])}}
 function fcFreeKey(key,fid){(async()=>{try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_fcodes',key);const d=await fx.fs.getDoc(ref);if(d.exists()&&d.data().fid===fid){await fx.fs.deleteDoc(ref);await fcHand(fx,key,fid)}}catch(e){const q=LS.get('rasd_fcfree')||[];if(!q.some(p=>p.key===key&&p.fid===fid))LS.set('rasd_fcfree',[...q,{key,fid}])}})()}
 function fcFree(f,code){fcFreeKey(fcKeyOf(f.cat,code,f.name),f.id);const o=fcKeyOld(f.cat,code,f.name);if(o!==fcKeyOf(f.cat,code,f.name))fcFreeKey(o,f.id)}
 function fcFreeAll(f){fcCodes(f).forEach(c=>fcFree(f,c))}
@@ -465,10 +496,10 @@ async function fcMove(f,cid,name){const was=fcOn(f.cat),now=fcOn(cid),cs=fcCodes
   if(was)for(const c of cs){const o=fcKeyOld(f.cat,c,f.name);if(!newK.includes(o))fcFreeKey(o,f.id)}
   for(let i=0;i<newK.length;i++){let r;try{r=await fcTake(fx,newK[i],fcMeta(f,cid,name,cs[i]))}catch(e){return {net:1}}if(!r.ok)return r}
   return null}
-function fcDupBox(code,x){sheet(`<h2 class="w">${ic('warn')} ${t('fcDupT')}</h2><div class="sb"><div class="dup"><div class="code mono" dir="auto">${esc(code)}</div><dl class="kv"><dt>${t('fcDupFile')}</dt><dd dir="auto">${esc(x.name||'')}</dd><dt>${t('fcDupWho')}</dt><dd dir="auto">${esc(x.ta||x.by||'')}</dd></dl></div><div class="meta">${t('fcDupNote')}</div><button class="btn full" style="margin-top:8px" data-act="close">${t('keep')}</button></div>`)}
+function fcDupBox(code,x){const at=x.t||(x.at&&x.at.toMillis?x.at.toMillis():0);sheet(`<h2 class="w">${ic('warn')} ${t('fcDupT')}</h2><div class="sb"><div class="dup"><div class="code mono" dir="auto">${esc(code)}</div><dl class="kv"><dt>${t('fcDupWho')}</dt><dd dir="auto">${esc(taShown(x))}</dd>${at?`<dt>${t('fcDupAt')}</dt><dd dir="auto">${esc(when(at))}</dd>`:''}<dt>${t('shGrade')}</dt><dd class="big">${x.q!=null?esc(fmt(x.q)):'—'}</dd><dt>${t('fcDupFile')}</dt><dd dir="auto">${esc(x.name||'')}</dd></dl></div><button class="btn full" style="margin-top:8px" data-act="close">${t('keep')}</button></div>`)}
 const fcMsg=r=>r.net?t('fcNeedNet'):t('fcMoveBad');
 Object.assign(T.ar,{delSharedQ:'هيتمسح التصنيف «{n}» عند كل الناس، والملفات اللي فيه هتفضل على تليفون كل واحد من غير تصنيف.'});Object.assign(T.en,{delSharedQ:'Category “{n}” will be deleted for everyone. Its files stay on each phone, without a category.'});
-Object.assign(T.ar,{fcAdminOnly:'بس الأدمن يقدر يضيف كاتيجوري جديدة',fcNeedNet:'محتاج نت عشان نتأكد إن الكود ده مش متسجل قبل كده',fcDupT:'الكود ده اتسجل قبل كده',fcDupFile:'في الملف',fcDupWho:'اللي سجله',fcDupNote:'الكود ده متسجل في ملف تاني في نفس الكاتيجوري وبنفس أول 3 أجزاء من الاسم (النوع والرقم، الجامعة، الحالة)، فمش هيتسجل هنا تاني.',fcMoveBad:'الكود ده متسجل في ملف تاني في الكاتيجوري دي، فالتغيير ما اتعملش',fcUniL:'الجامعة',fcStL:'الحالة',fcStEmp:'فاضية',fcStLate:'متأخرة',fcStNr:'مش متسجلة',fcShared:'مشتركة'});
+Object.assign(T.ar,{fcAdminOnly:'بس الأدمن يقدر يضيف كاتيجوري جديدة',fcNeedNet:'محتاج نت عشان نتأكد إن الكود ده مش متسجل قبل كده',fcDupT:'الكود ده اتسجل قبل كده',fcDupFile:'في الملف',fcDupWho:'اللي سجله',fcMoveBad:'الكود ده متسجل في ملف تاني في الكاتيجوري دي، فالتغيير ما اتعملش',fcUniL:'الجامعة',fcStL:'الحالة',fcStEmp:'فاضية',fcStLate:'متأخرة',fcStNr:'مش متسجلة',fcShared:'مشتركة'});
 Object.assign(T.ar,{catSubj:'اسم المادة',catLvl:'الليفل',catTerm:'الترم',catYear:'السنة',catWho:'مين يشوف الكاتيجوري دي',catWhoSub:'الأدمن بيشوفها دايماً. اللي تختارهم من قايمة المسموح لهم بس هم اللي هيشوفوها كمان.',catNoPeople:'مفيش حد في قايمة المسموح لهم لسه',catEdit:'تعديل الكاتيجوري'});
-Object.assign(T.en,{fcAdminOnly:'Only the admin can add a new category',fcNeedNet:'Internet is needed to check this code is not already recorded',fcDupT:'This code is already recorded',fcDupFile:'In file',fcDupWho:'Recorded by',fcDupNote:'This code is in another file in the same category with the same first 3 name parts (kind and number, university, status), so it cannot be recorded here again.',fcMoveBad:'This code is in another file in that category, so the change was not made',fcUniL:'University',fcStL:'Status',fcStEmp:'Empty',fcStLate:'Late',fcStNr:'Not recorded',fcShared:'Shared'});
+Object.assign(T.en,{fcAdminOnly:'Only the admin can add a new category',fcNeedNet:'Internet is needed to check this code is not already recorded',fcDupT:'This code is already recorded',fcDupFile:'In file',fcDupWho:'Recorded by',fcMoveBad:'This code is in another file in that category, so the change was not made',fcUniL:'University',fcStL:'Status',fcStEmp:'Empty',fcStLate:'Late',fcStNr:'Not recorded',fcShared:'Shared'});
 Object.assign(T.en,{catSubj:'Subject',catLvl:'Level',catTerm:'Term',catYear:'Year',catWho:'Who can see this category',catWhoSub:'The admin always sees it. Only the people you pick from the allowed list see it too.',catNoPeople:'No one is on the allowed list yet',catEdit:'Edit category'});

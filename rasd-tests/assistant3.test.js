@@ -12,7 +12,7 @@ function app() {
   let saved = 0;
   const A = load(['aiRasdF', 'aiRasdText', 'aiFromCall', 'aiApply'], {
     D, view: 'home', t: (k) => k, fmt: (n) => String(n), toast: () => {}, render: () => {}, updScan: () => {},
-    save: () => { saved++; }, fcOn: () => true, fcFree: (f, c) => freed.push(c),
+    save: () => { saved++; }, fcOn: () => true, fcFree: (f, c) => freed.push(c), fcQty: () => {},
   });
   return { A, D, freed, saved: () => saved };
 }

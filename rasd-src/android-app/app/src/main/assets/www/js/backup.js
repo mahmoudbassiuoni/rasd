@@ -130,7 +130,7 @@ function grouped(fs,row){try{hallMig()}catch(e){}const sk=fSortK();if(D.set.dayG
     out+=`<div class="dayh" data-dh="1"><span class="dd">${ic('cal')}<b>${esc(dayLabel(ts(f)))}</b></span>${f.hall?`<span class="dhall">${t('uplHall')} ${esc(f.hall)}</span>`:''}<small>${fmt(n)}</small></div>`}
     out+=row(f)}return out}
 function pager(all,row,hint=''){const ids=catIds(),i=Math.max(0,ids.indexOf(curCat));
-  return `<div id="fpager"><div id="ftrack" style="transform:translateX(${pgSign()*i*100}%)">${ids.map(id=>{const fs=inCat(all,id);return `<div class="fpage" data-pg="${esc(id)}">${hint}${fs.length?grouped(fs,row):`<div class="empty">${t('noFiles')}${archView||id==='all'?'':`<div><button class="btn pri" style="margin-top:14px;flex:none" data-newin="${esc(id)}">${ic('plus')} ${t('addFile')}</button></div>`}</div>`}</div>`}).join('')}</div></div>`}
+  return `<div id="fpager"><div id="ftrack" style="transform:translateX(${pgSign()*i*100}%)">${ids.map(id=>{const fs=inCat(all,id);return `<div class="fpage" data-pg="${esc(id)}">${hint}${fs.length?grouped(fs,row):`<div class="empty">${t('noFiles')}</div>`}</div>`}).join('')}</div></div>`}
 function pgFit(anim){const pg=$('#fpager');if(!pg)return;const ids=catIds(),i=Math.max(0,ids.indexOf(curCat)),pages=pg.querySelectorAll('.fpage');const h=pages[i]?pages[i].offsetHeight:0;pg.style.transition=anim?'height .34s cubic-bezier(.22,.8,.2,1)':'none';pg.style.height=h+'px'}
 function pgTo(idx,dragPx){const pg=$('#fpager'),tr=$('#ftrack');if(!pg||!tr)return;const ids=catIds();idx=Math.max(0,Math.min(ids.length-1,idx));const W=pg.clientWidth,from=dragPx??0;
   tr.style.transition='transform .36s cubic-bezier(.22,.8,.2,1)';tr.style.transform=`translateX(${pgSign()*idx*W}px)`;
@@ -138,7 +138,7 @@ function pgTo(idx,dragPx){const pg=$('#fpager'),tr=$('#ftrack');if(!pg||!tr)retu
   document.querySelectorAll('.cchip[data-cf]').forEach(c=>c.classList.toggle('on',c.dataset.cf===curCat));const on=document.querySelector('.cchip.on');if(on)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   if(changed)try{RasdNative.vibrate(10)}catch(x){}
   clearTimeout(pgTo.t);pgTo.t=setTimeout(()=>{tr.style.transition='none';tr.style.transform=`translateX(${pgSign()*idx*100}%)`},400)}
-document.addEventListener('touchstart',e=>{const pg=$('#fpager');swX=pg&&(view==='browse'||view==='cont')&&!selMode&&!$('#veil').classList.contains('on')&&catIds().length>1&&!e.target.closest('.cbar,input,.ndrop')?[e.touches[0].clientX,e.touches[0].clientY,Date.now(),null,pg.clientWidth,Math.max(0,catIds().indexOf(curCat))]:null},{passive:true});
+document.addEventListener('touchstart',e=>{const pg=$('#fpager');swX=pg&&(view==='browse'||view==='cont')&&!selMode&&!$('#veil').classList.contains('on')&&catIds().length>1&&!e.target.closest('.cbar,input,.ndrop,.undob,.tbox')?[e.touches[0].clientX,e.touches[0].clientY,Date.now(),null,pg.clientWidth,Math.max(0,catIds().indexOf(curCat))]:null},{passive:true});
 document.addEventListener('touchmove',e=>{if(!swX)return;const dx=e.touches[0].clientX-swX[0],dy=e.touches[0].clientY-swX[1];if(swX[3]==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;swX[3]=Math.abs(dx)>Math.abs(dy)*1.2}if(!swX[3])return;
   const tr=$('#ftrack');if(!tr)return;const n=catIds().length,i=swX[5],s=pgSign(),nx=i+(s>0?(dx>0?1:-1):(dx<0?1:-1));let d=dx;if(nx<0||nx>=n)d=dx*.3;
   tr.style.transition='none';tr.style.transform=`translateX(${s*i*swX[4]+d}px)`},{passive:true});
@@ -159,9 +159,8 @@ function go(v){if(view==='settings'&&draft)setCommit();setSec=null;if(v!=='shshe
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
   if(d.back)return navBack();if(d.go)return go(d.go);
-  if(d.cf){if($('#fpager'))return pgTo(catIds().indexOf(d.cf));curCat=d.cf;return render()}
+  if(d.cf){if($('#fpager'))return pgTo(catIds().indexOf(d.cf));curCat=d.cf;gq='';return render()}
   if(d.hit){D.last=cur=d.hit;save();view='preview';q=d.hc;render();return scrollTo(0,0)}
-  if(d.newin){if(d.newin==='none'||D.cats.some(c=>c.id===d.newin))curCat=d.newin;return newFile(d.newin)}
   if(d.pick){sel.has(d.pick)?sel.delete(d.pick):sel.add(d.pick);return render()}
   if(d.gf)return gPick(d.gf,d.gn);
   if(d.open){D.last=cur=d.open;save();pvFrom='browse';view='preview';q='';render();return scrollTo(0,0)}
@@ -183,6 +182,7 @@ document.addEventListener('click',e=>{
     case 'close':return closeSheet();
     case 'pvTools':{const w=$('#pvtx'),o=!w.classList.contains('open');w.classList.toggle('open',o);b.classList.toggle('open',o);b.setAttribute('aria-expanded',o);LS.set('rasd_pvtools',o?1:0);return}
     case 'newFile':return newFile();
+    case 'newHere':return newFile(curCat==='none'?'none':'');
     case 'contLast':cur=D.last;view='preview';render();return startScan();
     case 'send':return sendBox();
     case 'xlView':{const f=F();if(!f)return;xlSrc={title:f.name,aoa:rows(f)};return go('xlview')}
@@ -279,9 +279,9 @@ window.__updProg=(pc)=>{const b=$('#uBox');if(!b)return;if(!$('#uPb')){b.innerHT
   $('#uBg').onclick=()=>{updOpen=false;closeSheet();try{RasdNative.updHidden()}catch(e){}toast(t('updBgOk'))}}
   $('#uPb').style.width=Math.max(3,pc)+'%';$('#uPt').textContent=pc>=100?t('updInst'):t('updDl')+' '+fmt(pc)+'%';if(pc>=100){const w=$('#uBgW');if(w)w.remove()}};
 window.__updFail=()=>{const b=$('#uBox');if(!b)return false;b.innerHTML=`<div class="meta" style="text-align:center;color:var(--bad);margin-bottom:8px">${t('updFail')}</div><button class="btn pri full" id="uGo">${t('retry')}</button>`;$('#uGo').onclick=()=>{try{RasdNative.startUpdate()}catch(e){}};return true};
-window.__kb=(h)=>{document.documentElement.style.setProperty('--kb',(h>0?h:0)+'px');if(h>0){const a=document.activeElement;if(a&&a.closest&&a.closest('#sheet'))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)}};
+window.__kb=(h)=>{document.documentElement.classList.toggle('kbon',h>0);document.documentElement.style.setProperty('--kb',(h>0?h:0)+'px');if(h>0){const a=document.activeElement;if(a&&a.closest&&a.closest('#sheet'))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)}};
 document.addEventListener('focusin',e=>{const a=e.target;if(a&&a.closest&&a.closest('#sheet')&&parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb'))>0)setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)});
-window.__back=()=>{if(updOpen&&$('#veil').classList.contains('on'))return false;if($('#veil').classList.contains('on')){closeSheet();return true}if($('#scan').classList.contains('on')){stopScan();return true}if(selMode){selMode=false;sel.clear();render();return true}if(view!=='home'){navBack();return true}return false};
+window.__back=()=>{if($('#nameg'))return false;if(updOpen&&$('#veil').classList.contains('on'))return false;if($('#veil').classList.contains('on')){closeSheet();return true}if($('#scan').classList.contains('on')){stopScan();return true}if(selMode){selMode=false;sel.clear();render();return true}if(view!=='home'){navBack();return true}return false};
 try{history.pushState(null,'')}catch(e){}
 /* ---------- access: only allowed Google accounts can open Rasd ---------- */
 const ADM='53b44663b528d413d23614e2eeeb28460a6e87219770c31b15b382e5a2eb1cf6',AREPO='mahmoudbassiuoni/rasd',APATH='rasd-access.json';

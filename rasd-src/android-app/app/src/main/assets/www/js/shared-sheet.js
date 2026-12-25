@@ -35,7 +35,7 @@ function shsheet(){if(!shCur)return shared();const c=shColGet(),cn=shColName(),c
 function shScanHead(){$('#scanName').textContent=(shCur?shNm(shCur):'')+' · '+shColName()+(shPick?' · '+t('uplHall')+' '+shPick.h:'');$('#scanCount').textContent=fmt((shRows||[]).filter(r=>r.v&&r.v[shColName()]).length)+' '+t('codes')}
 function shKeepCol(sl){const w=document.querySelector('#app .shtw');if(!w)return;if(sl!=null){w.scrollLeft=sl;return}requestAnimationFrame(()=>{const c=w.querySelector('th.on'),f=w.querySelector('th');if(!c||!f)return;const wr=w.getBoundingClientRect(),cr=c.getBoundingClientRect(),fr=f.getBoundingClientRect(),lo=wr.left+8,hi=fr.left-8;if(cr.left<lo)w.scrollLeft-=lo-cr.left;else if(cr.right>hi)w.scrollLeft+=cr.right-hi})}
 const recWhen=x=>{if(!x||!x.t)return '';const d=new Date(x.t);return d.toLocaleDateString(loc())+' · '+d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})};
-const recTxt=x=>{if(!x)return '';return [x.ta||x.by||'',recWhen(x),x.hall?t('uplHall')+' '+x.hall:'',x.sec?t('shSec')+' '+x.sec:''].filter(Boolean).join(' · ')};
+const recTxt=x=>{if(!x)return '';return [taShown(x),recWhen(x),x.hall?t('uplHall')+' '+x.hall:'',x.sec?t('shSec')+' '+x.sec:''].filter(Boolean).join(' · ')};
 const recPairs=()=>{const out=[],seen=new Set();for(const s of profGet().slots){const hl=String(s.hall||'').trim();if(!hl)continue;const key=hl+'|'+secNums(s.secs).join(',')+'|'+String(s.from||'')+'|'+String(s.to||'');if(seen.has(key))continue;seen.add(key);out.push({h:hl,s:String(s.secs||''),f:String(s.from||''),o:String(s.to||'')})}return out};
 let shPick=null;
 /* 1.5.2: a sheet is named by level + term + academic year (+ an optional label), can be archived (kept, hidden from
@@ -117,7 +117,7 @@ const shSum=r=>{let s=0,n=0;for(const k in (r.v||{}))if(colOk(k)){const q=+r.v[k
 function shAbs(){const cols=shUsed(),out=[];if(cols.length<2)return out;
   for(const r of shRows||[]){let run=[],best=[];for(const k of cols){if(r.v&&r.v[k]){if(run.length>best.length)best=run;run=[]}else run=[...run,k]}if(run.length>best.length)best=run;if(best.length>=2)out.push({r,miss:best})}
   return out.sort((a,b)=>b.miss.length-a.miss.length||String(a.r.c).localeCompare(String(b.r.c),undefined,{numeric:true}))}
-function shWhoH(cn){const m=new Map();for(const r of shRows||[]){const x=r.v&&r.v[cn];if(!x)continue;const k=x.ta||x.by||'—';m.set(k,(m.get(k)||0)+1)}
+function shWhoH(cn){const m=new Map();for(const r of shRows||[]){const x=r.v&&r.v[cn];if(!x)continue;const k=taShown(x);m.set(k,(m.get(k)||0)+1)}
   if(!m.size)return '';const a=[...m].sort((x,y)=>y[1]-x[1]),mx=a[0][1];
   return `<div class="meta" style="margin-top:12px" dir="auto">${t('shWho',{c:`<span dir="ltr">${esc(cn)}</span>`})}</div><div class="shwho">${a.slice(0,8).map(([k,n])=>`<div><span dir="auto">${esc(k)}</span><i><u style="width:${Math.round(n*100/mx)}%"></u></i><b>${fmt(n)}</b></div>`).join('')}</div>`}
 function shDistH(cn){const qs=(shRows||[]).map(r=>r.v&&r.v[cn]?+r.v[cn].q:NaN).filter(v=>!isNaN(v));if(qs.length<2)return '';
@@ -178,7 +178,7 @@ function shEntry(code,fromScan){const cn=shColName(),ex=(shRows||[]).find(r=>r.c
   <div class="acts"><button class="btn pri" id="eSave">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   const go=async()=>{const v=$('#e_qty').value,n=num(v);if(v.trim()===''||n==null||isNaN(n))return toast(t('enterQty'),'bad');LS.set('rasd_lastpair',p.h+'|'+p.s);closeSheet();await shWrite(code,n,fromScan,p)};
   $('#eSave').onclick=go;wireQ(go);setTimeout(()=>{const x=$('#e_qty');x&&x.focus()},80)}
-async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=pair||{h:'',s:''};try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code)),val={q,by:me.e,t:Date.now(),ta:profGet().ta||'',hall:pr.h,sec:pr.s};
+async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=pair||{h:'',s:''};try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code)),val={q,by:me.e,t:Date.now(),ta:engName(profGet().ta),hall:pr.h,sec:pr.s};
     const chk=d=>{if(d.exists()&&d.data().v&&d.data().v[cn]){const x=d.data().v[cn];const e=new Error('dup');e.msg=t('shDup',{c:cn,q:fmt(x.q),b:recTxt(x)});e.dupEx={v:{[cn]:x}};throw e}};
     if(fx.fs.runTransaction)await fx.fs.runTransaction(fx.db,async tr=>{chk(await tr.get(ref));tr.set(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})});
     else{chk(await fx.fs.getDoc(ref));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})}
@@ -257,7 +257,7 @@ function shUpParse(rows){
 // writes the parsed codes into a shared sheet: new codes are added, a new name is set once, a grade already in the sheet is kept
 // (the admin may raise a grade to a higher one; a TA can only add an empty cell, as the rules allow)
 async function shUpRun(sid,items){
-  const fx=await fbUser(),me=accMe(),ta=profGet().ta||'',own=isAdm(),now=Date.now(),lockS=new Set(own?[]:((shList||[]).find(x=>x.id===sid)||{}).lock||[]);
+  const fx=await fbUser(),me=accMe(),ta=engName(profGet().ta),own=isAdm(),now=Date.now(),lockS=new Set(own?[]:((shList||[]).find(x=>x.id===sid)||{}).lock||[]);
   const snap=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets',sid,'rows'));
   const ex=new Map();for(const d of snap.docs)ex.set(d.id,d.data());
   const st={rows:0,grades:0,kept:0,fail:0};
@@ -306,7 +306,7 @@ async function shUpFile(f){
   shUpPick(f.name.replace(/\.[^.]+$/,''),p);
 }
 function shCellOpen(id){const [rid,k]=String(id).split('|');const r=(shRows||[]).find(x=>x.id===rid);if(!r||!r.v||!r.v[k])return;const x=r.v[k];
-  sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)} · ${esc(k)}</h2><div class="sb"><dl class="kv"><dt>${t('shGrade')}</dt><dd><b>${esc(fmt(x.q))}</b></dd><dt>${t('shRec')}</dt><dd>${esc(x.ta||x.by||'')}</dd><dt>${t('shWhen')}</dt><dd>${esc(recWhen(x)||'—')}</dd><dt>${t('uplHall')}</dt><dd>${esc(x.hall||'—')}</dd><dt>${t('shSec')}</dt><dd>${esc(x.sec||'—')}</dd></dl><div class="acts"><button class="btn" data-act="close">${t('ok')}</button></div></div>`)}
+  sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)} · ${esc(k)}</h2><div class="sb"><dl class="kv"><dt>${t('shGrade')}</dt><dd><b>${esc(fmt(x.q))}</b></dd><dt>${t('shRec')}</dt><dd>${esc(taShown(x))}</dd><dt>${t('shWhen')}</dt><dd>${esc(recWhen(x)||'—')}</dd><dt>${t('uplHall')}</dt><dd>${esc(x.hall||'—')}</dd><dt>${t('shSec')}</dt><dd>${esc(x.sec||'—')}</dd></dl><div class="acts"><button class="btn" data-act="close">${t('ok')}</button></div></div>`)}
 function shRowOpen(id){const r=(shRows||[]).find(x=>x.id===id);if(!r)return;const cols=shCols().filter(k=>r.v&&r.v[k]);
   sheet(`<h2 dir="ltr" class="mono" style="text-align:start">${esc(r.c)}</h2><div class="sb">${r.nm?`<div class="meta" dir="auto" style="margin-bottom:8px">${esc(r.nm)}</div>`:''}<dl class="kv">${cols.map(k=>`<dt dir="ltr">${esc(k)}</dt><dd><b>${esc(fmt(r.v[k].q))}</b> <small class="meta">${esc(recTxt(r.v[k]))}</small></dd>`).join('')}${(x=>x.n?`<dt>${t('shTot')}</dt><dd><b>${esc(fmt(x.s))}</b> <small class="meta">${t('shCnt')} ${fmt(x.n)}/${fmt(shUsed().length)}</small></dd>`:'')(shSum(r))}</dl>
   <button class="btn pri full" style="margin-top:14px" data-shrep="${esc(id)}">${ic('file')} ${t('repPdf')}</button><div class="acts"><button class="btn" data-act="close">${t('ok')}</button></div></div>`)}

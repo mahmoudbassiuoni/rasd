@@ -82,6 +82,8 @@ public class MainActivity extends Activity {
     static final int RC_AUTH = 11, RC_FILE = 12, RC_CAM_PERM = 13, RC_NOTIF = 14, RC_DIR = 15, RC_ACC = 16, RC_MIC = 17;
     static final String HOST = "appassets.androidplatform.net";
     static final String SCOPE = "https://www.googleapis.com/auth/drive.appdata", SCOPE_EMAIL = "https://www.googleapis.com/auth/userinfo.email";
+    // the Google name, asked only when the user is there to agree (never in a background refresh)
+    static final String SCOPE_PROFILE = "https://www.googleapis.com/auth/userinfo.profile";
     /* in-app updates: bump versionCode in app/build.gradle + "code" in this file on GitHub */
     static final String UPD_URL = "https://mahmoudbassiuoni.github.io/rasd/version.json";
     long lastCheck = 0;
@@ -634,7 +636,8 @@ public class MainActivity extends Activity {
 
     void authorize(final boolean interactive, Account acc) {
         AuthorizationRequest.Builder rb = AuthorizationRequest.builder()
-                .setRequestedScopes(Arrays.asList(new Scope(SCOPE), new Scope(SCOPE_EMAIL)));
+                .setRequestedScopes(interactive ? Arrays.asList(new Scope(SCOPE), new Scope(SCOPE_EMAIL), new Scope(SCOPE_PROFILE))
+                        : Arrays.asList(new Scope(SCOPE), new Scope(SCOPE_EMAIL)));
         if (acc != null) rb.setAccount(acc);
         AuthorizationRequest req = rb.build();
         Identity.getAuthorizationClient(this).authorize(req)
@@ -977,6 +980,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void authorize(final boolean interactive) {
             runOnUiThread(() -> MainActivity.this.authorize(interactive));
+        }
+
+        /** Stays the same when the app is removed and installed again on this phone (Android's per-app id, hashed). */
+        @JavascriptInterface
+        public String deviceId() {
+            try {
+                String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                if (id == null || id.isEmpty()) return "";
+                byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(("rasd:" + id).getBytes("UTF-8"));
+                StringBuilder b = new StringBuilder();
+                for (int i = 0; i < 16; i++) b.append(String.format(java.util.Locale.ROOT, "%02x", h[i] & 0xff));
+                return b.toString();
+            } catch (Exception e) {
+                return "";
+            }
         }
 
         @JavascriptInterface

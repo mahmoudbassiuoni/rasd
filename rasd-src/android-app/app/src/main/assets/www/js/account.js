@@ -10,10 +10,10 @@ async function accList(){
   for(const [u,h] of [[api,{Accept:'application/vnd.github.raw+json'}],[raw,{}]]){try{const r=await fetch(u,{cache:'no-store',headers:h});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.u)){const me=accMe(),fo=LS.get('rasd_fsok');if(me&&fo&&fo.h===me.h&&Date.now()-fo.t<1800000&&!j.u.some(x=>x.h===me.h))j.u.push({h:me.h,r:fo.r});LS.set('rasd_acl',j);return j}}}catch(e){}}
   return null}
 let appOn=false;
-function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500);setTimeout(bkNag,6000);appStarted()}
+function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500);setTimeout(nameSync,7000);setTimeout(bkNag,6000);appStarted()}
 function gateShow(st,email){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
   const logo=GLOGO,busy=st==='wait';
-  const msg={wait:[t('gTitle'),t('gWait')],in:[t('gTitle'),t('gSub')],no:[t('gNo'),t('gNoSub')],kick:[t('gKick'),t('gKickSub')],net:[t('gTitle'),t('gNet')],err:[t('gTitle'),t('gErr')]}[st]||[t('gTitle'),t('gSub')];
+  const msg={wait:[t('gTitle'),t('gWait')],in:[t('gTitle'),t('gSub')],no:[t('gNo'),t('gNoSub')],kick:[t('gKick'),t('gKickSub')],net:[t('gTitle'),t('gNet')],scope:[t('gTitle'),t('gDriveSub')],err:[t('gTitle'),t('gErr')]}[st]||[t('gTitle'),t('gSub')];
   g.innerHTML=`<div class="gw"><div class="glogo">${logo}</div><h1>${msg[0]}</h1><p>${msg[1]}</p>
   ${email?`<div class="gmail" dir="ltr">${esc(email)}</div>`:''}
   ${busy?'<div class="bbar"><i></i></div>':st==='no'?`<button class="gbtn" data-gate="other">${GG}${t('gOther')}</button>`:`<button class="gbtn" data-gate="in">${GG}${t('gBtn')}</button>`}
@@ -21,22 +21,32 @@ function gateShow(st,email){let g=$('#gate');if(!g){g=document.createElement('di
   g.onclick=e=>{const b=e.target.closest('[data-gate]');if(!b)return;const a=b.dataset.gate;if(a==='in')gateLogin(true,false);else if(a==='other')gateLogin(true,true);else if(a==='retry')gateCheck();else if(a==='req')reqSend('app')}}
 const GG='<svg viewBox="0 0 48 48" width="24" height="24"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 let GLOGO='';
-async function userEmail(){const tk=gtok();if(!tk)return null;try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}});if(r.status===401||r.status===403){LS.set('rasd_gtok',null);return null}if(!r.ok)return null;return ((await r.json()).email||'').toLowerCase()||null}catch(e){return null}}
+async function userEmail(){const tk=gtok();if(!tk)return null;try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}});if(r.status===401||r.status===403){LS.set('rasd_gtok',null);return null}if(!r.ok)return null;const j=await r.json(),em=(j.email||'').toLowerCase();if(em&&j.name)LS.set('rasd_gname',{e:em,n:String(j.name).slice(0,100)});return em||null}catch(e){return null}}
+// a user's Google name is kept on the server so the admin picks people by name, not by e-mail
+async function nameSync(){const me=accMe();if(!me||!appOn||isAdm())return;
+  const mine=()=>{const g=LS.get('rasd_gname');return g&&g.e===me.e?g:null};
+  if(!mine()){if(gtok())await userEmail();
+    // signed in before names were asked for: Google asks once for the permission to read the name
+    if(!mine()&&isNative&&LS.get('rasd_nameask')!==me.e&&!window.__tokWait){LS.set('rasd_nameask',me.e);toast(t('gNameAsk'));
+      if(await natToken(true)){const em=await userEmail();if(em&&em!==me.e)LS.set('rasd_gtok',null)}}}
+  const g=mine();if(!g||LS.get('rasd_namesent')===me.e+'|'+g.n)return;
+  try{const fx=await fbUser();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_names',me.e),{e:me.e,nm:g.n,at:Date.now()});LS.set('rasd_namesent',me.e+'|'+g.n)}catch(e){console.warn('name',e)}}
 async function gateLogin(interactive,other){
   if(!gOK()){gateShow('err');return}
   if(other){LS.set('rasd_gtok',null)}
   if(!gtok()){
     if(isNative){gateShow('wait');let ok;if(other&&NAT.chooseAccount){ok=await new Promise(res=>{window.__tokWait=res;try{NAT.chooseAccount()}catch(e){window.__tokWait=null;res(false)}})}else ok=await natToken(interactive);if(!ok){gateShow('in');return}}
     else{if(!interactive){gateShow('in');return}const st=uid();LS.set('rasd_gstate',{st,silent:false,view:'home'});
-      location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:location.origin+location.pathname,response_type:'token',scope:GSC,include_granted_scopes:'true',state:st,prompt:other?'select_account consent':'consent'});return}}
+      location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:location.origin+location.pathname,response_type:'token',scope:GSCN,include_granted_scopes:'true',state:st,prompt:other?'select_account consent':'consent'});return}}
   gateShow('wait');let em=await userEmail();
   if(!em&&isNative&&interactive){if(await natToken(true))em=await userEmail()}
   if(!em){gateShow(navigator.onLine===false?'net':'err');return}
   const h=await sha(em);LS.set('rasd_me',{e:em,h});gateCheck(true)}
 async function gateCheck(fresh){const me=accMe();if(!me){gateShow('in');return}
   gateShow('wait',me.e);const l=await accList();
-  if(aOK(me.h,l||LS.get('rasd_acl'))){if(fresh===true){const r=await sCheck(true);if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}if(r==='err'){gateShow(navigator.onLine===false?'net':'err',me.e);return}}return appStart(!!fresh)}
-  if(await fsGate(me)){if(fresh===true){const r=await sCheck(true);if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}}return appStart(!!fresh)}
+  if(fresh===true&&me.h!==ADM)await fsGate(me);   // the server's own "new phone allowed" number, without waiting for the published list
+  if(aOK(me.h,l||LS.get('rasd_acl'))){if(fresh===true){const r=await sCheck(true);if(r==='scope'){LS.set('rasd_gtok',null);gateShow('scope',me.e);return}if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}if(r==='err'){gateShow(navigator.onLine===false?'net':'err',me.e);return}}return appStart(!!fresh)}
+  if(await fsGate(me)){if(fresh===true){const r=await sCheck(true);if(r==='scope'){LS.set('rasd_gtok',null);gateShow('scope',me.e);return}if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}}return appStart(!!fresh)}
   if(!l&&me.h!==ADM){gateShow('net',me.e);return}
   gateShow('no',me.e)}
 async function fsGate(me){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_users',me.e));if(!d.exists())return false;LS.set('rasd_fsok',{h:me.h,r:d.data().r||0,t:Date.now()});const l=LS.get('rasd_acl')||{u:[]};l.u=(l.u||[]).filter(x=>x.h!==me.h).concat([{h:me.h,r:d.data().r||0}]);LS.set('rasd_acl',l);return true}catch(e){return false}}
@@ -47,13 +57,22 @@ function gate(){if(LS.get('rasd_ghpat'))LS.set('rasd_ghpat',null);GLOGO=(documen
   if(gtok())return gateLogin(false,false);
   gateShow('in')}
 /* ----- one phone per account: tied to the first phone that signs in, until the admin allows a new one (lock kept in the user's own Drive app folder) ----- */
-const DEV=(()=>{let d=LS.get('rasd_dev');if(!d){d=uid()+uid();LS.set('rasd_dev',d)}return d})(),SFN='session-lock.json';
+// the phone is known by Android's own id, which stays when the app is removed and installed again; OLDDEV is the
+// random id older versions made at each install (and still the only id on the web)
+const OLDDEV=LS.get('rasd_dev');
+const DEV=(()=>{try{const n=RasdNative.deviceId();if(n)return 'a-'+n}catch(e){}let d=OLDDEV;if(!d){d=uid()+uid();LS.set('rasd_dev',d)}return d})(),SFN='session-lock.json';
 async function sTok(){if(gtok())return true;if(isNative)return natToken(false);return false}
 async function sGet(){const r=await gfetch(GAPI+'/drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='"+SFN+"'")+'&fields=files(id)');const f=((await r.json()).files||[])[0];if(!f)return {};let j={};try{j=await (await gfetch(GAPI+'/drive/v3/files/'+f.id+'?alt=media')).json()}catch(e){}return {id:f.id,j}}
-const myR=()=>{const me=accMe(),l=LS.get('rasd_acl');const x=me&&l&&(l.u||[]).find(y=>y.h===me.h);return (x&&x.r)||0};
+// "allow a new phone" raises this number; the published list can lag behind the server, so take the higher one
+const myR=()=>{const me=accMe(),l=LS.get('rasd_acl'),f=LS.get('rasd_fsok');const x=me&&l&&(l.u||[]).find(y=>y.h===me.h);return Math.max((x&&x.r)||0,(me&&f&&f.h===me.h&&f.r)||0)};
 async function sCheck(fresh){if(isAdm())return 'ok';try{if(!await sTok())return 'err';const s=await sGet(),r=myR(),lr=(s.j&&s.j.r)||0;
-  if(!s.id||!s.j||!s.j.d||(fresh&&lr!==r)){await gPut(SFN,JSON.stringify({d:DEV,r,t:Date.now()}),s.id);return 'ok'}
-  return s.j.d===DEV&&lr===r?'ok':'bound'}catch(e){return 'err'}}
+  const bind=async()=>{await gPut(SFN,JSON.stringify({d:DEV,r:Math.max(r,lr),t:Date.now()}),s.id);return 'ok'};
+  if(!s.id||!s.j||!s.j.d||(fresh&&lr<r))return bind();
+  if(lr<r)return 'bound';
+  if(s.j.d===DEV)return 'ok';
+  // a lock written by an older version holds that install's random id: the same phone, so it moves to the new id
+  if(OLDDEV&&s.j.d===OLDDEV)return bind();
+  return 'bound'}catch(e){return driveWhy(e)==='scope'?'scope':'err'}}
 let sLast=0;
 async function sVerify(force){const me=accMe();if(isAdm()||!me||!appOn)return;if(!force&&Date.now()-sLast<60000)return;sLast=Date.now();
   await accList();if(await sCheck(false)==='bound'&&accMe()&&accMe().h===me.h)sKick()}
@@ -66,7 +85,7 @@ let uList=null,uBusy=false;
 const mask=e=>{const [a,d]=String(e).split('@');return (a.length<=2?a[0]+'*':a.slice(0,2)+'***'+a.slice(-1))+'@'+(d||'')};
 function users(){if(!isAdm())return home();if(!uList&&!uBusy){uBusy=true;uLoad().then(l=>{uBusy=false;uList=l||{u:[]};if(view==='users')render()})}
   const names=LS.get('rasd_unames')||{};
-  const rows=uList?(uList.u.length?uList.u.map(x=>`<div class="rowi"><span class="aic ua">${ic('user')}</span><div class="g"><h3 dir="ltr" style="text-align:start">${esc(names[x.h]||x.n||'')}</h3></div><button class="ib eb" data-ures="${x.h}" aria-label="${t('uReset')}" title="${t('uReset')}">${ic('restore')}</button><button class="ib xb" data-udel="${x.h}" aria-label="${t('del')}">${ic('trash')}</button></div>`).join(''):`<div class="empty" style="padding:28px">${t('uNone')}</div>`):`<div class="empty" style="padding:28px">${t('uLoad')}</div>`;
+  const rows=uList?(uList.u.length?uList.u.map(x=>`<div class="rowi"><span class="aic ua">${ic('user')}</span><div class="g">${(n=>n?`<h3 dir="auto">${esc(n)}</h3><div class="meta" dir="ltr">${esc(names[x.h])}</div>`:`<h3 dir="ltr" style="text-align:start">${esc(names[x.h]||x.n||'')}</h3>`)(names[x.h]&&personName(names[x.h]))}</div><button class="ib eb" data-ures="${x.h}" aria-label="${t('uReset')}" title="${t('uReset')}">${ic('restore')}</button><button class="ib xb" data-udel="${x.h}" aria-label="${t('del')}">${ic('trash')}</button></div>`).join(''):`<div class="empty" style="padding:28px">${t('uNone')}</div>`):`<div class="empty" style="padding:28px">${t('uLoad')}</div>`;
   return bar(t('users')).replace('data-go="home"','data-go="settings"')+`<main class="wrap">
   <h2 class="sh">${t('acc')}</h2><div class="grp" style="padding:0"><div class="rowi" style="border:0"><span class="aic ua" style="background:linear-gradient(#a98bff,#6a3df0)">${ic('user')}</span><div class="g"><h3 dir="ltr" style="text-align:start">${esc(accMe().e)}</h3><div class="meta">${t('uYou')}</div></div></div></div>
   ${rvHtml()}
@@ -251,7 +270,8 @@ async function reqSend(k){const n=$('#gNote'),b=document.querySelector('[data-ga
   catch(e){console.error(e);if(b)b.disabled=false;toast(fsErr(e),'bad')}}
 let rList=null,vList=null,pList=null,rvBusy=false,reqN=0;
 async function rvLoad(){if(!isAdm())return;rvBusy=true;try{const fx=await fbUser();const [r,v,pr]=await Promise.all([fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_reqs')),fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_viewers')),fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_presence')).catch(()=>({docs:[]}))]);pList=pr.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.last||0)-(a.last||0));
-  rList=r.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));vList=v.docs.map(d=>({id:d.id,...d.data()}));reqN=rList.length}catch(e){console.warn(e);rList=rList||[];vList=vList||[]}rvBusy=false;if(view==='users'||view==='settings')render()}
+  rList=r.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));vList=v.docs.map(d=>({id:d.id,...d.data()}));reqN=rList.length;
+  try{const sn=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_names')),gn={};for(const d of sn.docs){const x=d.data();if(x.nm)gn[d.id]=x.nm}LS.set('rasd_gnames',gn)}catch(e){console.warn('names',e)}}catch(e){console.warn(e);rList=rList||[];vList=vList||[]}rvBusy=false;if(view==='users'||view==='settings')render()}
 async function reqDecide(id,ok){const r=(rList||[]).find(x=>x.id===id);if(!r)return;
   try{const fx=await fbUser();
     if(ok){if(r.k==='app'){const h=await sha(r.e);if(!uList)uList=await uLoad()||{u:[]};const nm=LS.get('rasd_unames')||{};nm[h]=r.e;LS.set('rasd_unames',nm);

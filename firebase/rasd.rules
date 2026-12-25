@@ -32,6 +32,13 @@
       allow read: if rasdOwner() || (rasdVerified() && rasdMe() == email);
       allow write: if rasdOwner();
     }
+    // the Google name of each user, written at sign-in, so the admin picks people by name instead of e-mail
+    match /rasd_names/{email} {
+      allow read: if rasdOwner() || (rasdVerified() && rasdMe() == email);
+      allow create, update: if (rasdOk() || rasdViewer()) && rasdMe() == email
+        && request.resource.data.keys().hasOnly(['e', 'nm', 'at'])
+        && request.resource.data.nm is string && request.resource.data.nm.size() <= 100;
+    }
     match /rasd_uploads/{id} {
       allow read: if rasdOwner() || rasdViewer() || (rasdOk() && resource.data.by == rasdMe());
       allow create: if (rasdOwner() || rasdOk()) && request.resource.data.by == rasdMe() && rasdUpload(request.resource.data);
@@ -87,16 +94,21 @@
       allow update: if (rasdOwner() || rasdOk() || rasdViewer()) && rasdMe() == email
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['e', 'ta', 'last', 'off', 'ver', 'lastOpen', 'dev']);
     }
-    // a TA may write a shared sheet only while it is not archived and the column is not locked by the admin
+    // each shared sheet is seen only by the admin and the people he picked for it (its "who" list of e-mails).
+    // A sheet with no list is the admin's alone.
+    function rasdInSheet(sid) {
+      return rasdMe() in get(/databases/$(database)/documents/rasd_sheets/$(sid)).data.get('who', []);
+    }
+    // a TA may write a shared sheet only if he was picked for it, while it is not archived and the column is not locked
     function rasdSheetOpen(sid, col) {
       let sh = get(/databases/$(database)/documents/rasd_sheets/$(sid)).data;
-      return sh.get('arch', false) != true && !(col in sh.get('lock', []));
+      return rasdMe() in sh.get('who', []) && sh.get('arch', false) != true && !(col in sh.get('lock', []));
     }
     match /rasd_sheets/{sid} {
-      allow read: if rasdOwner() || rasdOk() || rasdViewer();
+      allow read: if rasdOwner() || ((rasdOk() || rasdViewer()) && rasdMe() in resource.data.who);
       allow write: if rasdOwner();
       match /rows/{rid} {
-        allow read: if rasdOwner() || rasdOk() || rasdViewer();
+        allow read: if rasdOwner() || ((rasdOk() || rasdViewer()) && rasdInSheet(sid));
         // nm = the name of the code (from an uploaded sheet): a short text, set once, never changed by a TA
         allow create: if rasdOwner() || (rasdOk() && rasdCell(request.resource.data) && rasdSheetOpen(sid, request.resource.data.lk)
           && request.resource.data.c is string && request.resource.data.c.size() <= 300

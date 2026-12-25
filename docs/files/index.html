@@ -449,7 +449,9 @@ AU.onAuthStateChanged(auth,user=>{if(unsub){unsub();unsub=null}
   if(!user)return gate('in');gate('wait',user.email);
   isAdmin=user.email.toLowerCase()===ADMIN;$('#selT').classList.toggle('hide',!isAdmin);
   FS.getDoc(FS.doc(db,'rasd_cfg','main')).then(d=>{shOn=d.exists()?!!d.data().shared:false;shTabFix()}).catch(()=>{shOn=null;shTabFix()});
-  FS.onSnapshot(FS.collection(db,'rasd_sheets'),sn=>{sheets=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0));if(shCur&&!sheets.some(x=>x.id===shCur))shCur=null;shTabFix();if(tab==='sheets')drawSheets()},()=>{sheets=[];shTabFix()});
+  // each shared sheet lists who sees it; everyone but the admin asks only for their own
+  const shQy=isAdmin?FS.collection(db,'rasd_sheets'):FS.query(FS.collection(db,'rasd_sheets'),FS.where('who','array-contains',user.email.toLowerCase()));
+  FS.onSnapshot(shQy,sn=>{sheets=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0));if(shCur&&!sheets.some(x=>x.id===shCur))shCur=null;shTabFix();if(tab==='sheets')drawSheets()},()=>{sheets=[];shTabFix()});
   FS.onSnapshot(FS.collection(db,'rasd_presence'),sn=>{pres=sn.docs.map(d=>({id:d.id,...d.data()}));if(tab==='stats')drawStats()},()=>{});
   unsub=FS.onSnapshot(FS.collection(db,'rasd_uploads'),snap=>{all=snap.docs.map(d=>({id:d.id,...d.data()}));if(sel)sel=new Set([...sel].filter(id=>all.some(x=>x.id===id)));$('#me').textContent=user.email;$('#gate2').classList.add('hide');$('#app2').classList.remove('hide');draw()},
     err=>{console.error(err);const no=String(err.code).includes('permission');gate(no?'no':'err',user.email);if(no)watchApproval(user)})});

@@ -312,6 +312,8 @@ main{padding:8px 0 120px}
 .search{display:block;width:calc(100% - 28px);margin:12px 14px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
 .dock{position:fixed;inset:auto 0 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:4}
 .dock .in{max-width:720px;margin:auto;display:flex;gap:8px}
+/* shared sheets: "New sheet" and "Upload a sheet" share the row evenly, each on one line */
+.shdock .btn{flex:1;min-width:0;padding:0 10px;white-space:nowrap}
 .btn{min-height:52px;border-radius:14px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:var(--card);border:1px solid var(--line)}
 .btn.pri{background:var(--acc);color:#fff;border:0;flex:1;font-size:17px}
 .btn.bad{background:var(--bad);color:#fff;border:0}
@@ -587,6 +589,8 @@ html[dir=rtl] .pvarr.open svg{transform:rotate(180deg)}html[dir=ltr] .pvarr.open
 /* 1.6.0 lighter: the home animations play a few times and stop (they kept the screen redrawing all the time),
    messages far above the view are not laid out until scrolled to, the chat panel gets its own layer */
 .ailog>.aim{content-visibility:auto;contain-intrinsic-size:auto 120px}
+/* the last bubbles keep their real height, so "scroll to the end" really reaches the end */
+.ailog>.aim:nth-last-child(-n+8){content-visibility:visible}
 .aipc{contain:layout paint}.ailog{will-change:scroll-position}
 .aip:not(.on) .aipc{animation:none}
 .aiml{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 13px Outfit,"IBM Plex Sans Arabic",sans-serif;color:var(--acc);background:var(--acc2)}

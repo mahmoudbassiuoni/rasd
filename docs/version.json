@@ -1,9 +1,9 @@
 {
- "code": 114,
- "name": "1.7.0",
+ "code": 115,
+ "name": "1.7.1",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4646627,
- "sha256": "75fec47b0f46f5565340ac12cd2df97317205463d924335e555f8da6af65c903",
- "notes": "• المساعد: خانة الكتابة رجعت بحجمها العادي، وبتكبر لفوق مع الكلام بس، حتى أول ما المايك يفتح.",
- "notes_en": "• Assistant: the message box is back to its normal height and only grows as the text does, also when the mic opens."
+ "size": 4646663,
+ "sha256": "cbb538c9b646817a244836ad14afbe40a18377d520ba79b8924eb9cd116d9e43",
+ "notes": "• تحسينات بسيطة.",
+ "notes_en": "• Small improvements."
 }

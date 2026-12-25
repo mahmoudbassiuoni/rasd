@@ -1,5 +1,6 @@
 # Builds and signs Rasd, then publishes it on GitHub Pages: the APK goes to docs/rasd.apk
-# and docs/version.json points the app's updater at it. No GitHub release and no push alert.
+# and docs/version.json points the app's updater at it (no GitHub release). Then it sends the
+# "new update" notification. A run whose version code isn't newer only builds and checks.
 name: Publish Rasd
 on:
   push:
@@ -8,6 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
+  id-token: write   # keyless sign-in to Google Cloud (rasd-deab9) for the notification
 concurrency:
   group: rasd-publish
   cancel-in-progress: false
@@ -50,6 +52,8 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           SHA1=$("$BT/apksigner" verify --print-certs "$APK" | grep -i 'SHA-1 digest' | head -1 | awk '{print $NF}')
           [ "$SHA1" = "04c32e41d96af5c5f9947299f7e18a31b2c2a9b2" ] || { echo "::error::signed with a different key"; exit 1; }
+          OLD=$(python3 -c "import json;print(json.load(open('docs/version.json'))['code'])")
+          if [ "$CODE" -le "$OLD" ]; then echo "::notice::version $CODE is not newer than $OLD: built and checked only"; echo "skip=1" >> "$GITHUB_ENV"; exit 0; fi
           cp "$APK" docs/rasd.apk
           WWW=rasd-src/android-app/app/src/main/assets/www
           rm -rf docs/lib docs/fonts docs/css docs/js && cp -r $WWW/lib $WWW/fonts $WWW/css $WWW/js docs/
@@ -75,6 +79,47 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Ask Pages to rebuild
+        if: env.skip != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+      - name: Sign in to Google Cloud without a key
+        id: gcp
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/200208659666/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: app-push@rasd-deab9.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging
+          create_credentials_file: false
+      - name: Send the update notification
+        env:
+          GCP_TOKEN: ${{ steps.gcp.outputs.access_token }}
+        run: |
+          if [ "$skip" = "1" ]; then echo "::notice::signed in to rasd-deab9 without a key; nothing new to announce"; exit 0; fi
+          pip install -q requests
+          python3 - <<'PY'
+          import json, os, time, requests
+          v = json.load(open('docs/version.json'))
+          for i in range(120):
+              try:
+                  live = requests.get('https://mahmoudbassiuoni.github.io/rasd/version.json?t=%d' % time.time(), timeout=15).json()
+                  h = requests.head(v['apk'] + '?t=%d' % time.time(), timeout=15, allow_redirects=True)
+                  if live.get('code') == v['code'] and int(h.headers.get('Content-Length', 0)) == v['size']:
+                      break
+              except Exception as e:
+                  print('wait:', e)
+              time.sleep(5)
+          else:
+              raise SystemExit('site did not update in time: no notification sent')
+          notes = v['notes'].replace('• ', '').strip() or 'افتح رصد ونزّل التحديث'
+          img = 'https://mahmoudbassiuoni.github.io/rasd/update-banner.png'
+          msg = {'message': {'topic': 'rasd-updates',
+                 'notification': {'title': 'تحديث جديد لرصد %s' % v['name'], 'body': notes, 'image': img},
+                 'data': {'code': str(v['code']), 'name': v['name'], 'notes': v['notes'], 'test': '', 'upd': '1'},
+                 'android': {'priority': 'high', 'notification': {'channel_id': 'rasd_updates', 'color': '#2F6BFF', 'icon': 'ic_stat',
+                                                                  'image': img, 'notification_priority': 'PRIORITY_HIGH'}}}}
+          r = requests.post('https://fcm.googleapis.com/v1/projects/rasd-deab9/messages:send',
+                            headers={'Authorization': 'Bearer ' + os.environ['GCP_TOKEN']}, json=msg, timeout=30)
+          print(r.status_code, r.text[:200]); r.raise_for_status()
+          PY

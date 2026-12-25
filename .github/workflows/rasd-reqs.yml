@@ -10,6 +10,9 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rasd-reqs.yml']
 permissions:
   contents: write
   id-token: write   # keyless sign-in to Google Cloud
@@ -32,6 +35,9 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/datastore
           create_credentials_file: false
+      - name: Note a successful sign-in
+        if: github.event_name == 'push' && steps.gcp.outputs.access_token != ''
+        run: echo "::notice::signed in to rasd-deab9 without a key"
       - name: Check new requests and notify
         env:
           FCM_SA: ${{ secrets.FCM_SA }}

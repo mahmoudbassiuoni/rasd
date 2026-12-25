@@ -14,7 +14,7 @@ function applyFs(){const n=+((view==='settings'&&draft&&draft.fs)||D.set.fs)||10
 
 /* ---------- settings: sections, every change saved at once ---------- */
 var setSec=null;
-const SETK=['look','md','fs','mode','note','dayGroups','cheer','eco','sleep','sleepMin','defQty','formats','delay','sound','vib','ext','lang'];
+const SETK=['look','md','fs','mode','note','dayGroups','cheer','eco','sleep','sleepMin','defQty','formats','delay','sound','snd','dsnd','vib','ext','lang'];
 const SECS=[['look','pal','#6aa8ff,#2459e8'],['scan','scan','#3ddc84,#139a4b'],['cam','cam','#ffc145,#ef8a00'],['files','file','#3fd6c3,#0f9488'],['ai','spark','#a98bff,#6a3df0']];
 const secT={look:'sLook',scan:'sScan',cam:'sCam',files:'sFiles',ai:'sAi'};
 function setCommit(){if(view!=='settings'||!draft)return;syncDraft();
@@ -34,7 +34,8 @@ function setSecBody(k,s){
   <div class="step col" style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px"><b>${t('defQ')}</b><small class="meta">${t('defQSub')}</small><input class="f" id="sDefQ" inputmode="decimal" value="${esc(s.defQty??'1')}" style="max-width:160px"></div></div>`;
   if(k==='cam')return `<h2 class="sh">${t('scanOnly')}</h2><div class="grp"><div class="fmts">${FMTS.map(([fk,lb])=>`<label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" data-fmt="${fk}" ${s.formats.includes(fk)?'checked':''}><span class="mono">${lb}</span></label>`).join('')}</div></div>
   <h2 class="sh">${t('delay')}</h2><div class="grp"><div class="step"><span class="meta">${t('secs')}</span><div class="ctl"><button data-dl="-0.5" aria-label="-">−</button><output id="dlv">${fmt(s.delay)}</output><button data-dl="0.5" aria-label="+">+</button></div></div>
-  <label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sSound" ${s.sound?'checked':''}> ${t('sound')}</label><label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sVib" ${s.vib?'checked':''}> ${t('vib')}</label>
+  <label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sSound" ${s.sound?'checked':''}> ${t('sound')}</label>
+  ${[['snd','sndT',SND,'tick'],['dsnd','dsndT',DSND,'fall']].map(([k2,lb,set,def])=>`<div class="sndl"><b>${t(lb)}</b><div class="sndg">${Object.keys(set).map(n=>`<button type="button" data-snd="${k2}" data-v="${n}" class="${(set[s[k2]]?s[k2]:def)===n?'on':''}">${ic('play')}<span>${t('sn_'+n)}</span></button>`).join('')}</div></div>`).join('')}<label class="ck" style="color:var(--txt);margin:0"><input type="checkbox" id="sVib" ${s.vib?'checked':''}> ${t('vib')}</label>
   <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>🔋 ${t('ecoT')}</b><small>${t('ecoSub')}</small></span><input type="checkbox" class="sw2" id="sEco" ${s.eco?'checked':''}></label>
   <label class="swrow" style="margin:10px 0 0;border-radius:14px"><span class="g"><b>😴 ${t('slpSet')}</b><small>${t('slpSetSub')}</small></span><input type="checkbox" class="sw2" id="sSleep" ${s.sleep?'checked':''}></label>
   <div class="slpmin ${s.sleep?'':'off'}" id="sSleepRow"><span>${t('slpAfter')}</span><input class="f" id="sSleepMin" inputmode="decimal" value="${esc(s.sleepMin??1)}"><span>${t('slpMinU')}</span></div></div>`;

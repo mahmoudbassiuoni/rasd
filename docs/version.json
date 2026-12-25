@@ -1,9 +1,9 @@
 {
- "code": 110,
- "name": "1.6.6",
+ "code": 111,
+ "name": "1.6.7",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4640671,
- "sha256": "5613a203559844bba5f3f9cc777f509fb3f1dcf8e6666ba014bd002144784560",
- "notes": "• زرار «تعديل القالب» بيفتح من أول دوسة.",
- "notes_en": "• “Edit template” opens on the first tap."
+ "size": 4642251,
+ "sha256": "f79d69eab2e17008037fe4ee5db538be0be84a6858f5eff13db29d3b0b6a0b4f",
+ "notes": "• شاشة الدرجة بتطلع أسرع والكاميرا أخف. • صوت مختلف للكود المتسجل قبل كده، وست أصوات تختار منها لكل واحد في «الكاميرا والأكواد».",
+ "notes_en": "• The grade box opens faster and the camera is lighter. • A different sound for an already recorded code, with six choices for each under “Camera and codes”."
 }

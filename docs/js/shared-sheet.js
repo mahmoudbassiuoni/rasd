@@ -183,7 +183,7 @@ async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=
     if(fx.fs.runTransaction)await fx.fs.runTransaction(fx.db,async tr=>{chk(await tr.get(ref));tr.set(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})});
     else{chk(await fx.fs.getDoc(ref));await fx.fs.setDoc(ref,{c:code,v:{[cn]:val},lk:cn},{merge:true})}
     beep(false);if(fromScan)setLast(code,q);toast(t('shSaved',{c:cn}),'ok')}
-  catch(e){console.error(e);beep(true);if(e.dupEx)shDupBox(code,cn,e.dupEx);else toast(fsErr(e),'bad')}resumeSoon()}
+  catch(e){console.error(e);beep(e.dupEx?true:'err');if(e.dupEx)shDupBox(code,cn,e.dupEx);else toast(fsErr(e),'bad')}resumeSoon()}
 /* duplicate grade dialog, edit and delete of one's own grade */
 const canMod=x=>!!x&&(isAdm()||x.by===(accMe()||{}).e);
 function badToast(m){let w=$('#toastBad');if(!w){w=document.createElement('div');w.id='toastBad';document.body.appendChild(w)}const b=document.createElement('div');b.className='tbox';b.setAttribute('role','alert');const s=document.createElement('span');s.textContent=m;const x=document.createElement('button');x.type='button';x.className='tclose';x.setAttribute('aria-label',t('tClose'));x.textContent='×';x.onclick=()=>b.remove();b.append(s,x);w.appendChild(b)}
@@ -211,7 +211,7 @@ async function shEditSave(code,cn,nc,q,x){
         tr.set(ref,{c:code,v:{[nc]:val},lk:nc},{merge:true})});
       await fx.fs.updateDoc(ref,{[`v.${cn}`]:fx.fs.deleteField(),lk:cn})}
     beep(false);toast(t('edSaved'),'ok')}
-  catch(e){console.error(e);beep(true);toast(fsErr(e),'bad')}resumeSoon()}
+  catch(e){console.error(e);beep('err');toast(fsErr(e),'bad')}resumeSoon()}
 function shDelAsk(code,cn,ex){const x=ex.v[cn];return confirmBox(esc(t('delQ',{c:cn,q:fmt(x.q)})),t('dupDel'),async()=>{
   try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_sheets',shCur.id,'rows',shId(code));const d=await fx.fs.getDoc(ref);const keys=d.exists()&&d.data().v?Object.keys(d.data().v):[];
     if(!keys.includes(cn)){toast(t('edGone'),'bad');return}

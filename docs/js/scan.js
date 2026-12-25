@@ -9,7 +9,7 @@ function handleCode(code,fromScan){
   const f=F();code=String(code||'').trim();if(!f||!code)return;
   if(fromScan)showLast(code);
   if(D.set.mode!=='sn'){const ex=f.records.find(r=>r.code===code&&!r.nm);if(ex){beep(true);if(scanning){flash('dup');setLast(code,ex.qty,'dup')}return dupBox(ex)}}
-  if(fcOn(f.cat)&&D.set.mode!=='sn')return fcSeen(f,code).then(ok=>{if(ok)scanNext(code)});
+  if(fcOn(f.cat)&&D.set.mode!=='sn')return fcSeen(f,code);
   scanNext(code)
 }
 function scanNext(code){beep(false);if(scanning)flash('hit');
@@ -124,7 +124,8 @@ async function wkRead(full){const w=worker();if(!w)return undefined;const vw=vid
   const id=++wkId;return new Promise(ok=>{wkCb[id]=ok;w.postMessage({id,bmp,opts:zxOpts()},[bmp]);setTimeout(()=>{if(wkCb[id]){delete wkCb[id];ok(null)}},1500)})}
 async function decode(){frameN++;
   if(det){try{const r=await det.detect(vid);if(r.length){const best=r.sort((a,b)=>Math.abs(a.boundingBox.y+a.boundingBox.height/2-vid.videoHeight*.42)-Math.abs(b.boundingBox.y+b.boundingBox.height/2-vid.videoHeight*.42))[0];if(best.rawValue)return best.rawValue}}catch(e){det=null}
-    if(frameN%4)return null}
+    if(frameN%4)return null;
+    if(worker()){if(!wkBusy){wkBusy=true;wkRead(frameN%12===0).then(c=>{wkBusy=false;if(c&&scanning&&!paused){wake();onScan(c)}},()=>{wkBusy=false})}return null}}
   try{const r=await wkRead(frameN%3===0);if(r!==undefined)return r}catch(e){}
   const img=grab(frameN%3===0);return img?zxRead(img):null}
 let mCv=null,mPrev=null,lastAct=0,scanResume=false;
@@ -165,7 +166,7 @@ async function startScan(find){
   if(!findMode&&!shMode){cur=cur||D.last;if(!F())return toast(t('openFirst'),'bad')}
   ecoSync();lastMove=Date.now();applyLang();if(findMode){$('#scanName').textContent=t('findT');$('#scanCount').textContent=''}else if(shMode)shScanHead();else updScan();setLast(null);
   document.documentElement.style.setProperty('--scanH',window.innerHeight+'px');$('#scan').classList.add('on');$('#nocam').classList.remove('on');scanning=true;paused=false;torchOn=false;$('#torchBtn').classList.add('hide');$('#zoomBtn').classList.add('hide');
-  initDec();
+  initDec();if(!findMode&&!shMode&&fcOn(F().cat))fbUser().catch(()=>{});
   if(stream&&stream.active&&track&&track.readyState==='live'){clearTimeout(keepT);vid.classList.remove('live');vid.onplaying=()=>vid.classList.add('live');await vid.play().catch(()=>{});vid.classList.add('live');
     if(caps.torch)$('#torchBtn').classList.remove('hide');if(zooms.length>1)$('#zoomBtn').classList.remove('hide');clearTimeout(loopT);wake();loopT=setTimeout(tick,120);return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return noCam(t('camPhoto'));
@@ -216,7 +217,7 @@ $('#galIn').onchange=e=>$('#photoIn').onchange(e);
 $('#photoIn').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;decInit=false;await initDec();
   let x=null;try{x=await zxRead(file)}catch(err){}
   if(!x&&det){try{const bmp=await createImageBitmap(file);const r=await det.detect(bmp);if(r[0])x=r[0].rawValue}catch(err){}}
-  if(x)handleCode(x,true);else{beep(true);toast(t('noBc'),'bad');resumeSoon()}};
+  if(x)handleCode(x,true);else{beep('err');toast(t('noBc'),'bad');resumeSoon()}};
 
 /* backup */
 const bkData=()=>JSON.stringify({files:D.files,cats:D.cats,last:D.last,set:D.set,app:'rasd',v:1,savedAt:Date.now()});

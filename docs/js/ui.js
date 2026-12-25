@@ -61,7 +61,16 @@ function cheer(q){if(D.set.cheer===false)return;q=+q;if(!(q>0))return;const lv=q
     if(lv<0){pl(392,0,.28,'triangle',.16);pl(330,.26,.28,'triangle',.16);pl(262,.52,.55,'triangle',.16)}
     else{const nt=lv===3?[523,659,784,1047,1319]:lv===2?[659,784,1047]:[784,1047];nt.forEach((f,i)=>pl(f,i*.09,.32,'sine',.16));if(lv===3)pl(1568,.5,.6,'sine',.1)}}catch(e){}
   setTimeout(()=>box.remove(),lv<0?2600:2000)}
-function beep(dup){if(D.set.sound)try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const pl=(fr,at)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+at+.15);o.start(ac.currentTime+at);o.stop(ac.currentTime+at+.16)};if(dup){pl(330,0);pl(250,.2)}else pl(1500,0)}catch(e){}
+/* sounds are made here (no files). Each note: [pitch, start, length, wave, loudness, end pitch] */
+const SND={tick:[[1500,0,.15,'sine',.25]],wood:[[880,0,.07,'triangle',.7],[1760,0,.04,'sine',.25]],bell:[[1318.5,0,.4,'sine',.35],[2637,0,.22,'sine',.12]],
+  duo:[[987.8,0,.09,'sine',.35],[1318.5,.08,.18,'sine',.35]],glass:[[2093,0,.25,'sine',.25],[3136,0,.12,'sine',.1]],drop:[[520,0,.11,'sine',.6,1300]]};
+const DSND={fall:[[784,0,.17,'triangle',.7],[523.25,.18,.3,'triangle',.7]],twice:[[622,0,.13,'triangle',.7],[622,.19,.13,'triangle',.7]],gong:[[466,0,.6,'sine',.6],[932,0,.4,'sine',.2],[1397,0,.2,'sine',.08]],
+  marimba:[[392,0,.2,'sine',.8],[1568,0,.06,'sine',.15],[311,.2,.34,'sine',.8],[1244,.2,.06,'sine',.12]],knock:[[440,0,.08,'triangle',.85],[440,.13,.08,'triangle',.85],[440,.26,.08,'triangle',.85]],slide:[[880,0,.4,'triangle',.6,330]]};
+function tone(list){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  for(const [f,at,len,w,v,f2] of list){const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+at;o.type=w;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+len);
+    g.gain.setValueAtTime(.001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.001,t0+len);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+len+.02)}}
+/* dup=true: already recorded; 'err': something went wrong; else a normal scan */
+function beep(dup){if(D.set.sound)try{tone(dup==='err'?[[330,0,.15,'sine',.25],[250,.2,.15,'sine',.25]]:dup?DSND[D.set.dsnd]||DSND.fall:SND[D.set.snd]||SND.tick)}catch(e){}
  if(D.set.vib)try{if(window.RasdNative&&RasdNative.vibrate)RasdNative.vibrate(dup?'120,120':'80');else navigator.vibrate&&navigator.vibrate(dup?[120,80,120]:80)}catch(e){}}
 
 /* dialog */

@@ -53,12 +53,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('#sheet [data-qv]
   const v=q.value.trim(),n=num(v);if(v===''||n==null||isNaN(n))return toast(t('mustNum',{f:t('qty')}),'bad');D.set.defQty=v;save();toast(t('qDefOk',{q:fmt(n)}),'ok')},true);
 function delRec(rec){const f=F();confirmBox(t('delRecQ',{c:`<b class="mono">${esc(rec.code)}</b>`,q:fmt(rec.qty)}),t('del'),()=>{const ix=f.records.indexOf(rec);f.records=f.records.filter(r=>r!==rec);f.updated=Date.now();save();const freed=!rec.nm&&fcOn(f.cat)&&!f.records.some(r=>!r.nm&&r.code===rec.code);if(freed)fcFree(f,rec.code);render();updScan();
   undoShow(t('undoDel',{c:rec.code}),()=>{if(!D.files.includes(f)||f.records.includes(rec))return;f.records.splice(Math.max(0,Math.min(ix,f.records.length)),0,rec);f.updated=Date.now();save();if(freed&&D.set.mode!=='sn')fcClaim(f,rec);if(view==='preview'||scanning)render();updScan();toast(t('undone'),'ok')})})}
+/* "already scanned": a one-line title, the code, then the grade beside when (and who) */
+const dupHead=title=>`<h2 class="dupH"><i>${ic('warn')}</i><span>${title}</span></h2>`;
+const dupCard=(code,mono,q,rows)=>`<div class="dup"><div class="code${mono?' mono':''}" dir="auto">${esc(code)}</div><div class="dupG"><div class="dupQ"><b dir="ltr">${q}</b><small>${t('shGrade')}</small></div><dl class="kv">${rows}</dl></div></div>`;
 function dupBox(ex){
-  sheet(`<h2 class="w">${ic('warn')} ${ex.nm?t('nameDupT'):t('dupTitle')}</h2><div class="sb">
-  <div class="dup"><div class="code ${ex.nm?'':'mono'}" dir="auto">${esc(ex.code)}</div><dl class="kv"><dt>${t('dupVal')}</dt><dd class="big">${fmt(ex.qty)}</dd>${ex.price!=null?`<dt>${t('price')}</dt><dd>${fmt(ex.price)}</dd>`:''}${ex.serial?`<dt>${t('serial')}</dt><dd class="mono">${esc(ex.serial)}</dd>`:''}${ex.note?`<dt>${t('note')}</dt><dd>${esc(ex.note)}</dd>`:''}<dt>${t('scannedAt')}</dt><dd>${when(ex.t)}</dd></dl></div>
-  <div class="meta">${t('dupQ')}</div>
-  <div class="acts"><button class="btn warn" id="xEdit">${ic('edit')} ${t('editVal')}</button><button class="btn bad" id="xDel">${ic('x')} ${t('delIt')}</button></div>
-  <button class="btn full" style="margin-top:8px" data-act="close">${t('keep')}</button></div>`);
+  const rows=`<dt>${t('scannedAt')}</dt><dd dir="auto">${esc(when(ex.t))}</dd>${ex.price!=null?`<dt>${t('price')}</dt><dd>${fmt(ex.price)}</dd>`:''}${ex.serial?`<dt>${t('serial')}</dt><dd class="mono">${esc(ex.serial)}</dd>`:''}${ex.note?`<dt>${t('note')}</dt><dd dir="auto">${esc(ex.note)}</dd>`:''}`;
+  sheet(`${dupHead(ex.nm?t('nameDupT'):t('dupTitle'))}<div class="sb">${dupCard(ex.code,!ex.nm,ex.qty==null?'—':fmt(ex.qty),rows)}
+  <div class="dupA"><button class="btn warn" id="xEdit">${ic('edit')} ${t('dupGEdit')}</button><button class="btn bad" id="xDel">${ic('x')} ${t('delIt')}</button></div>
+  <button class="btn full" data-act="close">${t('keep')}</button></div>`);
   $('#xEdit').onclick=()=>entryForm(ex.code,ex);$('#xDel').onclick=()=>delRec(ex);
 }
 

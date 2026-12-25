@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Sounds.restore(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         wv = new WebView(this);
@@ -1035,6 +1036,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void persist(String json) {
             MainActivity.this.persist(json);
+        }
+
+        /* scan sounds, on the alarm channel at full volume */
+        @JavascriptInterface
+        public void tone(String notes) {
+            Sounds.play(MainActivity.this, notes);
         }
 
         @JavascriptInterface

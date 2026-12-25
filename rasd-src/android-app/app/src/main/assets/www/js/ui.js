@@ -62,11 +62,18 @@ function cheer(q){if(D.set.cheer===false)return;q=+q;if(!(q>0))return;const lv=q
     else{const nt=lv===3?[523,659,784,1047,1319]:lv===2?[659,784,1047]:[784,1047];nt.forEach((f,i)=>pl(f,i*.09,.32,'sine',.16));if(lv===3)pl(1568,.5,.6,'sine',.1)}}catch(e){}
   setTimeout(()=>box.remove(),lv<0?2600:2000)}
 /* sounds are made here (no files). Each note: [pitch, start, length, wave, loudness, end pitch] */
-const SND={tick:[[1500,0,.15,'sine',.25]],wood:[[880,0,.07,'triangle',.7],[1760,0,.04,'sine',.25]],bell:[[1318.5,0,.4,'sine',.35],[2637,0,.22,'sine',.12]],
-  duo:[[987.8,0,.09,'sine',.35],[1318.5,.08,.18,'sine',.35]],glass:[[2093,0,.25,'sine',.25],[3136,0,.12,'sine',.1]],drop:[[520,0,.11,'sine',.6,1300]]};
-const DSND={fall:[[784,0,.17,'triangle',.7],[523.25,.18,.3,'triangle',.7]],twice:[[622,0,.13,'triangle',.7],[622,.19,.13,'triangle',.7]],gong:[[466,0,.6,'sine',.6],[932,0,.4,'sine',.2],[1397,0,.2,'sine',.08]],
-  marimba:[[392,0,.2,'sine',.8],[1568,0,.06,'sine',.15],[311,.2,.34,'sine',.8],[1244,.2,.06,'sine',.12]],knock:[[440,0,.08,'triangle',.85],[440,.13,.08,'triangle',.85],[440,.26,.08,'triangle',.85]],slide:[[880,0,.4,'triangle',.6,330]]};
-function tone(list){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+const SND={none:[],tick:[[1500,0,.15,'sine',.25]],wood:[[880,0,.07,'triangle',.7],[1760,0,.04,'sine',.25]],bell:[[1318.5,0,.4,'sine',.35],[2637,0,.22,'sine',.12]],
+  duo:[[987.8,0,.09,'sine',.35],[1318.5,.08,.18,'sine',.35]],glass:[[2093,0,.25,'sine',.25],[3136,0,.12,'sine',.1]],drop:[[520,0,.11,'sine',.6,1300]],
+  click:[[1000,0,.045,'triangle',.7],[2000,0,.025,'sine',.3]],double:[[1500,0,.05,'sine',.5],[1500,.085,.06,'sine',.5]],chord:[[1046.5,0,.09,'sine',.4],[1318.5,.06,.09,'sine',.4],[1568,.12,.22,'sine',.4]],
+  coin:[[988,0,.07,'triangle',.5],[1318.5,.07,.26,'triangle',.5]],ping:[[1760,0,.34,'sine',.4]],scanner:[[2350,0,.11,'square',.3]],bubble:[[320,0,.13,'sine',.7,950]],
+  harp:[[523.25,0,.24,'sine',.4],[659.25,.045,.24,'sine',.4],[784,.09,.3,'sine',.4]],wood2:[[640,0,.09,'triangle',.8],[1280,0,.05,'sine',.2]],chirp:[[1400,0,.09,'sine',.5,2400]]};
+const DSND={none:[],fall:[[784,0,.17,'triangle',.7],[523.25,.18,.3,'triangle',.7]],twice:[[622,0,.13,'triangle',.7],[622,.19,.13,'triangle',.7]],gong:[[466,0,.6,'sine',.6],[932,0,.4,'sine',.2],[1397,0,.2,'sine',.08]],
+  marimba:[[392,0,.2,'sine',.8],[1568,0,.06,'sine',.15],[311,.2,.34,'sine',.8],[1244,.2,.06,'sine',.12]],knock:[[440,0,.08,'triangle',.85],[440,.13,.08,'triangle',.85],[440,.26,.08,'triangle',.85]],slide:[[880,0,.4,'triangle',.6,330]],
+  steps:[[880,0,.13,'triangle',.7],[698.5,.14,.13,'triangle',.7],[523.25,.28,.3,'triangle',.7]],siren:[[600,0,.2,'sine',.7,950],[950,.2,.22,'sine',.7,600]],low:[[262,0,.18,'triangle',.9],[262,.24,.22,'triangle',.9]],
+  uhoh:[[494,0,.16,'triangle',.7],[370,.21,.32,'triangle',.7]],horn:[[349,0,.34,'square',.3],[440,0,.34,'square',.2]],dingdong:[[659.25,0,.32,'sine',.6],[523.25,.3,.5,'sine',.6]],
+  four:[[700,0,.07,'square',.3],[700,.11,.07,'square',.3],[700,.22,.07,'square',.3],[700,.33,.09,'square',.3]],drum:[[220,0,.16,'sine',.9,90],[220,.22,.2,'sine',.9,90]]};
+function tone(list){if(!list||!list.length)return;if(window.RasdNative&&RasdNative.tone){RasdNative.tone(JSON.stringify(list));return}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
   for(const [f,at,len,w,v,f2] of list){const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+at;o.type=w;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+len);
     g.gain.setValueAtTime(.001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.001,t0+len);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+len+.02)}}
 /* dup=true: already recorded; 'err': something went wrong; else a normal scan */

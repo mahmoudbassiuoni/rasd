@@ -366,6 +366,19 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .sendg svg{width:64px;height:64px}.sendg small{display:block;font-size:12px}
 .dup{background:var(--warnbg);border:1.5px solid var(--warn);border-radius:16px;padding:14px;margin:14px 0 8px}
 .dup .code{font-size:20px;font-weight:600;word-break:break-all}
+.sheet h2.dupH{justify-content:center;gap:10px;font-size:19px;white-space:nowrap;border:0;padding:18px 12px 0;color:light-dark(#a86400,#ffc04d)}
+.dupH i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--warnbg);border:1.5px solid var(--warn);flex:none}
+.dupH i svg{width:20px;height:20px}
+.dupH span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dupG{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1.5px dashed color-mix(in srgb,var(--warn) 55%,transparent)}
+.dupQ{flex:none;min-width:78px;min-height:78px;padding:6px 10px;border-radius:20px;background:var(--warn);color:#1b1300;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.dupQ b{font:800 34px Outfit,sans-serif}
+.dupQ small{font-size:12px;font-weight:700}
+.dupG .kv{flex:1;min-width:0;margin:0;gap:6px 10px;font-size:14px}
+.dupG .kv dd{word-break:break-word}
+.dupA{display:flex;gap:8px;margin-top:6px}
+.dupA .btn{flex:1;min-width:0;white-space:nowrap;padding:0 8px}
+.dupA+.btn{margin-top:8px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
 .big{font:700 32px/1.1 Outfit,sans-serif;color:#c27800}

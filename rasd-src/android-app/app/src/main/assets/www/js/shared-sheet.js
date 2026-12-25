@@ -188,9 +188,11 @@ async function shWrite(code,q,fromScan,pair){const cn=shColName(),me=accMe(),pr=
 const canMod=x=>!!x&&(isAdm()||x.by===(accMe()||{}).e);
 function badToast(m){let w=$('#toastBad');if(!w){w=document.createElement('div');w.id='toastBad';document.body.appendChild(w)}const b=document.createElement('div');b.className='tbox';b.setAttribute('role','alert');const s=document.createElement('span');s.textContent=m;const x=document.createElement('button');x.type='button';x.className='tclose';x.setAttribute('aria-label',t('tClose'));x.textContent='×';x.onclick=()=>b.remove();b.append(s,x);w.appendChild(b)}
 function shDupBox(code,cn,ex){const x=ex.v[cn],ok=canMod(x);pause();
-  sheet(`<h2>${ic('scan')} <span dir="ltr">${esc(code)}</span></h2><div class="sb"><p class="dupT" dir="auto">${esc(t('dupQ',{c:cn}))}</p><div class="meta" dir="auto" style="margin-top:6px">${esc(recTxt(x))} · ${esc(t('qty'))}: <b>${esc(fmt(x.q))}</b></div>
-  ${ok?'':`<div class="meta" dir="auto" style="margin-top:8px">${esc(t('dupNotMine'))}</div>`}
-  <div class="acts dupacts" style="margin-top:16px"><button class="btn pri" id="dupEdit" ${ok?'':'disabled'}>${esc(t('dupEdit'))}</button><button class="btn bad" id="dupDel" ${ok?'':'disabled'}>${esc(t('dupDel'))}</button><button class="btn" data-act="close">${esc(t('dupKeep'))}</button></div></div>`);
+  const d=(k,v)=>v?`<dt>${esc(k)}</dt><dd dir="auto">${esc(v)}</dd>`:'';
+  sheet(`${dupHead(esc(t('shDupH',{c:cn})))}<div class="sb">${dupCard(code,true,esc(fmt(x.q)),d(t('shRec'),taShown(x))+d(t('shWhen'),recWhen(x))+d(t('uplHall'),x.hall)+d(t('shSec'),x.sec))}
+  ${ok?'':`<div class="meta" dir="auto">${esc(t('dupNotMine'))}</div>`}
+  <div class="dupA"><button class="btn warn" id="dupEdit" ${ok?'':'disabled'}>${ic('edit')} ${esc(t('dupEdit'))}</button><button class="btn bad" id="dupDel" ${ok?'':'disabled'}>${ic('x')} ${esc(t('dupDel'))}</button></div>
+  <button class="btn full" data-act="close">${esc(t('dupKeep'))}</button></div>`);
   $('#dupEdit').onclick=()=>shEditSheet(code,cn,ex);
   $('#dupDel').onclick=()=>shDelAsk(code,cn,ex)}
 function shEditSheet(code,cn,ex){const x=ex.v[cn],opts=[];for(let i=1;i<=40;i++)opts.push('CW'+i,'HW'+i);
@@ -218,8 +220,8 @@ function shDelAsk(code,cn,ex){const x=ex.v[cn];return confirmBox(esc(t('delQ',{c
     if(keys.length<=1)await fx.fs.deleteDoc(ref);else await fx.fs.updateDoc(ref,{[`v.${cn}`]:fx.fs.deleteField(),lk:cn});
     toast(t('delOk'),'ok')}
   catch(e){console.error(e);toast(fsErr(e),'bad')}})}
-Object.assign(T.ar,{tClose:'اقفل',dupQ:'الكود ده اترصد قبل كده في {c}. تعمل إيه؟',dupEdit:'تعديل',dupDel:'حذف',dupKeep:'سيبها زي ما هي',dupNotMine:'الدرجة دي لحد تاني، تقدر تشوفها بس',edWork:'نوع الشغل',edSave:'احفظ التعديل',edSaved:'اتعدّلت ✓',edGone:'الدرجة دي مبقتش موجودة',delQ:'تمسح الدرجة {q} في {c}؟',delOk:'اتمسحت ✓'});
-Object.assign(T.en,{tClose:'Close',dupQ:'This code was already recorded in {c}. What do you want to do?',dupEdit:'Edit',dupDel:'Delete',dupKeep:'Leave as is',dupNotMine:'This grade belongs to someone else, you can only view it',edWork:'Work type',edSave:'Save changes',edSaved:'Changed ✓',edGone:'This grade is no longer there',delQ:'Delete grade {q} in {c}?',delOk:'Deleted ✓'});
+Object.assign(T.ar,{tClose:'اقفل',shDupH:'متسجل في {c}',dupEdit:'تعديل',dupDel:'حذف',dupKeep:'سيبها زي ما هي',dupNotMine:'الدرجة دي لحد تاني، تقدر تشوفها بس',edWork:'نوع الشغل',edSave:'احفظ التعديل',edSaved:'اتعدّلت ✓',edGone:'الدرجة دي مبقتش موجودة',delQ:'تمسح الدرجة {q} في {c}؟',delOk:'اتمسحت ✓'});
+Object.assign(T.en,{tClose:'Close',shDupH:'Already in {c}',dupEdit:'Edit',dupDel:'Delete',dupKeep:'Leave as is',dupNotMine:'This grade belongs to someone else, you can only view it',edWork:'Work type',edSave:'Save changes',edSaved:'Changed ✓',edGone:'This grade is no longer there',delQ:'Delete grade {q} in {c}?',delOk:'Deleted ✓'});
 async function shXl(){try{await needX()}catch(e){return toast(t('needNet'),'bad')}const cols=shCols(),used=shUsed(),rows=(shRows||[]).slice().sort((a,b)=>String(a.c).localeCompare(String(b.c),undefined,{numeric:true})),hn=rows.some(r=>r.nm);
   const ws=XLSX.utils.aoa_to_sheet([[t('shCode'),...(hn?[t('nmName')]:[]),...cols,t('shTot'),t('shCnt')],...rows.map(r=>{const x=shSum(r);return [r.c,...(hn?[r.nm||'']:[]),...cols.map(k=>r.v&&r.v[k]?r.v[k].q:''),x.n?x.s:'',x.n]})]);ws['!cols']=[{wch:22},...(hn?[{wch:24}]:[]),...cols.map(()=>({wch:9})),{wch:10},{wch:8}];
   const wb=XLSX.utils.book_new();if(L()==='ar')wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,String(shNm(shCur)).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Sheet');

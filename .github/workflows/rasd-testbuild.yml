@@ -1,0 +1,61 @@
+# Test build of the new-firebase branch. It signs and checks the APK and stops:
+# no release, no artifact upload, no commit, no push notification.
+name: Test build Rasd (no publish)
+on:
+  push:
+    branches: [new-firebase]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.11.1'
+      - name: Secrets to files
+        env:
+          RASD_KEYSTORE: ${{ secrets.RASD_KEYSTORE }}
+          RASD_GSERVICES: ${{ secrets.RASD_GSERVICES }}
+        run: |
+          [ -n "$RASD_KEYSTORE" ] || { echo "::error::RASD_KEYSTORE secret is missing"; exit 1; }
+          [ -n "$RASD_GSERVICES" ] || { echo "::error::RASD_GSERVICES secret is missing"; exit 1; }
+          echo "$RASD_KEYSTORE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/rasd.keystore"
+          printf '%s' "$RASD_GSERVICES" > rasd-src/android-app/app/google-services.json
+          python3 - <<'PY'
+          import json, sys
+          try:
+              d = json.load(open('rasd-src/android-app/app/google-services.json', encoding='utf-8-sig'))
+              pid = d['project_info']['project_id']
+              pkgs = [c['client_info']['android_client_info']['package_name'] for c in d['client']]
+          except Exception:
+              print('::error::RASD_GSERVICES is not a google-services.json file'); sys.exit(1)
+          if pid != 'rasd-deab9' or 'com.mahmoud.rasd' not in pkgs:
+              print('::error::RASD_GSERVICES belongs to another project or app: %s %s' % (pid, pkgs)); sys.exit(1)
+          print('::notice::google-services.json is for rasd-deab9 / com.mahmoud.rasd')
+          PY
+      - name: Build signed APK
+        working-directory: rasd-src/android-app
+        env:
+          RASD_KS_FILE: ${{ runner.temp }}/rasd.keystore
+          KS_PASS_RAW: ${{ secrets.RASD_KS_PASS }}
+        run: |
+          export RASD_KS_PASS="$(printf '%s' "$KS_PASS_RAW" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          gradle --no-daemon assembleRelease
+      - name: Check the APK
+        run: |
+          APK=rasd-src/android-app/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          SHA1=$("$BT/apksigner" verify --print-certs "$APK" | grep -i 'SHA-1 digest' | head -1 | awk '{print $NF}')
+          [ "$SHA1" = "04c32e41d96af5c5f9947299f7e18a31b2c2a9b2" ] || { echo "::error::signed with a different key: $SHA1"; exit 1; }
+          echo "::notice::signature matches the installed app"
+          echo "::notice::$("$BT/aapt" dump badging "$APK" | head -1 | cut -c1-120)"
+          "$BT/aapt2" dump resources "$APK" | grep -A2 'string/google_app_id' | grep -q '1:200208659666:android:' || { echo "::error::Firebase app id in the APK is not the new project"; exit 1; }
+          unzip -p "$APK" assets/www/js/account.js | grep -q 'rasd-deab9' || { echo "::error::account.js is not on the new project"; exit 1; }
+          if unzip -p "$APK" assets/www/js/account.js assets/www/js/backup.js assets/www/index.html | grep -q 'daftari-515600\|539562884900'; then echo "::error::APK still points to the old project"; exit 1; fi
+          echo "::notice::APK points to rasd-deab9 only ($(stat -c %s "$APK") bytes)"

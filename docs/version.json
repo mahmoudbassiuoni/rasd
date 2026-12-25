@@ -1,9 +1,9 @@
 {
- "code": 104,
- "name": "1.6.0",
- "apk": "https://github.com/mahmoudbassiuoni/mahmoudbassiuoni.github.io/releases/download/rasd-v1.6.0/rasd.apk",
- "size": 4631883,
- "sha256": "a85c7fa54c6b742e6757541cbce72721bf337deff57f9b4f37ca8670d8ece8a3",
- "notes": "• الكلام بالصوت: زرار صغير جنب المايك تختار منه عربي أو إنجليزي (ع / EN)، وفي الموبايلات الجديدة بيتعرف على اللغة لوحده.\n• لو مسحت كلام والمايك شغّال، مش بيرجع تاني، والكلام الجديد بيتكتب بعده.\n• المساعد بقى أخف: بيفتح ويقفل أسرع، والمحادثات الطويلة بقت أخف في التمرير، وحركات الصفحة الرئيسية بقت بتشتغل شوية وتقف.\n• المساعد بقى بيرد على حاجات رصد بس: الدرجات والأكواد والملفات وإزاي تستخدم التطبيق.",
- "notes_en": "• Voice typing: a small chip next to the mic picks Arabic or English (ع / EN), and newer phones notice the language by themselves.\n• Words you delete while the mic is on no longer come back; new words are added after them.\n• The assistant is lighter: it opens and closes faster, long chats scroll more smoothly, and the home page animations play a few times then stop.\n• The assistant now only answers about Rasd: grades, codes, files and how to use the app."
+ "code": 105,
+ "name": "1.6.1",
+ "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
+ "size": 4631951,
+ "sha256": "c366dd2321e479133eebb19941a942099fdb263af2b905e2f0165f3fba2fe713",
+ "notes": "• رصد بقى له مشروع مستقل. بعد التحديث افتح «النسخ الاحتياطي» واربط حساب جوجل من جديد، وارفع نسخة على Drive.",
+ "notes_en": "• Rasd now has its own project. After updating, open Backup, link your Google account again and upload a copy to Drive."
 }

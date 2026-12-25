@@ -31,7 +31,7 @@ If the function is not deployed, nothing changes: the workflow works as before.
 
 Nothing here is deployed automatically. Merging this code changes nothing in Firebase.
 
-1. **Blaze plan.** Firebase console > project `daftari-515600` > Upgrade > Blaze.
+1. **Blaze plan.** Firebase console > project `rasd-deab9` > Upgrade > Blaze.
    Blaze applies to the whole project (Daftari too). It needs a billing account and
    a card. Then, in Google Cloud console > Billing > Budgets & alerts, add a small
    budget (for example 1 USD) with e-mail alerts, because Blaze has no spending cap.
@@ -66,7 +66,7 @@ Nothing here is deployed automatically. Merging this code changes nothing in Fir
 - At run time the function uses the project's default compute service account, which
   can already read Firestore and send FCM. To narrow it, create a service account with
   only **Cloud Datastore User** and **Firebase Cloud Messaging Admin**, add
-  `serviceAccount: '<name>@daftari-515600.iam.gserviceaccount.com'` to the options in
+  `serviceAccount: '<name>@rasd-deab9.iam.gserviceaccount.com'` to the options in
   `index.js`, and deploy again.
 
 ### Cost

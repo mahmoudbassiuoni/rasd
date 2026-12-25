@@ -14,7 +14,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1
 const NAT=window.RasdNative||null,isNative=!!NAT;
 const inArtifact=/claude|anthropic/i.test(location.hostname)||location.protocol==='file:';
 const GSC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email',GAPI='https://www.googleapis.com';
-const GCID='539562884900-qaoe259426nuptoo34dfd17db8a9ebrl.apps.googleusercontent.com';
+const GCID='200208659666-t8vtegttgh9pge9vc25ik7fa5qv3vqnb.apps.googleusercontent.com';
 const gOK=()=>isNative||(location.protocol==='https:'&&!inArtifact);
 const gtok=()=>{const x=LS.get('rasd_gtok');return x&&x.exp>Date.now()+60000?x.at:null};
 const gAuto=()=>gOK()&&!!LS.get('rasd_gauto');

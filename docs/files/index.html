@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://daftari-515600.firebaseapp.com https://accounts.google.com https://apis.google.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://rasd-deab9.firebaseapp.com https://accounts.google.com https://apis.google.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display='none'}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -427,7 +427,7 @@ const fmt=n=>Number(n||0).toLocaleString('ar-EG');
 const dayN=s=>{try{return new Date(s+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return s||''}};
 const tm=s=>{if(!s)return '';const [h,m]=s.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})};
 const when=x=>x?new Date(x).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
-const FBC={apiKey:'AIzaSyBbgXH2SAdILnf0mDpinMsY3nwBq0g_oV4',authDomain:'daftari-515600.firebaseapp.com',projectId:'daftari-515600',storageBucket:'daftari-515600.firebasestorage.app',messagingSenderId:'539562884900',appId:'1:539562884900:web:f06e4ff72ae49e17067db1'},V='11.0.2';
+const FBC={apiKey:'AIzaSyBHsp1Ni04GqbmjhRESGpWjVJ0AcGh1NiQ',authDomain:'rasd-deab9.firebaseapp.com',projectId:'rasd-deab9',storageBucket:'rasd-deab9.firebasestorage.app',messagingSenderId:'200208659666',appId:'1:200208659666:web:91348003593ef4f6f2690b'},V='11.0.2';
 const u=n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`;
 const [A,AU,FS]=await Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]);
 const app=A.initializeApp(FBC,'rasdweb'),auth=AU.getAuth(app),db=FS.getFirestore(app);

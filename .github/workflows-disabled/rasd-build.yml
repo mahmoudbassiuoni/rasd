@@ -105,8 +105,8 @@ jobs:
         continue-on-error: true   # if it fails, the steps below fall back to the old key secret
         uses: google-github-actions/auth@v3
         with:
-          workload_identity_provider: projects/539562884900/locations/global/workloadIdentityPools/github/providers/github-actions
-          service_account: app-push@daftari-515600.iam.gserviceaccount.com
+          workload_identity_provider: projects/200208659666/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: app-push@rasd-deab9.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/datastore
           create_credentials_file: false
@@ -115,7 +115,7 @@ jobs:
         env:
           FCM_SA: ${{ secrets.FCM_SA }}
           GCP_TOKEN: ${{ steps.gcp.outputs.access_token }}
-          GCP_PROJECT: daftari-515600
+          GCP_PROJECT: rasd-deab9
         run: |
           if [ -z "$GCP_TOKEN$FCM_SA" ]; then echo "FCM_SA not set — skipping"; exit 0; fi
           pip install -q google-auth requests

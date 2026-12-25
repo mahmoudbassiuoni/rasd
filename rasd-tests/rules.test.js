@@ -149,3 +149,20 @@ test('removing a member from the list takes effect at once', async () => {
   await assertFails(setDoc(doc(as(B), 'rasd_fcodes', 'b_key2'), claim(B, 'fileB')));
   await assertFails(getDoc(doc(as(B), 'rasd_fcodes', 'b_key')));
 });
+
+test('a member\'s open listener hears at once that they were added to or taken off a category', async () => {
+  const { onSnapshot } = require('firebase/firestore');
+  const seen = [];
+  const q = query(collection(as(A), 'rasd_fcats'), where('who', 'array-contains', A));
+  const stop = onSnapshot(q, { includeMetadataChanges: true }, (s) => { if (!s.metadata.fromCache) seen.push({ ids: s.docs.map((d) => d.id).sort(), at: Date.now() }); });
+  const until = async (ok) => { const t0 = Date.now(); while (Date.now() - t0 < 8000) { const last = seen[seen.length - 1]; if (last && ok(last.ids)) return last.at - t0; await new Promise((r) => setTimeout(r, 20)); } throw new Error('the listener never heard'); };
+  await until((ids) => ids.includes('cat1'));
+  const admin = as(OWNER);
+  const data = (who) => ({ name: 'n', uni: 'KNU', st: 'emp', who, by: OWNER, at: serverTimestamp() });
+  await setDoc(doc(admin, 'rasd_fcats', 'cat1'), data([B]));
+  const gone = await until((ids) => !ids.includes('cat1'));
+  await setDoc(doc(admin, 'rasd_fcats', 'cat1'), data([A, B]));
+  const back = await until((ids) => ids.includes('cat1'));
+  console.log(`listener: removed after ${gone} ms, added back after ${back} ms`);
+  stop();
+});

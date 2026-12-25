@@ -479,8 +479,18 @@ async function fcLoad(){if(!accMe())return;try{const fx=await fbUser(),me=String
   /* once per device after 1.6.5 the own claims are written again, so that each carries its grade and time */
   if(LS.get('rasd_fckv')!==4&&D.set.mode!=='sn'){let ok=true;for(const f of D.files){if(!fcOn(f.cat))continue;for(const c of fcCodes(f)){try{await fcTake(fx,fcKeyOf(f.cat,c,f.name),fcMeta(f,f.cat,f.name,c))}catch(e){ok=false}}}if(ok)LS.set('rasd_fckv',4)}
   if(ch){save();fcRedraw()}}catch(e){}}
-async function fcSeen(f,code){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',fcKeyOf(f.cat,code,f.name)));if(d.exists()&&await fcBlocks(d.data(),f.id)){beep(true);if(scanning)flash('dup');fcDupBox(code,d.data());return false}return true}catch(e){toast(t('fcNeedNet'),'bad');return false}}
-async function fcClaim(f,rec){const fail=r=>{if(!D.files.includes(f))return;f.records=f.records.filter(x=>x!==rec);save();render();updScan();if(r&&r.dup)fcDupBox(rec.code,r.dup);else toast(t('fcNeedNet'),'bad')};
+/* a code in a shared category: the grade box does not wait for the server. A quick answer (a quarter of a second) is
+   used before anything shows; a later "taken" swaps the open box for the duplicate one, and saving checks again anyway */
+async function fcAsk(f,code){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_fcodes',fcKeyOf(f.cat,code,f.name)));return d.exists()&&await fcBlocks(d.data(),f.id)?{dup:d.data()}:{ok:1}}catch(e){return {net:1}}}
+function fcSeen(f,code){const ask=fcAsk(f,code),auto=!fields().length;
+  const answer=(a,box)=>{/* the box already saved or closed: the check made on saving speaks */
+    if(box&&!(box.isConnected&&$('#veil').classList.contains('on')))return;
+    if(a.ok){if(!box)scanNext(code);return}
+    if(box)closeSheet();
+    if(a.net){beep('err');toast(t('fcNeedNet'),'bad');return resumeSoon(1500)}
+    beep(true);if(scanning){flash('dup');setLast(code,a.dup.q,'dup')}pause();fcDupBox(code,a.dup)};
+  return (auto?ask:Promise.race([ask,new Promise(r=>setTimeout(r,250))])).then(a=>{if(a)return answer(a);scanNext(code);const box=$('#ec');return ask.then(b=>answer(b,box))})}
+async function fcClaim(f,rec){const fail=r=>{if(!D.files.includes(f))return;f.records=f.records.filter(x=>x!==rec);save();render();updScan();beep(r&&r.dup?true:'err');if(r&&r.dup)fcDupBox(rec.code,r.dup);else toast(t('fcNeedNet'),'bad')};
   try{const fx=await fbUser(),r=await fcTake(fx,fcKeyOf(f.cat,rec.code,f.name),fcMeta(f,f.cat,f.name,rec.code));if(!r.ok)fail(r)}catch(e){fail(null)}}
 /* a grade changed after its code was claimed: the claim follows; kept for later when there is no net */
 async function fcQty(f,code){if(D.set.mode==='sn'||!fcOn(f.cat))return;const q=()=>(LS.get('rasd_fcq')||[]).filter(p=>!(p.fid===f.id&&p.code===code));

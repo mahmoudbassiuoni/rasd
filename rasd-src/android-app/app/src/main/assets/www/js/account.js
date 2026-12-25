@@ -167,7 +167,7 @@ async function presPing(open){const me=accMe();if(!me||!appOn||document.hidden&&
   await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_presence',me.e),{e:me.e,ta:profGet().ta||'',last:now,off:false,ver:(()=>{try{return RasdNative.version()}catch(e){return 'web'}})(),...(o?{lastOpen:now,dev:devModel()}:{})},{merge:true})}catch(e){}}
 function devModel(){try{const n=RasdNative.model();if(n)return n}catch(e){}const m=/Android [\d.]+;\s*([^;)]+?)(?:\s+Build\/[^;)]*)?[;)]/.exec(navigator.userAgent);return m?m[1].trim():(/iPhone|iPad/.test(navigator.userAgent)?'iPhone':'Web')}
 async function presOff(){const me=accMe();if(!me||!fb||!fb.auth.currentUser)return;try{await fb.fs.setDoc(fb.fs.doc(fb.db,'rasd_presence',me.e),{last:Date.now(),off:true},{merge:true})}catch(e){}}
-setInterval(()=>presPing(),60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)presOff();else{presOpen=false;presPing(true);cfgLoad();fcLoad();fcWatch()}});
+setInterval(()=>presPing(),60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)presOff();else{presOpen=false;presPing(true);cfgLoad();fcLoad();fcStop();fcWatch()}});
 let upQ=null,upSyncAt=0;
 async function upSync(force){const me=accMe();if(!me||!D.files.some(f=>f.up))return;if(!force&&Date.now()-upSyncAt<60000)return;upSyncAt=Date.now();
   try{const fx=await fbUser(),c=fx.fs.collection(fx.db,'rasd_uploads'),q=await fx.fs.getDocs(isAdm()?c:fx.fs.query(c,fx.fs.where('by','==',me.e))),have=new Set(q.docs.map(d=>d.id));let ch=false;

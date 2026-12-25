@@ -55,7 +55,8 @@ async function driveBackup(manual){
     // no Drive permission: trying again changes nothing. When he pressed the button, Google's permission screen opens again
     if(k==='scope'){if(manual){LS.set('rasd_gtok',null);setTimeout(()=>gAuth(false),1500)}}else if(gRetry<6){const w=[30,60,120,300,600,900][gRetry++]*1000;setTimeout(()=>{if(LS.get('rasd_gdirty'))driveBackup(false)},w)}}}
   finally{gBusy=false;bkIcon();if($('#bkBox'))bkSheet();if(gAgain){gAgain=false;gSchedule(1500)}}}
-function gSchedule(ms){if(!gAuto())return;clearTimeout(gTimer);gTimer=setTimeout(()=>driveBackup(false),ms||4000)}
+/* while the camera is open the upload waits (a minute at most), so it does not slow the scanning */
+function gSchedule(ms,since=Date.now()){if(!gAuto())return;clearTimeout(gTimer);gTimer=setTimeout(()=>{if(scanning&&Date.now()-since<60000)return gSchedule(5000,since);driveBackup(false)},ms||4000)}
 function gTouch(){LS.set('rasd_gdirty',1);bkIcon();gSchedule()}
 window.addEventListener('online',()=>{if(LS.get('rasd_gdirty'))gSchedule(1500)});
 function ago(x){const s=(Date.now()-x)/1000,rtf=new Intl.RelativeTimeFormat(loc(),{numeric:'auto'});if(s<60)return rtf.format(0,'second');if(s<3600)return rtf.format(-Math.round(s/60),'minute');if(s<86400)return rtf.format(-Math.round(s/3600),'hour');return rtf.format(-Math.round(s/86400),'day')}
@@ -174,6 +175,7 @@ document.addEventListener('click',e=>{
   if(d.delf)return delFile(D.files.find(f=>f.id===d.delf));
   if(d.rec){const r=F().records.find(x=>x.id===d.rec);return entryForm(r.code,r)}
   if(d.delr)return delRec(F().records.find(x=>x.id===d.delr));
+  if(d.snd){draft[d.snd]=d.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));try{tone((d.snd==='dsnd'?DSND:SND)[d.v])}catch(x){}return}
   if(d.mode){draft.mode=d.mode;document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));return}
   if(d.look||d.md){syncDraft();if(d.look)draft.look=d.look;else draft.md=d.md;const y=scrollY;render();scrollTo(0,y);return}
   if(d.lg){draft.lang=d.lg;document.querySelectorAll('[data-lg]').forEach(o=>o.classList.toggle('on',o===b));return}

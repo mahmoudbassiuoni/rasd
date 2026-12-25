@@ -66,7 +66,10 @@ function beep(dup){if(D.set.sound)try{ac=ac||new (window.AudioContext||window.we
 
 /* dialog */
 let onClose=null,updOpen=false;
-function sheet(html){$('#veil').classList.remove('top');const s=$('#sheet');s.onclick=null;s.onkeydown=null;s.innerHTML=html;$('#veil').classList.add('on');onClose=null;const a=s.querySelector('[autofocus]');if(a)setTimeout(()=>{a.focus();a.select&&a.select()},120)}
+/* listeners a window adds to the sheet itself end with that window; without this they pile up, so that the
+   second "Edit template" tap ran twice (opened and closed at once) */
+let sheetLife=new AbortController();
+function sheet(html){sheetLife.abort();sheetLife=new AbortController();$('#veil').classList.remove('top');const s=$('#sheet');s.onclick=null;s.onkeydown=null;s.innerHTML=html;$('#veil').classList.add('on');onClose=null;const a=s.querySelector('[autofocus]');if(a)setTimeout(()=>{a.focus();a.select&&a.select()},120)}
 function closeSheet(){qGo=null;try{document.activeElement&&document.activeElement.blur()}catch(e){}$('#veil').classList.remove('on');const c=onClose;onClose=null;c&&c();resumeSoon()}
 $('#veil').addEventListener('click',e=>{if(e.target.id==='veil'&&!updOpen)closeSheet()});
 function confirmBox(msg,ok,fn){sheet(`<h2>${t('sure')}</h2><div class="sb"><p>${msg}</p><div class="acts"><button class="btn" data-act="close">${t('no')}</button><button class="btn bad" id="cOk">${ok}</button></div></div>`);$('#cOk').onclick=()=>{$('#veil').classList.remove('on');fn();resumeSoon()}}

@@ -39,7 +39,7 @@ jobs:
           v = json.load(open('docs/version.json'))
           test = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
           try:
-              old = json.loads(subprocess.check_output(['git', 'show', 'HEAD~1:rasd/version.json']).decode())
+              old = json.loads(subprocess.check_output(['git', 'show', 'HEAD~1:docs/version.json']).decode())
           except Exception:
               old = {}
           if old.get('code') == v.get('code') and not test:

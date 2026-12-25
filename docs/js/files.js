@@ -302,7 +302,7 @@ function wireName(skip){srvSecs();const st={mode:$('#nmTpl').classList.contains(
     if(b.id==='tpEdT'){const ed=$('#tpEd'),open=ed.classList.toggle('hide')===false;b.querySelector('span').textContent=t(open?'tpEditClose':'tpEdit');if(open)setTimeout(()=>ed.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
     if(d.xr){const r=tplRows().find(x=>x.id===d.xr);if(!r)return;const on=tplVal(r,st.p)===d.xo;sv('x_'+d.xr,on?'':d.xo);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',!on&&x===b));return upd()}
     if(d.tk)st.p.k=d.tk;else if(d.tu)st.p.u=d.tu;else if(d.tl!==undefined){st.p.lw=d.tl;st.p.late=!!d.tl}else return;
-    b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()});
+    b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()},{signal:sheetLife.signal});
   return ()=>{if(st.mode==='tpl'){upd();D.set.tpl={...st.p};D.set.nameMode='tpl';return tplName(st.p)}D.set.nameMode='man';return $('#fn').value.trim()}}
 /* the hall of a file: picked, typed, or taken automatically from your schedule (by the sections in the name) */
 const profHalls=()=>[...new Set(profGet().slots.map(s=>String(s.hall||'').trim()).filter(Boolean))];
@@ -345,7 +345,7 @@ function mergeFiles(ids){const fs=D.files.filter(f=>ids.has(f.id)).sort((a,b)=>a
   sheet(`<h2>${t('mergeT')}</h2><div class="sb"><div class="meta" style="margin-top:10px">${fs.map(f=>esc(f.name)).join(' + ')}</div>${nameBox(t('mergedFrom')+' '+fs.map(f=>f.name).join(' + ').slice(0,60),'man')}
   <div class="acts"><button class="btn pri" id="ok">${t('confirm')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');
   const getName=wireName(new Set(ids));
-  $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-how]');if(!b)return;how=b.dataset.how;$('#sheet').querySelectorAll('[data-how]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-how]');if(!b)return;how=b.dataset.how;$('#sheet').querySelectorAll('[data-how]').forEach(x=>x.classList.toggle('on',x===b))},{signal:sheetLife.signal});
   $('#ok').onclick=()=>{const n=getName();if(!n)return toast(t('nameEmpty'),'bad');if(D.files.some(f=>f.name===n))return toast(t('nameExists'),'bad');{const c=secClash(n,new Set(sel));if(c)return toast(secMsg(c),'bad')}
     const key=r=>(r.nm?'n:'+r.code.toLowerCase():r.code)+(r.serial?'|'+r.serial:''),seen=new Map();
     for(const f of fs)for(const r of f.records){const k=key(r);(seen.get(k)||seen.set(k,[]).get(k)).push({f,r})}
@@ -406,7 +406,7 @@ function impSheet(){const dc=curCat!=='all'&&curCat!=='none'&&D.cats.some(c=>c.i
   $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;impCat=getCat();$('#veil').classList.remove('on');
     if(b.dataset.imp==='files')return $('#impIn').click();
     if(window.RasdNative&&RasdNative.pickFolder)return RasdNative.pickFolder();
-    if('webkitdirectory' in document.createElement('input'))return $('#dirIn').click();toast(t('folderNA'),'bad')})}
+    if('webkitdirectory' in document.createElement('input'))return $('#dirIn').click();toast(t('folderNA'),'bad')},{signal:sheetLife.signal})}
 function delFile(f){confirmBox(t('delFileQ',{n:esc(f.name)}),t('delFile'),()=>{if(fcOn(f.cat))fcFreeAll(f);D.files=D.files.filter(x=>x!==f);if(D.last===f.id)D.last=byDate()[0]?.id||null;if(cur===f.id)cur=null;save();render();toast(t('deleted'))})}
 
 /* shared categories for regular files: only the admin creates them, every member gets them.

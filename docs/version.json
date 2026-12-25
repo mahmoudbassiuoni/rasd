@@ -1,9 +1,9 @@
 {
- "code": 109,
- "name": "1.6.5",
+ "code": 110,
+ "name": "1.6.6",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4640535,
- "sha256": "d0248bc403a0769265b1ecdbfd4aa2704ea3c19385df4b1fce27617b1b44568e",
- "notes": "• درجة الكود المتكرر بتظهر بدل الشرطة. • مفيش سحب بين التصنيفات لو مفيش تصنيفات ظاهرة.",
- "notes_en": "• The duplicate-code box shows the grade. • No swiping between categories when none is shown."
+ "size": 4640671,
+ "sha256": "5613a203559844bba5f3f9cc777f509fb3f1dcf8e6666ba014bd002144784560",
+ "notes": "• زرار «تعديل القالب» بيفتح من أول دوسة.",
+ "notes_en": "• “Edit template” opens on the first tap."
 }

@@ -4,12 +4,17 @@
 // file: code that runs while a file loads may call functions from that file or earlier files only.
 function shColGet(){if(!shCol)shCol=LS.get('rasd_shcol')||{k:'CW',n:1};return shCol}
 const shColName=()=>{const c=shColGet();return c.k+c.n};
-async function shLoad(){shErr='';try{const fx=await fbUser(),q=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets'));shList=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0))}catch(e){console.error(e);shList=[];shErr=fsErr(e)}if(view==='shared')render();if(!shErr)setTimeout(shSumFetch,400)}
+/* who sees a sheet: the admin, and the e-mails in the sheet's "who" list. The server only returns a member his own
+   sheets, so his list query must say so. */
+async function shLoad(){shErr='';try{const fx=await fbUser(),col=fx.fs.collection(fx.db,'rasd_sheets'),q=await fx.fs.getDocs(isAdm()?col:fx.fs.query(col,fx.fs.where('who','array-contains',accMe().e)));shList=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at||0)-(b.at||0))}catch(e){console.error(e);shList=[];shErr=fsErr(e)}if(view==='shared')render();if(!shErr)setTimeout(shSumFetch,400)}
 function shared(){if(!shList)shLoad();
   const live=(shList||[]).filter(x=>!x.arch).sort(shCmp),arc=(shList||[]).filter(x=>x.arch).sort(shCmp);let lastY=null;
   const rowsH=live.map(x=>{const y=x.yr||t('shOld'),h=y!==lastY&&(live.some(z=>z.yr)||lastY!==null)?`<div class="dayh" dir="ltr">${esc(y)}</div>`:'';lastY=y;return h+shRowH(x)}).join('');
-  const body=!shList?`<div class="empty">${t('uLoad')}</div>`:shErr?`<div class="empty">${esc(shErr)}</div>`:!live.length&&!arc.length?`<div class="empty">${t('shNone')}</div>`:rowsH+(arc.length?`<button class="sharct" data-act="shArcT">${ic('box')} <span>${shArcOpen?t('shArcHide'):t('shArcL',{n:fmt(arc.length)})}</span>${ic(shArcOpen?'x':'chev')}</button>${shArcOpen?`<div class="meta" style="padding:4px 16px 8px">${t('shArcSub')}</div>`+arc.map(shRowH).join(''):''}`:'');
-  return bar(t('shT'))+`<main class="wrap" style="padding-bottom:96px"><div class="meta" style="padding:10px 16px">${t('shOnSub')}</div>${body}</main>`+`<div class="dock"><div class="in">${isAdm()?`<button class="btn pri" data-act="shNew">${ic('plus')} ${t('shNew')}</button>`:''}<button class="btn${isAdm()?'':' pri'}" data-act="shUp">${ic('file')} ${t('shUpBtn')}</button></div></div><input type="file" id="shUpIn" accept=".xlsx,.xls,.csv" class="hide">`}
+  const body=!shList?`<div class="empty">${t('uLoad')}</div>`:shErr?`<div class="empty">${esc(shErr)}</div>`:!live.length&&!arc.length?`<div class="empty">${t(isAdm()?'shNone':'shNoneMe')}</div>`:rowsH+(arc.length?`<button class="sharct" data-act="shArcT">${ic('box')} <span>${shArcOpen?t('shArcHide'):t('shArcL',{n:fmt(arc.length)})}</span>${ic(shArcOpen?'x':'chev')}</button>${shArcOpen?`<div class="meta" style="padding:4px 16px 8px">${t('shArcSub')}</div>`+arc.map(shRowH).join(''):''}`:'');
+  // only the admin creates or uploads a sheet: nobody else sees either button
+  return bar(t('shT'))+`<main class="wrap" style="padding-bottom:${isAdm()?96:24}px"><div class="meta" style="padding:10px 16px">${t('shOnSub')}</div>${body}</main>`+(isAdm()?`<div class="dock shdock"><div class="in"><button class="btn pri" data-act="shNew">${ic('plus')} ${t('shNew')}</button><button class="btn" data-act="shUp">${ic('file')} ${t('shUpBtn')}</button></div></div><input type="file" id="shUpIn" accept=".xlsx,.xls,.csv" class="hide">`:'')}
+// the people picker of a sheet: the allowed users and the viewers, by their Google name
+const shWhoBox=sel=>`<label>${t('shWhoL')}</label><div class="meta">${t('shWhoSub')}</div>${peopleHtml(sel,'shWho',true)}`;
 async function shOpen(id){shCur=(shList||[]).find(x=>x.id===id);if(!shCur)return;shRows=null;shQ='';shF='all';view='shsheet';render();
   try{const fx=await fbUser();if(shUnsub)shUnsub();shUnsub=fx.fs.onSnapshot(fx.fs.collection(fx.db,'rasd_sheets',id,'rows'),sn=>{shRows=sn.docs.map(d=>({id:d.id,...d.data()}));shSumRows();if(view==='shsheet'&&!$('#veil').classList.contains('on'))render();if(shMode)shScanHead()},e=>{console.error(e);toast(fsErr(e),'bad')})}catch(e){toast(fsErr(e),'bad')}}
 const shCols=()=>{const set=new Set([shColName()]);for(const r of shRows||[])for(const k in (r.v||{}))if(colOk(k))set.add(k);return [...set].sort((a,b)=>colOrd(a)-colOrd(b))};
@@ -62,23 +67,27 @@ function shNameRead(){const on=id=>{const b=document.querySelector('#'+id+' butt
 function shNameWire(){const box=$('#sheet .shnf');if(!box)return;const upd=()=>{$('#shNp').textContent=shNmF(shNameRead())};
   box.onclick=e=>{const b=e.target.closest('.shseg button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()};
   box.oninput=upd;box.onchange=upd;upd()}
-async function shCreate(f){const fx=await fbUser(),id=uid();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',id),{...f,by:accMe().e,at:Date.now()});return id}
+async function shCreate(f,who){const fx=await fbUser(),id=uid();await fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',id),{...f,who:who||[],by:accMe().e,at:Date.now()});return id}
 async function shPatch(x,ch){const fx=await fbUser();await fx.fs.updateDoc(fx.fs.doc(fx.db,'rasd_sheets',x.id),ch);Object.assign(x,ch);if(shCur&&shCur.id===x.id)Object.assign(shCur,ch)}
-function shNewSheet(){sheet(`<h2>${ic('plus')} ${t('shNew')}</h2><div class="sb">${shNameForm({})}<div class="acts"><button class="btn pri" id="shOk">${t('create')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');shNameWire();
-  let busy=false;$('#shOk').onclick=async()=>{if(busy)return;busy=true;try{const id=await shCreate(shNameRead());closeSheet();shList=null;await shLoad();shOpen(id)}catch(err){busy=false;toast(fsErr(err),'bad')}}}
+function shNewSheet(){if(!isAdm())return;sheet(`<h2>${ic('plus')} ${t('shNew')}</h2><div class="sb">${shNameForm({})}${shWhoBox([])}<div class="acts"><button class="btn pri" id="shOk">${t('create')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');shNameWire();peopleRefresh('shWho',[],true);
+  let busy=false;$('#shOk').onclick=async()=>{if(busy)return;busy=true;try{const id=await shCreate(shNameRead(),peopleOf('shWho'));closeSheet();shList=null;await shLoad();shOpen(id)}catch(err){busy=false;toast(fsErr(err),'bad')}}}
 function shEditName(x){sheet(`<h2>${ic('edit')} ${t('shEdit')}</h2><div class="sb">${shNameForm(x)}<div class="acts"><button class="btn pri" id="shOk">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');shNameWire();
   $('#shOk').onclick=async()=>{try{await shPatch(x,shNameRead());closeSheet();toast(t('shSaved2'),'ok');render()}catch(err){toast(fsErr(err),'bad')}}}
 async function shArchive(x,on){try{await shPatch(x,on?{arch:true,archAt:Date.now()}:{arch:false});toast(on?t('shArcDone',{n:shNm(x)}):t('shUnarcDone'),'ok');if(on&&view==='shsheet'){view='shared';if(shUnsub){shUnsub();shUnsub=null}}render()}catch(err){toast(fsErr(err),'bad')}}
 function shOptsSheet(id){const x=(shList||[]).find(y=>y.id===id)||(shCur&&shCur.id===id?shCur:null);if(!x||!isAdm())return;
   sheet(`<h2 dir="auto">${ic('file')} ${esc(shNm(x))}</h2><div class="sb shops"><button class="rowi" data-sho2="edit"><span class="aic ua" style="background:linear-gradient(#6aa8ff,#2459e8)">${ic('edit')}</span><div class="g"><h3>${t('shEdit')}</h3></div></button>
+  <button class="rowi" data-sho2="who"><span class="aic ua" style="background:linear-gradient(#a98bff,#6a3df0)">${ic('users')}</span><div class="g"><h3>${t('shWhoL')}</h3><div class="meta" dir="auto">${esc(shWhoTxt(x))}</div></div></button>
   <button class="rowi" data-sho2="copy"><span class="aic ua" style="background:linear-gradient(#3fd6c3,#0f9488)">${ic('copy')}</span><div class="g"><h3>${t('shCopy')}</h3></div></button>
   <button class="rowi" data-sho2="arc"><span class="aic ua" style="background:linear-gradient(#94a3b8,#475569)">${ic('box')}</span><div class="g"><h3>${x.arch?t('shUnarc'):t('shArc')}</h3></div></button>
   <button class="rowi" data-sho2="del"><span class="aic ua" style="background:linear-gradient(#ff7a85,#e63946)">${ic('trash')}</span><div class="g"><h3>${t('del')}</h3></div></button>
   <div class="acts"><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);
   $('#sheet').onclick=e=>{const b=e.target.closest('[data-sho2]');if(!b)return;const k=b.dataset.sho2;
-    if(k==='edit')return shEditName(x);if(k==='copy')return shCopySheet(x);if(k==='arc'){closeSheet();return shArchive(x,!x.arch)}
+    if(k==='edit')return shEditName(x);if(k==='who')return shShare(x);if(k==='copy')return shCopySheet(x);if(k==='arc'){closeSheet();return shArchive(x,!x.arch)}
     if(k==='del')return shDelete(x)}}
 function shDelete(x){confirmBox(t('shDelQ',{n:esc(shNm(x))}),t('del'),async()=>{try{const fx=await fbUser();const q=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets',x.id,'rows'));for(const r of q.docs)await fx.fs.deleteDoc(r.ref);await fx.fs.deleteDoc(fx.fs.doc(fx.db,'rasd_sheets',x.id));shList=(shList||[]).filter(y=>y.id!==x.id);if(view==='shsheet'){view='shared';if(shUnsub){shUnsub();shUnsub=null}}toast(t('deleted'),'ok');render()}catch(err){toast(fsErr(err),'bad')}})}
+const shWhoTxt=x=>(x.who||[]).length?t('shSeen',{p:x.who.map(e=>personName(e)||e).join(L()==='en'?', ':'، ')}):t('shSeenMe');
+function shShare(x){if(!isAdm())return;sheet(`<h2 dir="auto">${ic('users')} ${esc(shNm(x))}</h2><div class="sb">${shWhoBox(x.who)}<div class="acts"><button class="btn pri" id="shOk">${t('save')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');peopleRefresh('shWho',x.who,true);
+  $('#shOk').onclick=async()=>{try{await shPatch(x,{who:peopleOf('shWho')});closeSheet();toast(t('shSaved2'),'ok');render()}catch(err){toast(fsErr(err),'bad')}}}
 const shBadge=x=>x.lvl!=null&&x.lvl!==''?`<span class="aic ua shlv">L${esc(String(x.lvl))}</span>`:`<span class="aic ua" style="background:linear-gradient(#3fd6c3,#0f9488)">${ic('file')}</span>`;
 /* 1.5.7: under each sheet in the list, how many students were scanned in its latest column. Saved when the sheet is
    open, and refreshed on the list with Firestore count queries (one read per 1000 rows, the rows are not downloaded) */
@@ -96,7 +105,7 @@ async function shSumFetch(){if(shSumBusy||!shList)return;shSumBusy=true;try{cons
     if(!old||old.c!==c||old.d!==d||old.n!==n){shSumSet(x.id,{c,d,n});ch=true}}
   if(ch&&view==='shared')render()}catch(e){console.error(e)}finally{shSumBusy=false}}
 function shRowH(x){const sub=x.by||'';
-  return `<div class="rowi${x.arch?' sharc':''}"><button class="g" data-sho="${esc(x.id)}" style="display:flex;gap:12px;align-items:center">${shBadge(x)}<div class="g"><h3 dir="auto">${esc(x.arch?shNm(x):shNmS(x))}</h3><div class="meta">${x.arch?`<em class="shab">${t('shArcB')}</em> `:''}${esc(sub)}</div>${x.arch?'':shProgH(x.id)}</div></button>${isAdm()?(x.arch?`<button class="btn shrest" data-shun="${esc(x.id)}">${t('shUnarc')}</button>`:`<button class="ib" data-shop="${esc(x.id)}" aria-label="${t('shOpts')}">${ic('dots')}</button>`):''}</div>`}
+  return `<div class="rowi${x.arch?' sharc':''}"><button class="g" data-sho="${esc(x.id)}" style="display:flex;gap:12px;align-items:center">${shBadge(x)}<div class="g"><h3 dir="auto">${esc(x.arch?shNm(x):shNmS(x))}</h3><div class="meta" dir="auto">${x.arch?`<em class="shab">${t('shArcB')}</em> `:''}${esc(isAdm()?shWhoTxt(x):sub)}</div>${x.arch?'':shProgH(x.id)}</div></button>${isAdm()?(x.arch?`<button class="btn shrest" data-shun="${esc(x.id)}">${t('shUnarc')}</button>`:`<button class="ib" data-shop="${esc(x.id)}" aria-label="${t('shOpts')}">${ic('dots')}</button>`):''}</div>`}
 /* 1.5.3: totals, repeated absence, who scanned how many, locked columns, a copy for the next term,
    a PDF of who is missing, the spread of grades and a statistics page in the Excel file */
 Object.assign(T.ar,{shTot:'المجموع',shCnt:'سلّم',shAbsT:'غياب متكرر',shAbsB:'{n} طالب فاتهم تكليفين ورا بعض أو أكتر',shAbsSub:'الطلبة اللي مالهمش درجة في تكليفين متتاليين أو أكتر (من التكليفات اللي فيها رصد)',shAbsMiss:'فاته {c}',shAbsNone:'مفيش حد فاته تكليفين ورا بعض 👏',shWho:'مين رصد كام في {c}',shLockB:'اقفل {c}',shUnlockB:'افتح {c}',shLocked:'{c} مقفول، محدش يقدر يرصد فيه',shLockOk:'اتقفل {c} 🔒',shUnlockOk:'اتفتح {c}',shCopy:'نسخة لترم جديد',shCopySub:'شيت جديد بنفس الأكواد والأسماء، من غير درجات',shCopyOk:'اتعمل الشيت الجديد ✓ {n} كود',shMissPdf:'PDF للناقصين',shMissPdfT:'الناقصين في {c}',shDist:'توزيع الدرجات في {c}',shStSheet:'إحصائيات',shStCol:'التكليف',shStAvg:'المتوسط',shStHi:'الأعلى',shStLo:'الأقل',shStPct:'النسبة'});
@@ -125,7 +134,7 @@ function shCopySheet(x){const nx=x.term==='1'?{term:'2',yr:x.yr}:x.term==='2'?{t
   const pre={lvl:x.lvl!=null&&x.lvl!==''?x.lvl:null,name:x.name,note:x.note||'',...nx};
   sheet(`<h2>${ic('copy')} ${t('shCopy')}</h2><div class="sb"><div class="meta">${t('shCopySub')}</div>${shNameForm(pre)}<div class="acts"><button class="btn pri" id="shOk">${t('create')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);$('#veil').classList.add('top');shNameWire();
   let busy=false;$('#shOk').onclick=async()=>{if(busy)return;busy=true;try{const f=shNameRead(),fx=await fbUser();
-    const src=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets',x.id,'rows'));const id=await shCreate(f);const ds=src.docs.map(d=>d.data()).filter(d=>d.c);
+    const src=await fx.fs.getDocs(fx.fs.collection(fx.db,'rasd_sheets',x.id,'rows'));const id=await shCreate(f,x.who||[]);const ds=src.docs.map(d=>d.data()).filter(d=>d.c);
     for(let i=0;i<ds.length;i+=400){if(fx.fs.writeBatch){const b=fx.fs.writeBatch(fx.db);for(const d of ds.slice(i,i+400))b.set(fx.fs.doc(fx.db,'rasd_sheets',id,'rows',shId(d.c)),d.nm?{c:d.c,nm:d.nm,v:{}}:{c:d.c,v:{}});await b.commit()}
       else await Promise.all(ds.slice(i,i+400).map(d=>fx.fs.setDoc(fx.fs.doc(fx.db,'rasd_sheets',id,'rows',shId(d.c)),d.nm?{c:d.c,nm:d.nm,v:{}}:{c:d.c,v:{}})))}
     closeSheet();shList=null;await shLoad();toast(t('shCopyOk',{n:fmt(ds.length)}),'ok');shOpen(id)}catch(e){busy=false;toast(fsErr(e),'bad')}}}
@@ -271,14 +280,14 @@ function shUpPick(name,p){
   if(!opts)return toast(t('shNone'),'bad');
   sheet(`<h2>${ic('file')} ${t('shUpT')}</h2><div class="sb"><div class="meta" style="margin-top:6px">${esc(t('shUpInfo',{n:fmt(p.items.length),c:fmt(p.cols.length)}))}</div>
   <label for="shUpTo">${t('shUpTo')}</label><select class="f" id="shUpTo">${opts}</select>
-  <div id="shUpName">${shNameForm({name})}</div>
+  <div id="shUpName">${shNameForm({name})}${shWhoBox([])}</div>
   <div class="acts"><button class="btn pri" id="shUpGo">${t('upGo')}</button><button class="btn" data-act="close">${t('cancel')}</button></div></div>`);
   $('#veil').classList.add('top');
-  const sel=$('#shUpTo'),nm=$('#shUpName');const sync=()=>{nm.style.display=sel.value==='__new'?'':'none'};sync();sel.onchange=sync;shNameWire();
+  const sel=$('#shUpTo'),nm=$('#shUpName');const sync=()=>{nm.style.display=sel.value==='__new'?'':'none'};sync();sel.onchange=sync;shNameWire();peopleRefresh('shWho',[],true);
   let busy=false;
   $('#shUpGo').onclick=async()=>{if(busy)return;busy=true;
     try{let sid=sel.value;
-      if(sid==='__new')sid=await shCreate(shNameRead());
+      if(sid==='__new')sid=await shCreate(shNameRead(),peopleOf('shWho'));
       toast(t('upIng'));
       const st=await shUpRun(sid,p.items);
       closeSheet();shList=null;await shLoad();await shOpen(sid);
@@ -288,6 +297,7 @@ function shUpPick(name,p){
     }catch(e){busy=false;toast(fsErr(e),'bad')}};
 }
 async function shUpFile(f){
+  if(!isAdm())return;
   if(!/\.(xlsx|xls|csv)$/i.test(f.name))return toast(t('impNone'),'bad');
   toast(t('reading'));
   let rows;try{rows=await xlRead(await f.arrayBuffer())}catch(e){return toast(t('impBad'),'bad')}

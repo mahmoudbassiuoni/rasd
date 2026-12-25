@@ -44,14 +44,19 @@ const CAT_UNI=['KNU','KFS'],CAT_ST=['emp','late','nr'],CAT_STK={emp:'fcStEmp',la
 function addCat(name,uni,st,who,parts){if(!isAdm()){toast(t('fcAdminOnly'),'bad');return null}name=String(name||'').trim();if(!name){toast(t('nameEmpty'),'bad');return null}if(D.cats.some(c=>c.name===name)){toast(t('catExists'),'bad');return null}
   const c={id:uid(),name,color:CATC[D.cats.length%CATC.length],uni:CAT_UNI.includes(uni)?uni:'KNU',st:CAT_ST.includes(st)?st:'emp',shared:true,who:Array.isArray(who)?who:[]};const pt=catParts(parts);if(pt)c.parts=pt;D.cats.push(c);save();fcPut(c);return c.id}
 /* who can see a shared category: the owner always, and the people picked here from the Allowed users list (by email) */
-function allowedEmails(){const nm=LS.get('rasd_unames')||{},me=(accMe().e||'').toLowerCase(),set=new Set();
-  for(const e of (uList?uList.u.map(x=>x.e||nm[x.h]):Object.values(nm))){const v=String(e||'').toLowerCase();if(v&&v!==me)set.add(v)}
+function allowedEmails(viewers){const nm=LS.get('rasd_unames')||{},me=(accMe().e||'').toLowerCase(),set=new Set();
+  for(const e of (uList?uList.u.map(x=>x.e||nm[x.h]):Object.values(nm)).concat(viewers?(vList||[]).map(x=>x.id):[])){const v=String(e||'').toLowerCase();if(v&&v!==me)set.add(v)}
   return [...set].sort()}
-function peopleHtml(sel,id){const s=new Set((sel||[]).map(x=>String(x).toLowerCase())),em=allowedEmails();
-  return `<div class="cwho" id="${id}">${em.length?em.map(e=>`<label class="swrow" style="margin:8px 0 0;padding:10px 12px"><input type="checkbox" value="${esc(e)}" ${s.has(e)?'checked':''}><span class="g" dir="ltr" style="text-align:start">${esc(e)}</span></label>`).join(''):`<div class="meta">${t('catNoPeople')}</div>`}</div>`}
+// a person is shown by their Google name (or the name they typed in the app), with the e-mail under it
+function personName(e){const n=(LS.get('rasd_gnames')||{})[e];if(n)return n;const p=(pList||[]).find(x=>x.id===e);return (p&&p.ta)||''}
+function peopleHtml(sel,id,viewers){const s=new Set((sel||[]).map(x=>String(x).toLowerCase())),em=allowedEmails(viewers);
+  // people already picked stay listed, so saving never drops someone whose entry has not loaded yet
+  for(const e of s)if(!em.includes(e))em.push(e);
+  return `<div class="cwho" id="${id}">${em.length?em.map(e=>{const n=personName(e);return `<label class="swrow" style="margin:8px 0 0;padding:10px 12px"><input type="checkbox" value="${esc(e)}" ${s.has(e)?'checked':''}>${n?`<span class="g"><b dir="auto">${esc(n)}</b><small dir="ltr">${esc(e)}</small></span>`:`<span class="g" dir="ltr" style="text-align:start">${esc(e)}</span>`}</label>`}).join(''):`<div class="meta">${t('catNoPeople')}</div>`}</div>`}
 function peopleOf(id){return [...document.querySelectorAll(`#${id} input[type=checkbox]:checked`)].map(x=>x.value)}
 /* the Allowed users list may not be loaded yet on this screen: load it once and redraw the people box */
-function peopleRefresh(id,sel){if(uList||!isAdm())return;uLoad().then(l=>{uList=l||{u:[]};const b=document.getElementById(id);if(b)b.outerHTML=peopleHtml(sel,id)}).catch(()=>{})}
+function peopleRefresh(id,sel,viewers){if(!isAdm()||(uList&&vList))return;(async()=>{if(!uList)uList=await uLoad()||{u:[]};if(!vList)await rvLoad();const b=document.getElementById(id);
+  if(b)b.outerHTML=peopleHtml(peopleOf(id).length?peopleOf(id):sel,id,viewers)})().catch(()=>{})}
 const catSplit=n=>{const m=/^(.*\S)\s+([A-Z][A-Z0-9&]+)$/.exec(String(n||'').trim());if(!m)return null;const lead=m[1].replace(/[\s,\-\u2013\u00b7\/]+$/,'').replace(/\s*,\s*/g,' \u00b7 ').trim();return lead&&/[\d,()]/.test(lead)?{lead,subj:m[2]}:null};
 const CAT_PT=[['subj','catSubj'],['lvl','catLvl'],['term','catTerm'],['year','catYear']];
 /* a category's parts: the subject, the level, the term and the year; all optional, only the filled ones are kept */

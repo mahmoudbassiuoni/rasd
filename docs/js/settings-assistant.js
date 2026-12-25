@@ -125,7 +125,7 @@ const AIKB=[
  {id:'find',w:'الكود موجود فين فين الكود دور على كود ابحث عن كود بحث بالكود طالب موجود في انهي ملف find where code search which file',q:['إزاي أعرف كود طالب موجود في أنهي ملف؟','How do I find which files have a code?'],a:['في «تصفح الملفات» دوس «امسح كود وشوف هو موجود فين» وامسح كود الطالب، وهيقولك هو في أنهي ملفات ودرجته في كل واحد.','In “Browse files” tap “Scan a code to see where it is” and scan the student’s code: you see every file that holds it and the grade in each.'],go:'findScan'},
  {id:'imp',w:'استيراد استورد ملف من برا ملفات قديمه اكسل موجود import existing excel',q:['أقدر أدخّل ملف Excel عندي؟','Can I import an Excel file I have?'],a:['أيوه. في «تصفح الملفات» دوس أيقونة الاستيراد فوق واختار ملفات Excel أو CSV، وهتتحول لملفات رصد.','Yes. In “Browse files” tap the import icon at the top and pick Excel or CSV files; they become Rasd files.'],go:'browse'},
  {id:'bk',w:'نسخه احتياطيه نسخ احتياطي باك اب درايف جوجل درايف استرجاع استرجع رجع البيانات ضاعت اتمسحت موبايل جديد backup drive restore lost new phone',q:['إزاي أعمل نسخة احتياطية على Drive؟','How do I back up to Google Drive?'],a:['دوس «النسخ الاحتياطي» في الصفحة الرئيسية: شغّل النسخ التلقائي على Google Drive وكل تعديل بيترفع لوحده، أو احفظ نسخة دلوقتي. ولو غيّرت الموبايل، من نفس المكان تسترجع بياناتك.','Tap “Backup” on the home page: turn on automatic Google Drive backup so every change uploads by itself, or back up now. On a new phone you restore from the same place.'],go:'bk'},
- {id:'sh',w:'شيت مشترك المشترك ليفل ليفلات كل المعيدين ملف السيرفر ناقصين احصائيات shared sheet level missing statistics',q:['إيه هو الشيت المشترك؟','What is the shared sheet?'],a:['لو مفعّل، فيه ملف واحد على السيرفر لكل ليفل، وكل المعيدين بيرصدوا فيه ويشوفوا نفس الدرجات، وتقدر تنزّله Excel. بيظهر كصف في الصفحة الرئيسية، والأدمن بس اللي يشغّله أو يقفله من الإعدادات. كل شيت اسمه بالليفل والترم والسنة، وجواه إحصائيات وزرار «الناقصين». ولما الشيت يخلص، الأدمن يأرشفه من زرار النقط، ويرجّعه من «الأرشيف» تحت القايمة.','When on, there is one server file per level that every TA scans into and sees, and it downloads as Excel. It shows as a row on the home page; only the admin turns it on or off in Settings. Each sheet is named by level, term and year and shows statistics with a “Missing” filter. When a sheet is finished, the admin archives it from the dots button and can bring it back from “Archive” under the list.'],go:'shared'},
+ {id:'sh',w:'شيت مشترك المشترك ليفل ليفلات كل المعيدين ملف السيرفر ناقصين احصائيات shared sheet level missing statistics',q:['إيه هو الشيت المشترك؟','What is the shared sheet?'],a:['لو مفعّل، فيه ملف واحد على السيرفر لكل ليفل، بيرصد فيه المعيدين اللي الأدمن اختارهم ويشوفوا نفس الدرجات، وتقدر تنزّله Excel. بيظهر كصف في الصفحة الرئيسية، والأدمن بس اللي يشغّله أو يقفله من الإعدادات، وهو بس اللي يعمل شيت أو يرفعه ويختار مين يشوفه (من زرار النقط ← «مين يشوف الشيت»). كل شيت اسمه بالليفل والترم والسنة، وجواه إحصائيات وزرار «الناقصين». ولما الشيت يخلص، الأدمن يأرشفه من زرار النقط، ويرجّعه من «الأرشيف» تحت القايمة.','When on, there is one server file per level, scanned into and seen by the TAs the admin picks, and it downloads as Excel. It shows as a row on the home page; only the admin turns it on or off in Settings, creates or uploads a sheet and picks who sees it (dots button → “Who sees this sheet”). Each sheet is named by level, term and year and shows statistics with a “Missing” filter. When a sheet is finished, the admin archives it from the dots button and can bring it back from “Archive” under the list.'],go:'shared'},
  {id:'set',w:'الاعدادات اعدادات ضبط ظبط اظبط settings options',q:['فين الإعدادات؟','Where are the settings?'],a:['دوس «الإعدادات» في الصفحة الرئيسية. بقت أقسام: الشكل والخط، الرصد، الكاميرا والأكواد، الملفات واللغة، والمساعد. وأي تعديل بيتحفظ لوحده.','Tap “Settings” on the home page. It has sections: look and text, scanning, camera and codes, files and language, and the assistant. Every change saves by itself.'],go:'settings'},
  {id:'look',w:'لون الوان اللون شكل الشكل ليلي دارك غامق فاتح ثيم مود dark light theme colour color mode',q:['إزاي أغيّر اللون أو أشغّل الوضع الليلي؟','How do I change colours or use dark mode?'],a:['من الإعدادات ← «الشكل والخط»: تختار لون التطبيق، والوضع (تلقائي أو فاتح أو غامق).','Settings → “Look and text”: pick the app colour and the mode (auto, light or dark).'],go:'set:look'},
  {id:'fs',w:'الخط خط كبر اكبر صغر اصغر حجم الكلام الكلام صغير مش شايف عيني font text size bigger smaller small read',q:['إزاي أكبّر الخط؟','How do I make the text bigger?'],a:['من الإعدادات ← «الشكل والخط» ← «حجم الخط»: صغير أو عادي أو كبير أو أكبر، وبيتغيّر على طول في التطبيق كله.','Settings → “Look and text” → “Text size”: small, normal, large or larger; it changes the whole app at once.'],go:'set:look'},
@@ -141,7 +141,7 @@ const AIKB=[
  {id:'share',w:'شارك التطبيق ابعت التطبيق لزميلي زميلي حمل نزل التطبيق share app download colleague',q:['إزاي أبعت التطبيق لزميلي؟','How do I share the app with a colleague?'],a:['دوس «شارك التطبيق» تحت في الصفحة الرئيسية، وهيتبعت لينك تحميل رصد.','Tap “Share app” at the bottom of the home page to send Rasd’s download link.'],go:'shareApp'},
  {id:'acc',w:'خروج اطلع سجل خروج حساب تاني غير الحساب logout sign out account',q:['إزاي أخرج من الحساب؟','How do I sign out?'],a:['من الإعدادات تحت «الحساب» ← «تسجيل الخروج».','Settings, under “Account” → sign out.'],go:'settings'},
  {id:'tour',w:'جوله الجوله شرح سريع البدايه اتعلم ابدا منين tour intro guide learn',q:['ورّيني الجولة السريعة','Show me the quick tour'],a:['حاضر، هفتحلك الجولة السريعة تاني.','Sure, opening the quick tour again.'],go:'tour'},
- {id:'key',w:'مفتاح جيميناي جيمناي gemini ذكي ذكاء اصطناعي key api ai',q:['إزاي أشغّل Gemini في المساعد؟','How do I turn on Gemini in the assistant?'],a:['من الإعدادات ← «المساعد الذكي»: اعمل مفتاح مجاني من Google AI Studio والصقه هناك. المفتاح بيفضل على موبايلك بس، ومن غيره المساعد شغّال برضه من شرح التطبيق.','Settings → “Smart assistant”: make a free key in Google AI Studio and paste it there. The key stays on your phone; without it the assistant still works from the app’s help.'],go:'set:ai'}
+ {id:'key',w:'مفتاح جيميناي جيمناي gemini ذكي ذكاء اصطناعي key api ai',q:['إزاي أشغّل Gemini في المساعد؟','How do I turn on Gemini in the assistant?'],a:['من الإعدادات ← «المساعد الذكي»: اعمل مفتاح مجاني من Google AI Studio والصقه هناك. المفتاح بيفضل على موبايلك بس. من غيره المساعد بيرد من شرح التطبيق بس، ومش هيعرف يرد على أي سؤال بكلامك.','Settings → “Smart assistant”: make a free key in Google AI Studio and paste it there. The key stays on your phone. Without it the assistant only answers from the app’s help, not any question in your own words.'],go:'set:ai'}
 ];
 const AI_STOP=new Set('ازاي ازاى اعمل ايه اية عايز عاوز عاوزه عايزه ممكن في فى من على عن انا انت يعني ده دي دا لو هو هي ازي كيف ليه لي اللي الي ايش طيب بس هل اقدر يا باشا معلش لما بعد قبل مع كده عشان علشان the a an to do i how can what is my of in on it for me where why does'.split(' '));
 function aiNorm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
@@ -188,13 +188,26 @@ function aiGo(k){aiClose();if(scanning&&k!=='scanGo')stopScan();if($('#veil').cl
     case 'tour':go('home');return tourShow(0);
     default:if(['cont','browse','archives','help','settings','shared'].includes(k)){if(k==='settings')setSec=null;return go(k)}}}
 const aiSugQ=(ids,li)=>{li=li==null?aiLi():li;return ids.map(id=>{const e=AIKB.find(x=>x.id===id);return e?{q:e.q[li],id}:null}).filter(Boolean)};
-function aiAnswerLocal(text,why){const lg=aiLangOf(text),li=lg==='en'?1:0,m=aiMatch(text),top=m[0];
-  if(top&&top.s>=3){const rel=m.slice(1,4).filter(x=>x.s>=3).map(x=>x.e.id);return {r:'a',lg,t:top.e.a[li],go:top.e.go,sug:aiSugQ(rel,li),note:why?tl(why,lg):'',local:1,ok:1}}
-  return {r:'a',lg,t:tl('aiNo',lg),sug:aiSugQ((m.length?m.slice(0,3).map(x=>x.e.id):[]).concat(AI_START).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),li),note:why?tl(why,lg):'',local:1}}
+/* without a key (or without internet) the answer comes from the app's own help: a greeting is answered, a question about
+   Rasd gets the closest explanation, and anything else is told plainly that Rasd and grades are all it helps with */
+const AI_HI=/^(السلام عليكم|سلام|اهلا|هاي|هلا|مرحبا|صباح|مساء|ازيك|عامل ايه|hi|hello|hey|good (morning|evening))( |$)/;
+const AI_THX=/(^| )(شكرا|متشكر|تسلم|ميرسي|thanks|thank you|thx)( |$)/;
+const AI_ABOUT=/رصد|درج|طالب|طلب[هت]|ملف|شيت|كود|باركود|تطبيق|برنامج|سكشن|تكليف|امتحان|كويز|مساعد|مفتاح|نسخ|درايف|اكسل|كاميرا|مسح|اسكان|ارفع|رفع|تصنيف|معيد|حساب|تسجيل|اعدادات|الخط|اللون|اللغه|تحديث|فلاش|زوم|صوت|اهتزاز|الوان|دارك|ليلي|بطاري|ارشيف|دمج|كشف|امتداد|قالب|خروج|جوله|استيراد|مستخدم|ايميل|واتس|صور|يدوي|flash|zoom|sound|theme|dark|battery|archive|merge|names|extension|template|sign|tour|import|user|e ?mail|whatsapp|photo|manual|font|language|colou?r|rasd|grade|student|file|sheet|code|scan|camera|backup|drive|excel|upload|setting|update|categor|log ?in|account|assistant|key|\bapp\b/;
+function aiAnswerLocal(text,why){const lg=aiLangOf(text),li=lg==='en'?1:0,m=aiMatch(text),top=m[0],n=aiNorm(text),few=n.split(' ').length<=5;
+  if(!why&&aiKey()&&navigator.onLine===false)why='aiE_net';
+  const out=(t,x)=>({r:'a',lg,t,note:why?tl(why,lg):'',local:1,sug:aiSugQ(AI_START.slice(0,4),li),...x});
+  if(top&&top.s>=3&&(AI_ABOUT.test(n)||top.s>=8)){const rel=m.slice(1,4).filter(x=>x.s>=3).map(x=>x.e.id);return out(top.e.a[li],{go:top.e.go,sug:aiSugQ(rel,li),ok:1})}
+  if(few&&AI_HI.test(n))return out(tl('aiHello',lg),{ok:1});
+  if(few&&AI_THX.test(n))return out(tl('aiWelcome',lg),{ok:1});
+  const key=aiKey()?'':tl('aiKeyFree',lg),go=aiKey()?undefined:'set:ai';
+  if(!AI_ABOUT.test(n))return out(tl('aiOnly',lg)+(key?'\n\n'+tl('aiOffKey',lg):''),{go});
+  if(top)return out(tl('aiNear',lg,{q:top.e.q[li]})+'\n\n'+top.e.a[li]+(key?'\n\n'+key:''),{go:top.e.go,sug:aiSugQ(m.slice(1,4).map(x=>x.e.id),li)});
+  return out(tl('aiNoHelp',lg)+(key?'\n\n'+key:''),{go})}
 function aiHelpText(li){li=li==null?aiLi():li;return AIKB.map(e=>`[${e.id}] ${e.q[li]}\n${e.a[li]}`).join('\n\n')}
 function aiSys(lg){const ids=AIKB.map(e=>e.id).filter(aiGoOk).join(', '),en=(lg||aiLastLang())==='en';
   return (en?'You are the “Rasd assistant” inside the Rasd app (TAs record students’ grades by scanning barcodes). Reply in short, friendly, plain English.':'إنت «مساعد رصد» جوه تطبيق رصد (المعيدين بيرصدوا بيه درجات الطلبة بمسح الباركود). رد بالعامية المصرية، ودود ومختصر.')+
-  '\n- Explain how to use Rasd using ONLY the help below. Never invent buttons or features; if the help does not cover it, say you are not sure and suggest the closest feature.'+
+  '\n- Explain how to use Rasd using ONLY the help below. Never invent buttons or features; if the help does not cover it, say plainly that you have no explanation for that and name the closest feature.'+
+  '\n- Always answer what the user actually wrote, including a complaint or a remark about the app or about you. Never reply that you did not understand or ask them to rephrase; if it is unclear, say what you took it to mean, or ask one short question about it.'+
   '\n- Always reply in the language of the user’s latest message (Arabic → Egyptian Arabic, English → English), even if earlier messages were in another language.'+
   '\n- Answer straight away: the steps first, short. Do not repeat the question.'+
   '\n- You ONLY help with Rasd: using the app, students’ codes and grades, Rasd files and grade sheets (reading, analysing or fixing them). For anything else (general knowledge, other apps, coding, homework, news, translation, chat) do not answer it, even if it is easy: say politely in one line, in the user’s language, that you only help with Rasd and grades, and suggest one Rasd question.'+
@@ -311,9 +324,18 @@ function aiHistHTML(){const fe=n=>{const d=new Date(n);return d.toDateString()==
 function aiFab(){document.querySelectorAll('.aihome').forEach(f=>{f.classList.toggle('busy',Object.keys(aiJobs).length>0);f.classList.toggle('has',aiUnread)})}
 function aiSendBtn(){const b=$('#aiSend');if(!b)return;const busy=!!aiJob();b.innerHTML=ic(busy?'aiStop':'aiSend');b.setAttribute('aria-label',busy?t('aiStop'):t('aiSend'));b.classList.toggle('aistop',busy)}
 function aiPendDraw(){const P=$('#aiPend');if(!P)return;P.hidden=!aiPend.length;P.innerHTML=aiPend.map((a,k)=>`<span class="aipc2">${a.th?`<img src="${esc(a.th)}" alt="">`:`<span class="aipi">${aiAttIc(a.k)}</span>`}<span class="aipn" dir="auto">${esc(a.n)}</span><button type="button" data-ai="rmatt" data-k="${k}" aria-label="${t('del')}">×</button></span>`).join('')}
-function aiDraw(){aiFab();const p=$('#aiP');if(!p||!p.classList.contains('on'))return;const lg=p.querySelector('.ailog');
+/* the chat stays on its last message: set again as the browser lays the bubbles out and while the keyboard moves */
+let aiPinT=[];
+function aiUnpin(){aiPinT.forEach(clearTimeout);aiPinT=[]}
+function aiPin(){aiUnpin();const go=()=>{const lg=$('#aiP .ailog');if(lg&&!aiHistOn)lg.scrollTop=lg.scrollHeight};go();requestAnimationFrame(go);aiPinT=[60,200,450].map(ms=>setTimeout(go,ms))}
+// only the bubbles that changed are replaced: emptying the whole chat threw it back to its first message
+function aiPatch(lg,html){const tp=document.createElement('template');tp.innerHTML=html;const nw=[...tp.content.childNodes];
+  nw.forEach((n,i)=>{const o=lg.childNodes[i];if(!o)lg.appendChild(n);else if(!o.isEqualNode(n))lg.replaceChild(n,o)});
+  while(lg.childNodes.length>nw.length)lg.lastChild.remove()}
+function aiDraw(st){aiFab();const p=$('#aiP');if(!p||!p.classList.contains('on'))return;const lg=p.querySelector('.ailog');
   p.classList.toggle('hist',aiHistOn);p.querySelector('.aihd b').textContent=aiHistOn?t('aiHist'):t('aiT');p.querySelector('.aihd small').textContent=aiHistOn?t('aiHistSub'):aiKey()?t('aiSubOn'):t('aiSubOff');
-  const html=aiHistOn?aiHistHTML():aiLogHTML();if(lg.__h!==html){lg.innerHTML=html;lg.__h=html}if(!aiHistOn)requestAnimationFrame(()=>{lg.scrollTop=lg.scrollHeight});aiSendBtn();aiPendDraw();
+  const html=aiHistOn?aiHistHTML():aiLogHTML();const sw=lg.__hist!==aiHistOn;lg.__hist=aiHistOn;if(lg.__h!==html){aiPatch(lg,html);lg.__h=html}
+  if(aiHistOn){aiUnpin();if(sw)lg.scrollTop=0}else if(typeof st==='number'){aiUnpin();lg.scrollTop=st}else aiPin();aiSendBtn();aiPendDraw();
   const rf=$('#aiRenF');if(rf){const i=$('#aiRenN');i.focus();i.select();rf.onsubmit=e=>{e.preventDefault();const c=aiChats.find(x=>x.id===aiRenId);const v=i.value.replace(/\s+/g,' ').trim();if(c&&v){c.t=v.slice(0,60);c.named=1;aiStore()}aiRenId=null;aiDraw()}}}
 function aiDrawLive(){const el=$('#aiLive'),lg=$('#aiP .ailog');if(!el||!lg||aiHistOn)return aiDraw();const near=lg.scrollHeight-lg.scrollTop-lg.clientHeight<160;el.innerHTML=aiLiveHTML();if(near)lg.scrollTop=lg.scrollHeight}
 // swipe the header down to close
@@ -335,7 +357,10 @@ function aiOpen(){if(scanning)stopScan();if($('#veil').classList.contains('on'))
   $('#aiQ').addEventListener('input',aiMicEdited);
   for(const id of ['aiCam','aiGal','aiDoc'])$('#'+id).onchange=e=>{const fs=[...e.target.files];e.target.value='';aiAddFiles(fs)};
   p.onclick=e=>{if(e.target===p)aiClose();if(!e.target.closest('#aiMenu,[data-ai="plus"]'))$('#aiMenu').hidden=true};
-  aiDrag(p.querySelector('.aipc'));aiLP(p.querySelector('.ailog'));aiHistOn=false;aiRenId=null;aiDelId=null;aiUnread=false;p.classList.add('on');aiDraw();aiWarm()}
+  aiDrag(p.querySelector('.aipc'));aiLP(p.querySelector('.ailog'));
+  {const lg=p.querySelector('.ailog');lg.addEventListener('touchstart',aiUnpin,{passive:true});
+    // the keyboard opening (or closing) changes the chat's height: show the last message again
+    if(window.ResizeObserver){let h=0;new ResizeObserver(()=>{const n=lg.clientHeight;if(n&&n!==h){h=n;if(aiOpenNow())aiPin()}}).observe(lg)}}aiHistOn=false;aiRenId=null;aiDelId=null;aiUnread=false;p.classList.add('on');aiDraw();aiWarm()}
 function aiClose(){if(aiMic)aiMicCancel();aiReClose();const p=$('#aiP');if(p)p.classList.remove('on');try{document.activeElement&&document.activeElement.blur()}catch(e){}}
 function aiBack(){if(aiHistOn){aiHistOn=false;aiRenId=null;aiDelId=null;return aiDraw()}aiClose()}
 function aiMenuDraw(mode){const M=$('#aiMenu');if(!M)return;const nk=!aiKey()?`<div class="aimnote"><span>${t('aiKeyNeedT')}</span><button type="button" class="btn" data-ai="key">${ic('aiKey')} ${t('aiKeyAdd')}</button></div>`:'';
@@ -348,7 +373,7 @@ function aiReClose(){const o=$('#aiReO');if(o)o.remove()}
 function aiReOpen(i,el){aiReClose();const m=aiMsgs[i];if(!m||m.err||!el)return;const r=el.getBoundingClientRect(),o=document.createElement('div');o.id='aiReO';o.className='aireo';
   o.innerHTML=`<div class="airebar" role="menu" style="top:${Math.round(Math.max(12,r.top-62))}px">${AI_RE.map(e=>`<button type="button" data-e="${e}"${m.re===e?' class="on"':''}>${e}</button>`).join('')}</div>`;
   o.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-e]');if(b)aiReSet(i,b.dataset.e);aiReClose()});document.body.appendChild(o);try{window.RasdNative&&RasdNative.vibrate&&RasdNative.vibrate('12')}catch(e){}}
-function aiReSet(i,e){const m=aiMsgs[i];if(!m)return;if(m.re===e)delete m.re;else m.re=e;aiStore();const lg=$('#aiP .ailog'),st=lg?lg.scrollTop:0;aiDraw();if(lg)requestAnimationFrame(()=>{lg.scrollTop=st})}
+function aiReSet(i,e){const m=aiMsgs[i];if(!m)return;if(m.re===e)delete m.re;else m.re=e;aiStore();const lg=$('#aiP .ailog');aiDraw(lg?lg.scrollTop:0)}
 function aiLP(lg){if(!lg||lg.dataset.lp)return;lg.dataset.lp=1;let tm=null,x0=0,y0=0;const bub=e=>{const b=e.target.closest('.aib');if(!b||e.target.closest('button,a,input'))return null;const m=b.closest('[data-i]');return m?[+m.dataset.i,b]:null};
   lg.addEventListener('touchstart',e=>{const h=bub(e);if(!h||e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;clearTimeout(tm);tm=setTimeout(()=>{tm=null;aiReOpen(h[0],h[1])},450)},{passive:true});
   lg.addEventListener('touchmove',e=>{if(tm&&(Math.abs(e.touches[0].clientX-x0)>8||Math.abs(e.touches[0].clientY-y0)>8)){clearTimeout(tm);tm=null}},{passive:true});
@@ -387,7 +412,7 @@ window.__mic=(ev,tx)=>{if(ev==='perm'||ev==='blocked'){aiMicEnd();return aiMicNo
   if(ev==='final'){aiMic.base=aiJoin(aiMic.base,tx?aiMicCut(aiMic,tx):aiMic.live);aiMic.live='';aiMic.dropN=0;aiMicShow();aiMicEnd();return}
   if(ev==='err'){const c=String(tx);aiMicEnd();if(c==='9')return aiMicNote('perm');toast(t(c==='2'||c==='1'?'aiMicNet':'aiMicErr'),'bad')}};
 /* the keyboard: the chat sits right above it and keeps the last message in view */
-{const kb0=window.__kb;window.__kb=h=>{if(kb0)kb0(h);if(!aiOpenNow())return;const lg=$('#aiP .ailog');if(lg)requestAnimationFrame(()=>{lg.scrollTop=lg.scrollHeight})}}
+{const kb0=window.__kb;window.__kb=h=>{if(kb0)kb0(h);if(aiOpenNow())aiPin()}}
 // attachments: photos are made smaller first; Excel becomes CSV text and Word its plain text, so Gemini can read them
 const AI_TXT=/\.(txt|csv|md|json|log)$/i,AI_XL=/\.(xlsx|xls)$/i,AI_DOCX=/\.docx$/i;
 function aiKind(f){const n=f.name||'',ty=f.type||'';if(/^image\//.test(ty))return 'img';if(ty==='application/pdf'||/\.pdf$/i.test(n))return 'pdf';if(/^audio\//.test(ty))return 'audio';if(AI_XL.test(n))return 'xl';if(AI_DOCX.test(n))return 'docx';if(/^text\//.test(ty)||AI_TXT.test(n))return 'txt';return ''}
@@ -456,7 +481,7 @@ async function aiAsk(q,id){q=String(q||'').trim();const att=aiPend.splice(0);if(
   const lg=q?aiLangOf(q):L();aiMsgs.push(att.length?{r:'u',lg,t:q.slice(0,2000),att}:{r:'u',lg,t:q.slice(0,2000)});
   const e=id&&AIKB.find(x=>x.id===id);
   if(e){const li=lg==='en'?1:0;aiMsgs.push({r:'a',lg,t:e.a[li],go:e.go,local:1,ok:1,sug:aiSugQ(aiMatch(e.q[li]).slice(1,4).filter(x=>x.s>=3).map(x=>x.e.id),li)});aiSave();aiDraw();if(e.go==='tour')setTimeout(()=>aiGo('tour'),700);return}
-  if(!att.length){const m=aiMatch(q),strong=m[0]&&m[0].s>=4.5&&(!m[1]||m[0].s-m[1].s>=1.5);
+  if(!att.length){const m=aiMatch(q),strong=m[0]&&m[0].s>=4.5&&(!m[1]||m[0].s-m[1].s>=1.5)&&(!aiKey()||aiToks(q).length<=6);
     if(!aiKey()||strong||navigator.onLine===false){const a=aiAnswerLocal(q);aiMsgs.push(a);aiSave();aiDraw();if(a.go==='tour'&&strong)setTimeout(()=>aiGo('tour'),900);return}}
   else if(!aiKey()){aiMsgs.push({r:'a',t:t('aiNeedKey'),err:1});aiSave();return aiDraw()}
   return aiRunGemini()}
@@ -486,7 +511,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!
   if(k==='reb'){const i=+b.dataset.i;return aiReOpen(i,document.querySelector('#aiP .aim[data-i="'+i+'"] .aib'))}
   if(k==='re')return aiReSet(+b.dataset.i,aiMsgs[+b.dataset.i]&&aiMsgs[+b.dataset.i].re);
   if(k==='do'||k==='dont'||k==='doall'){const m=aiMsgs[+b.dataset.i];if(!m||!m.acts)return;const L2=k==='doall'?m.acts.filter(a=>!a.done):[m.acts[+b.dataset.j]].filter(a=>a&&!a.done);
-    let ok=0;for(const a of L2){if(k==='dont')a.done=-1;else if(aiApply(a))ok++}if(ok)toast(t('aiActOk'),'ok');aiSave();const lg=$('#aiP .ailog'),st=lg?lg.scrollTop:0;aiDraw();if(lg)requestAnimationFrame(()=>{lg.scrollTop=st});return}
+    let ok=0;for(const a of L2){if(k==='dont')a.done=-1;else if(aiApply(a))ok++}if(ok)toast(t('aiActOk'),'ok');aiSave();const lg=$('#aiP .ailog');aiDraw(lg?lg.scrollTop:0);return}
   if(k==='att'){if(!aiKey()){aiMenuDraw('');return toast(t('aiNeedKey'),'bad')}$('#aiMenu').hidden=true;const i=$({cam:'#aiCam',gal:'#aiGal',doc:'#aiDoc'}[b.dataset.k]);if(i)i.click();return}
   if(k==='rmatt'){aiPend.splice(+b.dataset.k,1);return aiPendDraw()}
   if(k==='keyDel'){try{localStorage.removeItem(AIK)}catch(x){}aiResetModels();toast(t('aiKeyGone'),'ok');return render()}

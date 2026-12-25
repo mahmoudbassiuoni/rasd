@@ -1,9 +1,9 @@
 {
- "code": 105,
- "name": "1.6.1",
+ "code": 106,
+ "name": "1.6.2",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4631951,
- "sha256": "c366dd2321e479133eebb19941a942099fdb263af2b905e2f0165f3fba2fe713",
- "notes": "• رصد بقى له مشروع مستقل. بعد التحديث افتح «النسخ الاحتياطي» واربط حساب جوجل من جديد، وارفع نسخة على Drive.",
- "notes_en": "• Rasd now has its own project. After updating, open Backup, link your Google account again and upload a copy to Drive."
+ "size": 4636751,
+ "sha256": "0c160057d73a85e4274774ecf9a1b7b7fd911031aa5cabdcacb8b8d4adea4034",
+ "notes": "• الشيت المشترك: كل شيت بيشوفه اللي الأدمن يختاره بالاسم. • إصلاح النسخ على Drive (بيقول السبب)، وإعادة التثبيت على نفس الموبايل، والمساعد.",
+ "notes_en": "• Shared sheets: each one is seen only by the people the admin picks by name. • Fixes for Drive backup (it says why), reinstalling on the same phone, and the assistant."
 }

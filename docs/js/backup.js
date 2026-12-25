@@ -15,7 +15,7 @@ if(LS.get('rasd_gproj')!=='rasd-deab9'){LS.set('rasd_gtok',null);LS.set('rasd_ge
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const NAT=window.RasdNative||null,isNative=!!NAT;
 const inArtifact=/claude|anthropic/i.test(location.hostname)||location.protocol==='file:';
-const GSC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email',GAPI='https://www.googleapis.com';
+const GSC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email',GSCN=GSC+' https://www.googleapis.com/auth/userinfo.profile',GAPI='https://www.googleapis.com';
 const GCID='200208659666-t8vtegttgh9pge9vc25ik7fa5qv3vqnb.apps.googleusercontent.com';
 const gOK=()=>isNative||(location.protocol==='https:'&&!inArtifact);
 const gtok=()=>{const x=LS.get('rasd_gtok');return x&&x.exp>Date.now()+60000?x.at:null};
@@ -27,8 +27,16 @@ function natToken(interactive){return new Promise(res=>{window.__tokWait=res;try
 function gAuth(silent){if(!gOK())return toast(t('gNA'),'bad');
   if(isNative){natToken(!silent).then(ok=>{if(ok){toast(t('gLinked'),'ok');driveBackup(false)}});return}
   const st=uid();LS.set('rasd_gstate',{st,silent:!!silent,view});
-  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:location.origin+location.pathname,response_type:'token',scope:GSC,include_granted_scopes:'true',state:st,prompt:silent?'none':'consent'})}
-async function gfetch(u,o={}){const tk=gtok();if(!tk)throw new Error('auth');const r=await fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tk}});if(r.status===401){LS.set('rasd_gtok',null);throw new Error('auth')}if(!r.ok)throw new Error('http '+r.status);return r}
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:location.origin+location.pathname,response_type:'token',scope:silent?GSC:GSCN,include_granted_scopes:'true',state:st,prompt:silent?'none':'consent'})}
+async function gfetch(u,o={}){const tk=gtok();if(!tk)throw new Error('auth');const r=await fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tk}});if(r.status===401){LS.set('rasd_gtok',null);throw new Error('auth')}
+  if(!r.ok){let why='';try{const j=(await r.json()).error||{};why=[((j.errors||[])[0]||{}).reason,((j.details||[]).find(d=>d.reason)||{}).reason,j.message].filter(Boolean).join(' ')}catch(e){}
+    const x=new Error('http '+r.status);x.status=r.status;x.why=why;throw x}return r}
+// why Drive refused: the permission was not ticked, the service is off, the space is full ... or really no internet
+function driveWhy(e){const w=String((e&&e.why)||'');if(!e||!e.status)return e instanceof TypeError||navigator.onLine===false?'net':'other';
+  if(/insufficient|SCOPE_INSUFFICIENT/i.test(w))return 'scope';if(/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(w))return 'off';
+  if(/storageQuotaExceeded|storage quota/i.test(w))return 'full';if(e.status===429||/rateLimit/i.test(w))return 'busy';return 'other'}
+const driveTxt=(k,c)=>k==='net'?t('gFail'):t('gErr_'+k,{c:c||'?'});
+const driveMsg=e=>driveTxt(driveWhy(e),e&&e.status);
 async function gList(){const r=await gfetch(GAPI+'/drive/v3/files?spaces=appDataFolder&pageSize=100&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,size)');return ((await r.json()).files||[]).filter(f=>/^rasd-/.test(f.name))}
 async function gPut(name,data,id){if(id)return gfetch(GAPI+'/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data});
   const b='rasd'+uid(),body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+b+'--';
@@ -42,15 +50,17 @@ async function driveBackup(manual){
     await gPut(dn,data,(files.find(f=>f.name===dn)||{}).id);
     const old=files.filter(f=>/^rasd-\d{4}-\d\d-\d\d\.json$/.test(f.name)&&f.name!==dn).sort((a,b)=>b.name.localeCompare(a.name)).slice(6);
     for(const f of old){try{await gfetch(GAPI+'/drive/v3/files/'+f.id,{method:'DELETE'})}catch(e){}}
-    LS.set('rasd_gbk',Date.now());LS.set('rasd_lastbk',Date.now());LS.set('rasd_gdirty',0);LS.set('rasd_gerr',null);gRetry=0;if(manual)toast(t('gSaved'),'ok')}
-  catch(e){if(e.message==='auth'){if(manual)gAuth(false)}else{LS.set('rasd_gerr',Date.now());if(manual)toast(t('gFail'),'bad');if(gRetry<6){const w=[30,60,120,300,600,900][gRetry++]*1000;setTimeout(()=>{if(LS.get('rasd_gdirty'))driveBackup(false)},w)}}}
+    LS.set('rasd_gbk',Date.now());LS.set('rasd_lastbk',Date.now());LS.set('rasd_gdirty',0);LS.set('rasd_gerr',null);LS.set('rasd_gwhy',null);gRetry=0;if(manual)toast(t('gSaved'),'ok')}
+  catch(e){if(e.message==='auth'){if(manual)gAuth(false)}else{const k=driveWhy(e);LS.set('rasd_gerr',Date.now());LS.set('rasd_gwhy',{k,c:e.status||''});if(manual)toast(driveMsg(e),'bad');
+    // no Drive permission: trying again changes nothing. When he pressed the button, Google's permission screen opens again
+    if(k==='scope'){if(manual){LS.set('rasd_gtok',null);setTimeout(()=>gAuth(false),1500)}}else if(gRetry<6){const w=[30,60,120,300,600,900][gRetry++]*1000;setTimeout(()=>{if(LS.get('rasd_gdirty'))driveBackup(false)},w)}}}
   finally{gBusy=false;bkIcon();if($('#bkBox'))bkSheet();if(gAgain){gAgain=false;gSchedule(1500)}}}
 function gSchedule(ms){if(!gAuto())return;clearTimeout(gTimer);gTimer=setTimeout(()=>driveBackup(false),ms||4000)}
 function gTouch(){LS.set('rasd_gdirty',1);bkIcon();gSchedule()}
 window.addEventListener('online',()=>{if(LS.get('rasd_gdirty'))gSchedule(1500)});
 function ago(x){const s=(Date.now()-x)/1000,rtf=new Intl.RelativeTimeFormat(loc(),{numeric:'auto'});if(s<60)return rtf.format(0,'second');if(s<3600)return rtf.format(-Math.round(s/60),'minute');if(s<86400)return rtf.format(-Math.round(s/3600),'hour');return rtf.format(-Math.round(s/86400),'day')}
 function bkStatus(){const lb=LS.get('rasd_lastbk'),gb=LS.get('rasd_gbk'),dt=!!LS.get('rasd_gdirty');
-  if(gAuto()){if(!gb)return{c:'r',t:t('bkOnDrive'),s:t('bkNever')};return{c:gBusy?'b':dt?'r':'g',t:t('bkOnDrive'),s:dt?t('bkDirty')+' · '+t('bkLast',{a:ago(gb)}):t('bkLast',{a:ago(gb)})}}
+  if(gAuto()){const w=LS.get('rasd_gwhy');if(w&&w.k!=='net')return{c:'r',t:t('bkOnDrive'),s:driveTxt(w.k,w.c)};if(!gb)return{c:'r',t:t('bkOnDrive'),s:t('bkNever')};return{c:gBusy?'b':dt?'r':'g',t:t('bkOnDrive'),s:dt?t('bkDirty')+' · '+t('bkLast',{a:ago(gb)}):t('bkLast',{a:ago(gb)})}}
   return{c:lb?(Date.now()-lb<7*864e5?'g':'r'):'',t:t('bkOff'),s:lb?t('bkLast',{a:ago(lb)}):t('bkNever')}}
 const bkBadge=()=>`<span class="fic" style="width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(#a98bff,#6a3df0);color:#fff;display:grid;place-items:center;position:relative">${ic('cloud')}<i class="bkdot ${bkStatus().c}"></i></span>`;
 /* 1.5.7: how long since the last backup, under the home button (red after a week), and a reminder once a day */
@@ -77,7 +87,7 @@ async function gRestoreList(){if(!gtok()&&!isNative)return gAuth(false);if(!gtok
   sheet(`<h2>${t('gFiles')}</h2><div class="sb"><div class="empty" style="padding:30px">${t('loading')}</div></div>`);
   try{const fs=(await gList()).filter(f=>f.name==='rasd-backup.json'||/^rasd-\d{4}-\d\d-\d\d\.json$/.test(f.name));
     $('#sheet .sb').innerHTML=fs.length?fs.map(f=>`<button class="rowi" style="border-radius:12px" data-gf="${esc(f.id)}" data-gn="${esc(f.name)}">${xlIcon.replace('url(#gGreen)','url(#gViolet)')}<div class="g"><h3>${f.name==='rasd-backup.json'?t('latestCopy'):t('dayCopy',{d:esc(f.name.slice(5,15))})}</h3><div class="meta">${when(Date.parse(f.modifiedTime))} · ${fmt(Math.ceil((+f.size||0)/1024))} KB</div></div>${ic('chev')}</button>`).join('')+`<button class="btn full" style="margin-top:10px" data-act="bk">${t('cancel')}</button>`:`<div class="empty" style="padding:30px">${t('gEmpty')}</div><button class="btn full" data-act="bk">${t('cancel')}</button>`}
-  catch(e){if(e.message==='auth')return gAuth(false);toast(t('gFail'),'bad');bkSheet()}}
+  catch(e){if(e.message==='auth'||driveWhy(e)==='scope'){LS.set('rasd_gtok',null);if(e.message!=='auth')toast(driveMsg(e),'bad');return gAuth(false)}toast(driveMsg(e),'bad');bkSheet()}}
 async function gPick(id){try{const r=await gfetch(GAPI+'/drive/v3/files/'+id+'?alt=media');const d=await r.json();if(!bkOK(d))throw 0;askRestore(d)}catch(e){toast(t('gGetFail'),'bad')}}
 const bkOK=d=>d&&typeof d==='object'&&Array.isArray(d.files)&&d.files.every(f=>f&&f.id&&typeof f.name==='string'&&Array.isArray(f.records));
 function askRestore(d){const n=d.files.length,c=d.files.reduce((s,f)=>s+f.records.length,0);
@@ -145,7 +155,7 @@ function homeFit(){if(view!=='home')return;const w=document.querySelector('#app 
   const shrink=mn=>{ts.style.removeProperty('--ti');for(let i=0;i<4&&over()>0;i++){const s=ts.querySelector('.tile svg');if(!s)break;const cur=s.getBoundingClientRect().width,nx=Math.max(mn,Math.floor(cur-over()/rows)-1);if(nx>=cur)break;ts.style.setProperty('--ti',nx+'px')}};
   if(over()<=0)return;w.classList.add('hfit');shrink(56);if(over()<=0)return;w.classList.add('hfit2');shrink(52)}
 catLongPress(document.getElementById('app'),'.cchip[data-cf]:not([data-cf="all"]):not([data-cf="none"])');
-function go(v){if(view==='settings'&&draft)setCommit();setSec=null;if(v!=='shsheet'){shMode=false;if(shUnsub){shUnsub();shUnsub=null}}if(v==='home'||v==='cont')archView=null;if(v==='browse'||v==='cont')setTimeout(upSync,300);if(v!=='preview')pvFrom=v==='browse'||v==='cont'?pvFrom:null;view=v;q='';gq='';selMode=false;sel.clear();if(v==='preview')cur=D.last;if(v!=='settings')draft=null;render();scrollTo(0,0)}
+function go(v){if(view==='settings'&&draft)setCommit();setSec=null;if(v!=='shsheet'){shMode=false;if(shUnsub){shUnsub();shUnsub=null}}if(v==='home'||v==='cont')archView=null;if(v==='browse'||v==='cont')setTimeout(upSync,300);if(v!=='preview')pvFrom=v==='browse'||v==='cont'?pvFrom:null;if(v==='shared'&&!isAdm())shList=null;view=v;q='';gq='';selMode=false;sel.clear();if(v==='preview')cur=D.last;if(v!=='settings')draft=null;render();scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
   if(d.back)return navBack();if(d.go)return go(d.go);
@@ -231,7 +241,7 @@ document.addEventListener('click',e=>{
     case 'arTo':return arSheet();
     case 'shScan':if(shCur&&shCur.arch)return toast(t('shArcRO'),'bad');if(shLocked(shColName()))return toast(t('shLocked',{c:shColName()}),'bad');return shPickPage(()=>{shMode=true;return startScan(false)});
     case 'shXl':return shXl();
-    case 'shUp':return $('#shUpIn').click();
+    case 'shUp':return isAdm()&&$('#shUpIn').click();
     case 'shNew':return shNewSheet();
     case 'shArcT':shArcOpen=!shArcOpen;return render();
     case 'shAbs':return shAbsSheet();
@@ -284,6 +294,10 @@ Object.assign(T.ar,{acc:'الحساب',accAdm:'صاحب التطبيق (أدمن
  gNet:'محتاجين إنترنت عشان نتأكد من حسابك أول مرة',gErr:'معرفناش نجيب إيميل الحساب، حاول تاني',
  users:'المستخدمين المسموح لهم',usersSub:'ضيف أو شيل الإيميلات اللي تقدر تدخل',uAdd:'ضيف إيميل',uPh:'name@gmail.com',uBad:'اكتب إيميل صحيح',uHave:'الإيميل ده موجود بالفعل',
  uAdded:'اتضاف ✓',uDel:'اتشال ✓',uDelQ:'{e} مش هيقدر يفتح التطبيق تاني.',uNone:'لسه مفيش حد غيرك',uYou:'إنت (الأدمن)',uLoad:'بنحمّل القائمة…',uFail:'معرفناش نحفظ، اتأكد من النت'});
+Object.assign(T.ar,{gErr_scope:'رصد مش واخد إذن Google Drive. علّم على مربع Drive في شاشة جوجل ووافق',gErr_off:'خدمة Drive مش مفعّلة لرصد، بلّغ صاحب التطبيق',gErr_full:'مساحة Google Drive مليانة، فضّي مكان وجرّب تاني',gErr_busy:'Drive مشغول دلوقتي، جرّب كمان شوية',gErr_other:'Drive رفض الطلب (خطأ {c})',gDriveSub:'محتاج توافق على إذن Google Drive (علّم على المربع) علشان تدخل',gNameAsk:'جوجل هتطلب إذن تعرض اسمك، علشان الأدمن يعرفك بالاسم',
+  shWhoL:'مين يشوف الشيت',shWhoSub:'إنت بتشوف كل الشيتات. علّم على الناس اللي تشوف ده كمان.',shSeen:'بيشوفه: {p}',shSeenMe:'محدش بيشوفه غيرك',shNoneMe:'لسه مفيش شيتات متشاركة معاك'});
+Object.assign(T.en,{gErr_scope:'Rasd does not have the Google Drive permission. Tick the Drive box on Google’s screen and allow it',gErr_off:'Drive is not turned on for Rasd, tell the app owner',gErr_full:'Your Google Drive is full, free some space and try again',gErr_busy:'Drive is busy, try again in a while',gErr_other:'Drive refused the request (error {c})',gDriveSub:'Allow the Google Drive permission (tick the box) to sign in',gNameAsk:'Google will ask to share your name, so the admin knows you by name',
+  shWhoL:'Who sees this sheet',shWhoSub:'You see every sheet. Tick the people who see this one too.',shSeen:'Seen by: {p}',shSeenMe:'Only you see it',shNoneMe:'No sheets are shared with you yet'});
 Object.assign(T.en,{acc:'Account',accAdm:'App owner (admin)',accUser:'Allowed account',accOut:'Sign out',accOutQ:'You will need to sign in again to open the app. Your files stay.',
  gTitle:'Welcome to Rasd',gSub:'Sign in with a Google account that is allowed to use the app',gBtn:'Sign in with Google',gWait:'Checking your account…',
  gNo:'This account isn’t allowed',gNoSub:'Send your e-mail to the app owner to get added, then sign in again.',gOther:'Try another account',gRetry:'Try again',

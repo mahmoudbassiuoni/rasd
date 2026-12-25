@@ -1,9 +1,9 @@
 {
- "code": 111,
- "name": "1.6.7",
+ "code": 112,
+ "name": "1.6.8",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4642251,
- "sha256": "f79d69eab2e17008037fe4ee5db538be0be84a6858f5eff13db29d3b0b6a0b4f",
- "notes": "• شاشة الدرجة بتطلع أسرع والكاميرا أخف. • صوت مختلف للكود المتسجل قبل كده، وست أصوات تختار منها لكل واحد في «الكاميرا والأكواد».",
- "notes_en": "• The grade box opens faster and the camera is lighter. • A different sound for an already recorded code, with six choices for each under “Camera and codes”."
+ "size": 4644711,
+ "sha256": "8d737a83794e2cbd850e0bb85162b40d639d18b4b5c4861ded862e7bfbcfb9a6",
+ "notes": "• صوت الرصد بيشتغل بأعلى صوت حتى لو الصوت متوطي أو الموبايل صامت. • أصوات أكتر كتير، ومعاها «بدون صوت».",
+ "notes_en": "• Scan sounds play at full volume even with the volume down or on silent. • Many more sounds, plus “No sound”."
 }

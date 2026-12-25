@@ -93,7 +93,7 @@ async function gPick(id){try{const r=await gfetch(GAPI+'/drive/v3/files/'+id+'?a
 const bkOK=d=>d&&typeof d==='object'&&Array.isArray(d.files)&&d.files.every(f=>f&&f.id&&typeof f.name==='string'&&Array.isArray(f.records));
 function askRestore(d){const n=d.files.length,c=d.files.reduce((s,f)=>s+f.records.length,0);
   confirmBox(`${t('rsQ')}<br><br><b>${fmt(n)}</b> ${L()==='en'?'files':'ملف'} · <b>${fmt(c)}</b> ${t('codes')}${d.savedAt?' · '+when(d.savedAt):''}`,t('rsDo'),()=>{LS.set('rasd_pre',{t:Date.now(),d:JSON.parse(JSON.stringify(D))});D={files:d.files,cats:Array.isArray(d.cats)?d.cats:[],last:d.last||null,set:{...DEF,...(d.set||{})}};cur=null;save();view='home';render();toast(t('rsOk'),'ok')})}
-function undoRestore(){const p=LS.get('rasd_pre');if(!p)return;const now=JSON.parse(JSON.stringify(D));D={...p.d,cats:Array.isArray(p.d.cats)?p.d.cats:[],set:{...DEF,...p.d.set}};LS.set('rasd_pre',{t:Date.now(),d:now});cur=null;save();closeSheet();view='home';render();toast(t('undone'),'ok')}
+function undoRestore(){const p=LS.get('rasd_pre');if(!p)return;const now=JSON.parse(JSON.stringify(D));D={...p.d,cats:Array.isArray(p.d.cats)?p.d.cats:[],set:{...DEF,...p.d.set}};LS.set('rasd_pre',{t:Date.now(),d:now});cur=null;save();closeSheet();view='home';render();toast(t('rsUndone'),'ok')}
 (function gReturn(){const h=location.hash;if(!/access_token=|error=/.test(h))return;const q2=new URLSearchParams(h.slice(1)),st=LS.get('rasd_gstate')||{};
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(!st.st||q2.get('state')!==st.st)return;LS.set('rasd_gstate',null);

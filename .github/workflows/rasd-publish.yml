@@ -112,13 +112,11 @@ jobs:
               time.sleep(5)
           else:
               raise SystemExit('site did not update in time: no notification sent')
-          notes = v['notes'].replace('• ', '').strip() or 'افتح رصد ونزّل التحديث'
-          img = 'https://mahmoudbassiuoni.github.io/rasd/update-banner.png'
+          # data only, no 'notification' part: Android would show that by itself while the app is closed, the app
+          # would not know, and its hourly check (UpdJob) would announce the same version again
           msg = {'message': {'topic': 'rasd-updates',
-                 'notification': {'title': 'تحديث جديد لرصد %s' % v['name'], 'body': notes, 'image': img},
                  'data': {'code': str(v['code']), 'name': v['name'], 'notes': v['notes'], 'test': '', 'upd': '1'},
-                 'android': {'priority': 'high', 'notification': {'channel_id': 'rasd_updates', 'color': '#2F6BFF', 'icon': 'ic_stat',
-                                                                  'image': img, 'notification_priority': 'PRIORITY_HIGH'}}}}
+                 'android': {'priority': 'high'}}}
           r = requests.post('https://fcm.googleapis.com/v1/projects/rasd-deab9/messages:send',
                             headers={'Authorization': 'Bearer ' + os.environ['GCP_TOKEN']}, json=msg, timeout=30)
           print(r.status_code, r.text[:200]); r.raise_for_status()

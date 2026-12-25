@@ -10,6 +10,8 @@ $('#restoreIn').onchange=e=>{const file=e.target.files[0];e.target.value='';if(!
 /* versions 1.0.22 to 1.1.4 kept a GitHub token on the admin phone; it is not used any more, so wipe it */
 try{localStorage.removeItem('rasd_ghpat')}catch(e){}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* 1.6.1: Rasd moved to its own Google project; a Drive token cached from the old one is dropped once */
+if(LS.get('rasd_gproj')!=='rasd-deab9'){LS.set('rasd_gtok',null);LS.set('rasd_gerr',null);LS.set('rasd_gproj','rasd-deab9')}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const NAT=window.RasdNative||null,isNative=!!NAT;
 const inArtifact=/claude|anthropic/i.test(location.hostname)||location.protocol==='file:';

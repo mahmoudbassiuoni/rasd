@@ -1,0 +1,80 @@
+# Builds and signs Rasd, then publishes it on GitHub Pages: the APK goes to docs/rasd.apk
+# and docs/version.json points the app's updater at it. No GitHub release and no push alert.
+name: Publish Rasd
+on:
+  push:
+    branches: [main]
+    paths: ['rasd-src/**', '.github/workflows/rasd-publish.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: rasd-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.11.1'
+      - name: Secrets to files
+        env:
+          RASD_KEYSTORE: ${{ secrets.RASD_KEYSTORE }}
+          RASD_GSERVICES: ${{ secrets.RASD_GSERVICES }}
+        run: |
+          [ -n "$RASD_KEYSTORE" ] || { echo "::error::RASD_KEYSTORE secret is missing"; exit 1; }
+          [ -n "$RASD_GSERVICES" ] || { echo "::error::RASD_GSERVICES secret is missing"; exit 1; }
+          echo "$RASD_KEYSTORE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/rasd.keystore"
+          printf '%s' "$RASD_GSERVICES" > rasd-src/android-app/app/google-services.json
+      - name: Build signed APK
+        working-directory: rasd-src/android-app
+        env:
+          RASD_KS_FILE: ${{ runner.temp }}/rasd.keystore
+          KS_PASS_RAW: ${{ secrets.RASD_KS_PASS }}
+        run: |
+          export RASD_KS_PASS="$(printf '%s' "$KS_PASS_RAW" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          gradle --no-daemon assembleRelease
+      - name: Publish to docs/
+        run: |
+          set -e
+          G=rasd-src/android-app/app/build.gradle
+          CODE=$(grep -oP "versionCode\s+\K[0-9]+" $G)
+          NAME=$(grep -oP "versionName\s+'\K[^']+" $G)
+          APK=rasd-src/android-app/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          SHA1=$("$BT/apksigner" verify --print-certs "$APK" | grep -i 'SHA-1 digest' | head -1 | awk '{print $NF}')
+          [ "$SHA1" = "04c32e41d96af5c5f9947299f7e18a31b2c2a9b2" ] || { echo "::error::signed with a different key"; exit 1; }
+          cp "$APK" docs/rasd.apk
+          WWW=rasd-src/android-app/app/src/main/assets/www
+          rm -rf docs/lib docs/fonts docs/css docs/js && cp -r $WWW/lib $WWW/fonts $WWW/css $WWW/js docs/
+          python3 - "$CODE" "$NAME" <<'PY'
+          import hashlib, json, os, sys
+          code, name = int(sys.argv[1]), sys.argv[2]
+          s = open('rasd-src/android-app/app/src/main/assets/www/index.html', encoding='utf-8').read()
+          s = s.replace('<meta name="theme-color" content="#ffffff">', '<meta name="theme-color" content="#ffffff">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">', 1)
+          open('docs/index.html', 'w', encoding='utf-8').write(s)
+          n = json.load(open('rasd-src/notes.json', encoding='utf-8'))
+          apk = 'docs/rasd.apk'
+          v = {"code": code, "name": name, "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
+               "size": os.path.getsize(apk), "sha256": hashlib.sha256(open(apk, 'rb').read()).hexdigest(),
+               "notes": n.get('notes', ''), "notes_en": n.get('notes_en', '')}
+          json.dump(v, open('docs/version.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          print('::notice::published %s (%d) sha256 %s' % (name, code, v['sha256']))
+          PY
+          git config user.name "rasd-build"
+          git config user.email "actions@github.com"
+          git add docs
+          git add -f docs/rasd.apk
+          git commit -m "Rasd $NAME (auto build)" || { echo "nothing changed"; exit 0; }
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Ask Pages to rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

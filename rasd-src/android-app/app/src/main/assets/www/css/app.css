@@ -553,10 +553,12 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 .aiall{width:100%;margin-top:10px;min-height:40px}.aims.fast{color:var(--ok)}.aims.slow{color:var(--warn,#d97706)}
 .aihb{width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.aihb .i{width:21px;height:21px}
 .aibox{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;padding:5px;border:1px solid var(--line);border-radius:26px;background:var(--bg);box-shadow:0 2px 10px rgb(0 0 0/.06)}.aibox:focus-within{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
-.aibox textarea.f{flex:1;width:0;min-width:0;height:40px;min-height:40px;margin:0;padding:9px 6px;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;resize:none;overflow-y:hidden;font-family:inherit;font-size:16px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.aibox textarea.f{flex:1;width:0;min-width:0;height:40px;margin:0;padding:9px 6px;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;resize:none;overflow-y:hidden;font-family:inherit;font-size:16px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere}
 .aibox textarea.f::placeholder{font-size:14px}
-.aibox.tall{padding:8px;border-radius:24px}
+.aibox.tall{padding:5px;row-gap:2px;border-radius:24px}
 .aibox.tall textarea.f{order:-1;flex:1 0 100%;width:100%;padding:5px 8px}
+.aibox.bare textarea.f{display:none}
+.aibox .aiml{margin-bottom:3px}
 .aibox.tall [data-ai=plus]{margin-inline-end:auto}
 .aibox.rec [data-ai=plus]{display:none}
 .aibox .aiplus.aimic.on{background:#e63946;color:#fff}

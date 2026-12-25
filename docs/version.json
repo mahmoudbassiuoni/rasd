@@ -1,9 +1,9 @@
 {
- "code": 112,
- "name": "1.6.8",
+ "code": 113,
+ "name": "1.6.9",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4644711,
- "sha256": "8d737a83794e2cbd850e0bb85162b40d639d18b4b5c4861ded862e7bfbcfb9a6",
- "notes": "• صوت الرصد بيشتغل بأعلى صوت حتى لو الصوت متوطي أو الموبايل صامت. • أصوات أكتر كتير، ومعاها «بدون صوت».",
- "notes_en": "• Scan sounds play at full volume even with the volume down or on silent. • Many more sounds, plus “No sound”."
+ "size": 4646343,
+ "sha256": "12e1b97e32e12a44ace4179f88e677a8fc681b361203a8c0d719b2c416ae02c5",
+ "notes": "• المساعد: الكلام بيطلع لفوق وكله باين، وشكل جديد للمايك بموجة صوت، وصوت خفيف لما يفتح ويقفل.",
+ "notes_en": "• Assistant: the text grows upwards, a new voice bar with a live wave, and a soft sound when the mic starts and stops."
 }

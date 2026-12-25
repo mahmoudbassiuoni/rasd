@@ -31,10 +31,10 @@ function entryForm(code,rec){
     if(D.set.mode==='sn'&&!editing&&!o.serial)return toast(t('enterSerial'),'bad');
     const clash=f.records.find(r=>r!==rec&&!r.nm===!isN&&(isN?r.code.toLowerCase()===o.code.toLowerCase():r.code===o.code&&(D.set.mode!=='sn'||r.serial===o.serial)));
     if(clash){beep(true);return dupBox(clash)}
-    if(editing){const was=rec.code,fc=!isN&&o.code!==was&&D.set.mode!=='sn'&&fcOn(f.cat);
+    if(editing){const was=rec.code,wasQ=rec.qty,fc=!isN&&o.code!==was&&D.set.mode!=='sn'&&fcOn(f.cat);
       /* a changed code in a shared category is checked and claimed first, then the old one is freed */
-      if(fc){let r;try{const fx=await fbUser();r=await fcTake(fx,fcKeyOf(f.cat,o.code,f.name),fcMeta(f,f.cat,f.name,o.code))}catch(e){return toast(t('fcNeedNet'),'bad')}if(!r.ok){beep(true);return fcDupBox(o.code,r.dup)}}
-      Object.assign(rec,o);f.updated=Date.now();save();if(fc&&!f.records.some(r=>!r.nm&&r.code===was))fcFree(f,was);closeSheet();render();updScan();toast(t('edited'),'ok');cheer(o.qty)}
+      if(fc){let r;try{const fx=await fbUser();r=await fcTake(fx,fcKeyOf(f.cat,o.code,f.name),fcMeta(f,f.cat,f.name,o.code,'qty' in o?o.qty:rec.qty))}catch(e){return toast(t('fcNeedNet'),'bad')}if(!r.ok){beep(true);return fcDupBox(o.code,r.dup)}}
+      Object.assign(rec,o);f.updated=Date.now();save();if(!isN&&(rec.qty!==wasQ||fc))fcQty(f,rec.code);if(fc&&!f.records.some(r=>!r.nm&&r.code===was))fcFree(f,was);closeSheet();render();updScan();toast(t('edited'),'ok');cheer(o.qty)}
     else{addRec(o);showLast(o.code,o.qty);closeSheet();toast(t('savedOk'),'ok');cheer(o.qty)}
   };
   $('#eSave').onclick=go;
@@ -64,13 +64,13 @@ function dupBox(ex){
 
 /* export / send */
 function rows(f){const s=f.records.slice().sort((a,b)=>a.t-b.t),c=s.filter(r=>!r.nm),n=s.filter(r=>r.nm);
-  const h=[t('code'),t('qty')];if(n.length)h.push(t('nmName'),t('qty'));const a=[h];
+  const h=[t('code'),t('qty')];if(n.length)h.push(t('nmName'),t('qty'));const who=engName(f.ta||profGet().ta);if(who)h.push(who);const a=[h];
   for(let i=0;i<Math.max(c.length,n.length);i++){const row=[c[i]?c[i].code:'',c[i]?c[i].qty??'':''];if(n.length)row.push(n[i]?n[i].code:'',n[i]?n[i].qty??'':'');a.push(row)}
   return a}
 function build(f){const ext=D.set.ext,name=f.name.replace(/[\\/:*?"<>|]/g,'_')+'.'+ext;
   if(ext==='csv'){const r=rows(f);return[new Blob(['﻿'+r.map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv'}),name]}
   if(!window.XLSX)throw new Error(t('needNet'));
-  const ws=XLSX.utils.aoa_to_sheet(rows(f));ws['!cols']=[{wch:24},{wch:12},{wch:24},{wch:12}];const wb=XLSX.utils.book_new();if(L()==='ar')wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,L()==='ar'?'رصد':'Rasd');
+  const ws=XLSX.utils.aoa_to_sheet(rows(f));ws['!cols']=[{wch:24},{wch:12},{wch:24},{wch:12},{wch:24}];const wb=XLSX.utils.book_new();if(L()==='ar')wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,L()==='ar'?'رصد':'Rasd');
   return[new Blob([XLSX.write(wb,{type:'array',bookType:ext})],{type:ext==='xls'?'application/vnd.ms-excel':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name]}
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
 async function saveFile(blob,name){

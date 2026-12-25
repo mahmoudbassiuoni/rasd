@@ -38,6 +38,13 @@ let probe;function applyLook(){applyFs();const s=(view==='settings'&&draft)?draf
     document.querySelector('meta[name=theme-color]').content=hex;if(window.RasdNative&&RasdNative.setBars)RasdNative.setBars(hex,light)}catch(e){}}
 function applyLang(){applyLook();const h=document.documentElement;h.lang=L();h.dir=L()==='en'?'ltr':'rtl';document.title=L()==='en'?'Rasd — Barcode Scanner':'رصد — ماسح الباركود';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))}
 
+/* a TA's name as it is shown and written in files: "م. name" (Eng. for a Latin name); an e-mail is never a name */
+const NM_PRE=/^(?:(?:ال)?مهندس(?:ة)?\s+|م\s*[\/.\\-]\s*|م\s+|eng(?:ineer)?[.\/]\s*|eng(?:ineer)?\s+)/i;
+const bareName=n=>String(n||'').replace(/\s+/g,' ').trim().replace(NM_PRE,'').trim();
+function engName(n){n=bareName(n);if(!n||n.includes('@'))return '';return (/[\u0600-\u06FF]/.test(n)?'م. ':'Eng. ')+n}
+const nameOk=n=>{n=bareName(n);return n.length>=3&&!n.includes('@')&&/\p{L}{2}/u.test(n)};
+/* who recorded something: the name saved with it, else the name known for that account */
+const taShown=x=>engName(x&&x.ta)||engName(personName(String(x&&x.by||'').toLowerCase()))||t('otherTa');
 let tt;function toast(m,k=''){if(k==='bad')return badToast(m);const e=$('#toast');e.textContent=m;e.className='toast on '+k;clearTimeout(tt);tt=setTimeout(()=>e.className='toast',1900)}
 let ac;/* a grade gets a reaction: 10 big star party, 9–9.5 smaller, 8–8.5 small; under 5 a little sad rain + tone */
 function cheer(q){if(D.set.cheer===false)return;q=+q;if(!(q>0))return;const lv=q>=10?3:q>=9?2:q>=8?1:q<5?-1:0;if(!lv)return;
@@ -146,3 +153,17 @@ async function cfgLoad(){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.
 let shMode=false,shList=null,shErr='',shCur=null,shRows=null,shUnsub=null,shQ='',shCol=null;
 const colOk=k=>/^(CW|HW)([1-9]|[1-3]\d|40)$/.test(k);const colOrd=c=>{const m=/^(CW|HW)(\d+)$/.exec(c);return m?(+m[2])*2+(m[1]==='HW'?1:0):999};
 const shId=c=>encodeURIComponent(c).replace(/\./g,'%2E').slice(0,700);
+
+/* 1.6.4: the passing messages go away with a swipe: the undo bar down or to a side, the ones on top up or to a side */
+(()=>{let s=null,moved=0;
+  const base=el=>el.classList.contains('undob')?'translate(-50%,0) ':'';
+  const off=(el,dx,dy)=>{const up=el.classList.contains('tbox'),y=up?Math.min(0,dy):Math.max(0,dy);return Math.abs(dx)>Math.abs(y)?[dx,0]:[0,y]};
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.undob.on,.tbox');s=el?{el,x:e.clientX,y:e.clientY,d:false}:null});
+  document.addEventListener('pointermove',e=>{if(!s)return;const [x,y]=off(s.el,e.clientX-s.x,e.clientY-s.y);if(!s.d){if(Math.abs(x)<9&&Math.abs(y)<9)return;s.d=true;s.el.style.transition='none';try{s.el.setPointerCapture(e.pointerId)}catch(_){}}
+    s.el.style.transform=base(s.el)+`translate(${x}px,${y}px)`;s.el.style.opacity=Math.max(.25,1-Math.hypot(x,y)/220)});
+  const end=cancel=>e=>{if(!s)return;const {el,d}=s,[x,y]=off(el,e.clientX-s.x,e.clientY-s.y);s=null;if(!d)return;moved=Date.now();el.style.transition='transform .18s ease-out,opacity .18s ease-out';
+    if(!cancel&&Math.hypot(x,y)>46){el.style.transform=base(el)+`translate(${x*5}px,${y*5}px)`;el.style.opacity=0;setTimeout(()=>{if(el.classList.contains('tbox'))el.remove();else undoHide();el.style.cssText=''},180)}
+    else{el.style.transform='';el.style.opacity='';setTimeout(()=>el.style.transition='',200)}};
+  document.addEventListener('pointerup',end(false));document.addEventListener('pointercancel',end(true));
+  /* the finger lifting after a swipe is not a tap on the button under it */
+  document.addEventListener('click',e=>{if(Date.now()-moved<350&&e.target.closest&&e.target.closest('.undob,.tbox')){e.stopPropagation();e.preventDefault()}},true)})();

@@ -1,9 +1,9 @@
 {
- "code": 107,
- "name": "1.6.3",
+ "code": 108,
+ "name": "1.6.4",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4637263,
- "sha256": "4ca43f2790925488d1363f009acef3610f967bfae84e0e690ee2cbb76f5ef16c",
- "notes": "• اللي بيتشال من المستخدمين بيتقفل عنده على طول. • التصنيف المشترك: اسمه وتعديله للأدمن بس.",
- "notes_en": "• A removed user is locked out right away. • A shared category can be renamed or edited by the admin only."
+ "size": 4640455,
+ "sha256": "fb77834abecb4aef8b12b6c97ff77d4092cb5e73fdae721804abe657d75236eb",
+ "notes": "• التصنيف المشترك بيظهر عند المعيد على طول. • التصنيفات و«ملف جديد» ظاهرين في «كمّل على ملف» و«تصفح الملفات». • رسالة الكود المتكرر: مين رصده وامتى ودرجته. • اسمك «م. …» بيتكتب في ملفاتك، ولازم تكتبه أول دخول. • الرسايل بتتشال بالسحب.",
+ "notes_en": "• A shared category shows up for members right away. • Categories and “New file” on both file screens. • The duplicate-code box says who, when and the grade. • Your name goes into your files and is asked on first entry. • Swipe messages away."
 }

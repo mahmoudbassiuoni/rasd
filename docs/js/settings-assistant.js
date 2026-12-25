@@ -73,7 +73,7 @@ document.addEventListener('change',e=>{if(view==='settings'&&draft&&e.target.clo
 /* ---------- undo after deleting a code ---------- */
 var undoT=null;
 function undoShow(msg,fn){let u=$('#undoBar');if(!u){u=document.createElement('div');u.id='undoBar';u.className='undob';u.setAttribute('role','status');document.body.appendChild(u)}
-  u.innerHTML=`<span></span><button type="button">${ic('restore')} ${t('undo')}</button>`;u.firstChild.textContent=msg;u.classList.add('on');clearTimeout(undoT);
+  u.innerHTML=`<span></span><button type="button">${ic('restore')} ${t('undo')}</button>`;u.firstChild.textContent=msg;u.style.cssText='';u.classList.add('on');clearTimeout(undoT);
   u.querySelector('button').onclick=()=>{clearTimeout(undoT);u.classList.remove('on');fn()};undoT=setTimeout(()=>u.classList.remove('on'),6000)}
 function undoHide(){clearTimeout(undoT);const u=$('#undoBar');if(u)u.classList.remove('on')}
 
@@ -459,7 +459,7 @@ function aiActDesc(a){return '['+aiActTitle(a)+(a.done===1?' — applied':a.done
 // applies a prepared change to the file on this phone (same as editing it by hand)
 function aiApply(a){const f=aiRasdF(a.fid);if(!f){toast(t('aiActNoF'),'bad');return false}
   if(a.type==='d'){const gone=new Set(a.ch.map(x=>x.c));f.records=f.records.filter(r=>r.nm||!gone.has(String(r.code)));if(fcOn(f.cat)&&D.set.mode!=='sn')for(const c of gone)fcFree(f,c)}
-  else{const m=new Map(a.ch.map(x=>[x.c,x.v]));for(const r of f.records)if(!r.nm&&m.has(String(r.code))){if(a.type==='g')r.qty=m.get(String(r.code));else r.note=m.get(String(r.code))}}
+  else{const m=new Map(a.ch.map(x=>[x.c,x.v]));for(const r of f.records)if(!r.nm&&m.has(String(r.code))){if(a.type==='g'){r.qty=m.get(String(r.code));fcQty(f,r.code)}else r.note=m.get(String(r.code))}}
   f.updated=Date.now();save();a.done=1;if(view==='preview'||view==='browse'||view==='home')render();updScan();return true}
 function aiParts(m){const parts=[];for(const a of m.att||[]){if(a.k==='rasd'){parts.push({text:aiRasdText(a)});continue}if(a._d)parts.push({inlineData:{mimeType:a.mime,data:a._d}});else if(a._t)parts.push({text:'['+a.n+']\n'+a._t});else parts.push({text:'['+a.n+']'})}parts.push({text:m.t||t('aiAttQ')});return parts}
 async function aiRunGemini(){const chat=aiEnsure(),msgs=chat.m,J={t0:Date.now(),live:'',note:'',ctl:typeof AbortController!=='undefined'?new AbortController():null};aiJobs[chat.id]=J;aiSave(chat);aiDraw();

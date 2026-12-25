@@ -7,11 +7,11 @@ const accMe=()=>LS.get('rasd_me'),isAdm=()=>(accMe()||{}).h===ADM;
 const aOK=(h,l)=>h===ADM||!!(l&&(l.u||[]).some(x=>x.h===h));
 async function accList(){
   const api='https://api.github.com/repos/'+AREPO+'/contents/'+APATH+'?ref=main&t='+Date.now(),raw='https://raw.githubusercontent.com/'+AREPO+'/main/'+APATH+'?t='+Date.now();
-  for(const [u,h] of [[api,{Accept:'application/vnd.github.raw+json'}],[raw,{}]]){try{const r=await fetch(u,{cache:'no-store',headers:h});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.u)){const me=accMe(),fo=LS.get('rasd_fsok');if(me&&fo&&fo.h===me.h&&Date.now()-fo.t<1800000&&!j.u.some(x=>x.h===me.h))j.u.push({h:me.h,r:fo.r});LS.set('rasd_acl',j);return j}}}catch(e){}}
+  for(const [u,h] of [[api,{Accept:'application/vnd.github.raw+json'}],[raw,{}]]){try{const r=await fetch(u,{cache:'no-store',headers:h});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.u)){LS.set('rasd_acl',j);return j}}}catch(e){}}
   return null}
 let appOn=false;
-function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500);setTimeout(nameSync,7000);setTimeout(bkNag,6000);appStarted()}
-function gateShow(st,email){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+function appStart(fresh){if(appOn)return;appOn=true;if(isAdm()){setTimeout(reqWatch,3000);try{RasdNative.adminTopic(true)}catch(e){}}setTimeout(cfgLoad,2500);setTimeout(()=>presPing(true),3000);setTimeout(upSync,5000);if(isAdm())setTimeout(async()=>{await rvLoad();if(reqN)toast(t('rqNew',{n:fmt(reqN)}))},3500);if(!fresh)setTimeout(()=>sVerify(true),2500);setTimeout(accWatch,1200);const g=$('#gate');if(g){g.classList.add('gone');setTimeout(()=>g.remove(),350)}render();bkIcon();setTimeout(gStartup,1500);setTimeout(nameSync,7000);setTimeout(bkNag,6000);appStarted()}
+function gateShow(st,email){let g=$('#gate');if(g&&g.classList.contains('gone')){g.remove();g=null}if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
   const logo=GLOGO,busy=st==='wait';
   const msg={wait:[t('gTitle'),t('gWait')],in:[t('gTitle'),t('gSub')],no:[t('gNo'),t('gNoSub')],kick:[t('gKick'),t('gKickSub')],net:[t('gTitle'),t('gNet')],scope:[t('gTitle'),t('gDriveSub')],err:[t('gTitle'),t('gErr')]}[st]||[t('gTitle'),t('gSub')];
   g.innerHTML=`<div class="gw"><div class="glogo">${logo}</div><h1>${msg[0]}</h1><p>${msg[1]}</p>
@@ -43,16 +43,33 @@ async function gateLogin(interactive,other){
   if(!em){gateShow(navigator.onLine===false?'net':'err');return}
   const h=await sha(em);LS.set('rasd_me',{e:em,h});gateCheck(true)}
 async function gateCheck(fresh){const me=accMe();if(!me){gateShow('in');return}
-  gateShow('wait',me.e);const l=await accList();
-  if(fresh===true&&me.h!==ADM)await fsGate(me);   // the server's own "new phone allowed" number, without waiting for the published list
-  if(aOK(me.h,l||LS.get('rasd_acl'))){if(fresh===true){const r=await sCheck(true);if(r==='scope'){LS.set('rasd_gtok',null);gateShow('scope',me.e);return}if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}if(r==='err'){gateShow(navigator.onLine===false?'net':'err',me.e);return}}return appStart(!!fresh)}
-  if(await fsGate(me)){if(fresh===true){const r=await sCheck(true);if(r==='scope'){LS.set('rasd_gtok',null);gateShow('scope',me.e);return}if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}}return appStart(!!fresh)}
-  if(!l&&me.h!==ADM){gateShow('net',me.e);return}
-  gateShow('no',me.e)}
-async function fsGate(me){try{const fx=await fbUser(),d=await fx.fs.getDoc(fx.fs.doc(fx.db,'rasd_users',me.e));if(!d.exists())return false;LS.set('rasd_fsok',{h:me.h,r:d.data().r||0,t:Date.now()});const l=LS.get('rasd_acl')||{u:[]};l.u=(l.u||[]).filter(x=>x.h!==me.h).concat([{h:me.h,r:d.data().r||0}]);LS.set('rasd_acl',l);return true}catch(e){return false}}
+  gateShow('wait',me.e);
+  if(me.h!==ADM){const s=await accServer(me);
+    if(s==='no'){accForget(me);gateShow('no',me.e);return}
+    // the server could not be asked: only someone who was let in before and not removed since gets in
+    if(s==='unknown'){const l=await accList();if(LS.get('rasd_off')===me.h||!aOK(me.h,l||LS.get('rasd_acl'))){gateShow(l&&navigator.onLine!==false?'no':'net',me.e);return}}}
+  if(fresh===true){const r=await sCheck(true);if(r==='scope'){LS.set('rasd_gtok',null);gateShow('scope',me.e);return}if(r==='bound'){LS.set('rasd_me',null);LS.set('rasd_gtok',null);gateShow('kick',me.e);return}if(r==='err'){gateShow(navigator.onLine===false?'net':'err',me.e);return}}
+  return appStart(!!fresh)}
+/* ----- who may use the app: the server's own record (rasd_users), asked live. The published list can be hours old, so a
+   removed person is locked out as soon as their phone hears from the server, even with the app open ----- */
+async function accServer(me){try{const fx=await fbUser(),ref=fx.fs.doc(fx.db,'rasd_users',me.e),d=await (fx.fs.getDocFromServer||fx.fs.getDoc)(ref);if(!d.exists())return 'no';
+  const r=d.data().r||0;LS.set('rasd_off',null);LS.set('rasd_fsok',{h:me.h,r,t:Date.now()});const l=LS.get('rasd_acl')||{u:[]};l.u=(l.u||[]).filter(x=>x.h!==me.h).concat([{h:me.h,r}]);LS.set('rasd_acl',l);return 'yes'}catch(e){return 'unknown'}}
+// what the phone remembers about being allowed is dropped; nothing of theirs on the phone is deleted
+function accForget(me){LS.set('rasd_off',me.h);LS.set('rasd_fsok',null);const l=LS.get('rasd_acl');if(l&&l.u){l.u=l.u.filter(x=>x.h!==me.h);LS.set('rasd_acl',l)}}
+let accUnsub=null;
+function accStop(){if(accUnsub){accUnsub();accUnsub=null}}
+function accLock(){const me=accMe();if(!me||me.h===ADM)return;accForget(me);accStop();appOn=false;try{stopScan()}catch(e){}try{aiClose();tourClose()}catch(e){}
+  if(shUnsub){shUnsub();shUnsub=null}shList=null;closeSheet();$('#app').innerHTML='';view='home';gateShow('no',me.e)}
+async function accWatch(){const me=accMe();if(!me||!appOn||me.h===ADM||accUnsub)return;try{const fx=await fbUser();if(accUnsub||!fx.fs.onSnapshot)return;
+  accUnsub=fx.fs.onSnapshot(fx.fs.doc(fx.db,'rasd_users',me.e),{includeMetadataChanges:true},sn=>{if(!sn.metadata.fromCache&&!sn.exists()&&appOn&&accMe()&&accMe().e===me.e)accLock()},()=>{accUnsub=null})}catch(e){}}
+async function accCheck(){const me=accMe();if(!me||!appOn||me.h===ADM)return;const s=await accServer(me);if(!appOn||!accMe()||accMe().h!==me.h)return;
+  if(s==='no')return accLock();
+  if(s==='unknown'){const l=await accList();if(l&&appOn&&!aOK(me.h,l))return accLock()}
+  accWatch()}
+window.addEventListener('online',()=>accCheck());
 function gate(){if(LS.get('rasd_ghpat'))LS.set('rasd_ghpat',null);GLOGO=(document.querySelector('#boot .blogo')||{}).innerHTML||'';
   const me=accMe();
-  if(me&&aOK(me.h,LS.get('rasd_acl'))){appStart();accList().then(l=>{if(l&&!aOK(me.h,l)){appOn=false;$('#app').innerHTML='';closeSheet&&closeSheet();gateShow('no',me.e)}});return}
+  if(me&&LS.get('rasd_off')!==me.h&&aOK(me.h,LS.get('rasd_acl'))){appStart();accCheck();return}
   if(me)return gateCheck();
   if(gtok())return gateLogin(false,false);
   gateShow('in')}
@@ -75,11 +92,11 @@ async function sCheck(fresh){if(isAdm())return 'ok';try{if(!await sTok())return 
   return 'bound'}catch(e){return driveWhy(e)==='scope'?'scope':'err'}}
 let sLast=0;
 async function sVerify(force){const me=accMe();if(isAdm()||!me||!appOn)return;if(!force&&Date.now()-sLast<60000)return;sLast=Date.now();
-  await accList();if(await sCheck(false)==='bound'&&accMe()&&accMe().h===me.h)sKick()}
-function sKick(){const e=(accMe()||{}).e;LS.set('rasd_me',null);LS.set('rasd_gtok',null);appOn=false;try{stopScan()}catch(e){}closeSheet();$('#app').innerHTML='';view='home';gateShow('kick',e)}
+  await accCheck();if(!appOn)return;if(await sCheck(false)==='bound'&&accMe()&&accMe().h===me.h)sKick()}
+function sKick(){accStop();const e=(accMe()||{}).e;LS.set('rasd_me',null);LS.set('rasd_gtok',null);appOn=false;try{stopScan()}catch(e){}closeSheet();$('#app').innerHTML='';view='home';gateShow('kick',e)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sVerify()});setInterval(()=>{if(!document.hidden)sVerify()},120000);
 function accOut(){sheet(`<h2>${t('accOut')}</h2><div class="sb"><p>${t('accOutQ')}</p><div class="acts"><button class="btn" data-act="close">${t('cancel')}</button><button class="btn bad" data-act="accOutY">${t('accOut')}</button></div></div>`)}
-function accOutY(){closeSheet();LS.set('rasd_me',null);LS.set('rasd_gtok',null);appOn=false;$('#app').innerHTML='';view='home';gateShow('in')}
+function accOutY(){accStop();closeSheet();LS.set('rasd_me',null);LS.set('rasd_gtok',null);appOn=false;$('#app').innerHTML='';view='home';gateShow('in')}
 /* ----- admin: manage the list (writes rasd-access.json through the GitHub API) ----- */
 let uList=null,uBusy=false;
 const mask=e=>{const [a,d]=String(e).split('@');return (a.length<=2?a[0]+'*':a.slice(0,2)+'***'+a.slice(-1))+'@'+(d||'')};

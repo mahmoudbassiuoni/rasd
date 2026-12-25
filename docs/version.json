@@ -1,9 +1,9 @@
 {
- "code": 106,
- "name": "1.6.2",
+ "code": 107,
+ "name": "1.6.3",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4636751,
- "sha256": "0c160057d73a85e4274774ecf9a1b7b7fd911031aa5cabdcacb8b8d4adea4034",
- "notes": "• الشيت المشترك: كل شيت بيشوفه اللي الأدمن يختاره بالاسم. • إصلاح النسخ على Drive (بيقول السبب)، وإعادة التثبيت على نفس الموبايل، والمساعد.",
- "notes_en": "• Shared sheets: each one is seen only by the people the admin picks by name. • Fixes for Drive backup (it says why), reinstalling on the same phone, and the assistant."
+ "size": 4637263,
+ "sha256": "4ca43f2790925488d1363f009acef3610f967bfae84e0e690ee2cbb76f5ef16c",
+ "notes": "• اللي بيتشال من المستخدمين بيتقفل عنده على طول. • التصنيف المشترك: اسمه وتعديله للأدمن بس.",
+ "notes_en": "• A removed user is locked out right away. • A shared category can be renamed or edited by the admin only."
 }

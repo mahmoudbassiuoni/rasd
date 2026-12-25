@@ -1,9 +1,9 @@
 {
- "code": 113,
- "name": "1.6.9",
+ "code": 114,
+ "name": "1.7.0",
  "apk": "https://mahmoudbassiuoni.github.io/rasd/rasd.apk",
- "size": 4646343,
- "sha256": "12e1b97e32e12a44ace4179f88e677a8fc681b361203a8c0d719b2c416ae02c5",
- "notes": "• المساعد: الكلام بيطلع لفوق وكله باين، وشكل جديد للمايك بموجة صوت، وصوت خفيف لما يفتح ويقفل.",
- "notes_en": "• Assistant: the text grows upwards, a new voice bar with a live wave, and a soft sound when the mic starts and stops."
+ "size": 4646627,
+ "sha256": "75fec47b0f46f5565340ac12cd2df97317205463d924335e555f8da6af65c903",
+ "notes": "• المساعد: خانة الكتابة رجعت بحجمها العادي، وبتكبر لفوق مع الكلام بس، حتى أول ما المايك يفتح.",
+ "notes_en": "• Assistant: the message box is back to its normal height and only grows as the text does, also when the mic opens."
 }

@@ -389,12 +389,16 @@ function aiMicUI(){const b=$('#aiMicB');if(b){b.classList.toggle('on',!!aiMic);b
   const Q=$('#aiQ');if(Q)Q.placeholder=aiMic?t('aiMicPh'):t('aiPh');const B=Q&&Q.closest('.aibox');if(B)B.classList.toggle('rec',!!aiMic);const W=$('#aiWave');if(W)W.hidden=!aiMic;aiGrow();
   if(!aiMic)aiWaveStop();else if(!aiWaveT)aiWaveStart()}
 /* the box grows upwards with the words: one row while they fit, then the text on top and the buttons under it */
-function aiGrow(){const Q=$('#aiQ'),B=Q&&Q.closest('.aibox');if(!B||!Q.clientWidth)return;const was=Q.offsetHeight;
+function aiGrow(){const Q=$('#aiQ'),B=Q&&Q.closest('.aibox');if(!B)return;const was=B.offsetHeight,done=()=>{if(B.offsetHeight!==was)aiPin()};
+  // the mic just opened and nothing is said yet: the box keeps its normal height, with the wave in it
+  const bare=!!aiMic&&!Q.value&&document.activeElement!==Q;B.classList.toggle('bare',bare);if(bare){B.classList.remove('tall');return done()}
+  if(!Q.clientWidth)return;
   if(aiMic)B.classList.add('tall');else if(!Q.value)B.classList.remove('tall');
-  Q.style.height='0px';
-  if(!B.classList.contains('tall')&&Q.scrollHeight>44){B.classList.add('tall');Q.style.height='0px'}
-  const h=Math.max(40,Q.scrollHeight),max=154;Q.style.height=Math.min(h,max)+'px';Q.style.overflowY=h>max?'auto':'hidden';
-  if(Q.offsetHeight!==was)aiPin()}
+  // measured from the line itself, so a bigger text size does not make the empty box look like two lines
+  const lh=parseFloat(getComputedStyle(Q).lineHeight)||22,tall=()=>B.classList.contains('tall');
+  const fit=()=>{const pad=tall()?5:Math.max(4,(40-lh)/2);Q.style.paddingTop=Q.style.paddingBottom=pad+'px';Q.style.height='0px';return {pad,h:Q.scrollHeight}};
+  let m=fit();if(!tall()&&Q.value&&m.h>lh*1.6+m.pad*2){B.classList.add('tall');m=fit()}
+  const h=Math.max(tall()?32:40,m.h),max=154;Q.style.height=Math.min(h,max)+'px';Q.style.overflowY=h>max?'auto':'hidden';done()}
 /* the voice wave: a line of dots that rises with the voice and moves along */
 let aiWaveT=0;
 function aiWaveStop(){clearInterval(aiWaveT);aiWaveT=0}
@@ -420,7 +424,7 @@ function aiWebStart(){const SR=window.SpeechRecognition||window.webkitSpeechReco
   r.onresult=e=>{let fin='',live='';for(let k=e.resultIndex;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin=aiJoin(fin,x[0].transcript);else live=aiJoin(live,x[0].transcript)}if(fin)window.__mic('seg',fin);window.__mic('part',live)};
   r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;done=1;window.__mic('err',e.error==='not-allowed'||e.error==='service-not-allowed'?'9':e.error==='network'?'2':'0')};
   r.onend=()=>{if(aiMic!==M||done)return;if(M.stopping){window.__mic('final','');return}try{r.start()}catch(x){window.__mic('final','')}};r.start();return true}
-function aiMicStart(){if(aiMic)return aiMicStop();if(aiJob())return;const Q=$('#aiQ');const M=aiMic={t0:Date.now(),base:Q?Q.value.trim():'',live:''};aiMicNote('');aiMicUI();aiChime(MIC_UP);M.to=setTimeout(()=>aiMicStop(),5*60000);
+function aiMicStart(){if(aiMic)return aiMicStop();if(aiJob())return;const Q=$('#aiQ');if(Q&&!Q.value)Q.blur();const M=aiMic={t0:Date.now(),base:Q?Q.value.trim():'',live:''};aiMicNote('');aiMicUI();aiChime(MIC_UP);M.to=setTimeout(()=>aiMicStop(),5*60000);
   if(aiMicN()){setTimeout(()=>{if(aiMic!==M||M.stopping)return;try{RasdNative.micStart(aiMicLang())}catch(e){aiMicEnd();toast(t('aiMicFail'),'bad')}},260);return}
   try{if(!aiWebStart()){aiMicEnd();toast(t('aiMicNo'),'bad')}}catch(e){aiMicEnd();toast(t('aiMicFail'),'bad')}}
 function aiMicStop(){if(!aiMic)return;aiMic.stopping=1;if(!aiMic.bye){aiMic.bye=1;aiChime(MIC_DOWN)}try{if(aiMicN())RasdNative.micStop();else if(aiMic.r)aiMic.r.stop()}catch(e){}clearTimeout(aiMic.to);aiMic.to=setTimeout(()=>aiMicEnd(),2500)}

@@ -671,6 +671,7 @@ public class MainActivity extends Activity {
     SpeechRecognizer mic;
     boolean micOn;
     String micLang = "ar-EG";
+    long micRms;
     final java.util.ArrayList<Integer> micMuted = new java.util.ArrayList<>();
 
     void micEv(String ev, String text) {
@@ -734,7 +735,12 @@ public class MainActivity extends Activity {
                 }
                 @Override public void onReadyForSpeech(Bundle p) { micEv("ready", ""); }
                 @Override public void onBeginningOfSpeech() { }
-                @Override public void onRmsChanged(float v) { }
+                @Override public void onRmsChanged(float v) {
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (!micOn || now - micRms < 70) return;
+                    micRms = now;
+                    micEv("rms", String.valueOf(v));
+                }
                 @Override public void onBufferReceived(byte[] b) { }
                 @Override public void onEndOfSpeech() { }
                 @Override public void onError(int code) {
@@ -1042,6 +1048,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void tone(String notes) {
             Sounds.play(MainActivity.this, notes);
+        }
+
+        /* the microphone's start and stop cue */
+        @JavascriptInterface
+        public void chime(String notes) {
+            Sounds.chime(MainActivity.this, notes);
         }
 
         @JavascriptInterface

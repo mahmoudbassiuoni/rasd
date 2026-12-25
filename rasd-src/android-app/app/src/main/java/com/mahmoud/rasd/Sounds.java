@@ -73,7 +73,32 @@ final class Sounds {
         } catch (Exception ignored) {
             // some Do Not Disturb settings refuse the change; the sound still plays at the current alarm volume
         }
-        track = new AudioTrack.Builder()
+        track = load(pcm);
+        track.play();
+        back = () -> end(app);
+        handler().postDelayed(back, pcm.length * 1000L / RATE + 300);
+    }
+
+    /** A short quiet cue at the alarm volume as it is; nothing while the phone is on silent or vibrate. */
+    static void chime(Context c, final String notes) {
+        final Context app = c.getApplicationContext();
+        handler().post(() -> {
+            try {
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                if (am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
+                short[] loud = render(new JSONArray(notes)), soft = new short[loud.length];
+                if (soft.length == 0) return;
+                for (int i = 0; i < soft.length; i++) soft[i] = (short) (loud[i] * 0.3f);
+                final AudioTrack cue = load(soft);
+                cue.play();
+                handler().postDelayed(cue::release, soft.length * 1000L / RATE + 200);
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    private static AudioTrack load(short[] pcm) {
+        AudioTrack t = new AudioTrack.Builder()
                 .setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -86,10 +111,8 @@ final class Sounds {
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .setBufferSizeInBytes(pcm.length * 2)
                 .build();
-        track.write(pcm, 0, pcm.length);
-        track.play();
-        back = () -> end(app);
-        handler().postDelayed(back, pcm.length * 1000L / RATE + 300);
+        t.write(pcm, 0, pcm.length);
+        return t;
     }
 
     private static void release() {
